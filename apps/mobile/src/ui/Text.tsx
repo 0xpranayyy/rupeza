@@ -2,20 +2,20 @@ import { Text as NativeText, type TextProps as NativeTextProps, type TextStyle }
 import { useTheme } from '@/theme/ThemeProvider';
 
 export const FONT = {
+  regular: 'AnekLatin_400Regular',
   medium: 'AnekLatin_500Medium',
   semibold: 'AnekLatin_600SemiBold',
-  bold: 'AnekLatin_700Bold',
-  extrabold: 'AnekLatin_800ExtraBold',
 } as const;
 
+/** Quiet weights throughout. Size and grey do the ranking, not boldness. */
 const VARIANTS = {
-  poster: { fontFamily: FONT.extrabold, fontSize: 56, lineHeight: 52, letterSpacing: -2.2 },
-  display: { fontFamily: FONT.bold, fontSize: 40, lineHeight: 42, letterSpacing: -1 },
-  title: { fontFamily: FONT.bold, fontSize: 30, lineHeight: 34, letterSpacing: -0.6 },
-  heading: { fontFamily: FONT.bold, fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
-  body: { fontFamily: FONT.medium, fontSize: 17, lineHeight: 24 },
-  strong: { fontFamily: FONT.semibold, fontSize: 17, lineHeight: 22, letterSpacing: -0.1 },
-  small: { fontFamily: FONT.medium, fontSize: 15, lineHeight: 20 },
+  poster: { fontFamily: FONT.semibold, fontSize: 58, lineHeight: 62, letterSpacing: -1.9 },
+  display: { fontFamily: FONT.semibold, fontSize: 38, lineHeight: 42, letterSpacing: -1 },
+  title: { fontFamily: FONT.semibold, fontSize: 29, lineHeight: 34, letterSpacing: -0.6 },
+  heading: { fontFamily: FONT.semibold, fontSize: 21, lineHeight: 26, letterSpacing: -0.3 },
+  body: { fontFamily: FONT.regular, fontSize: 17, lineHeight: 24 },
+  strong: { fontFamily: FONT.medium, fontSize: 17.5, lineHeight: 23, letterSpacing: -0.1 },
+  small: { fontFamily: FONT.regular, fontSize: 15.5, lineHeight: 21 },
 } satisfies Record<string, TextStyle>;
 
 export interface TextProps extends NativeTextProps {

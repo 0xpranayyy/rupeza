@@ -1,7 +1,6 @@
+import { AnekLatin_400Regular } from '@expo-google-fonts/anek-latin/400Regular';
 import { AnekLatin_500Medium } from '@expo-google-fonts/anek-latin/500Medium';
 import { AnekLatin_600SemiBold } from '@expo-google-fonts/anek-latin/600SemiBold';
-import { AnekLatin_700Bold } from '@expo-google-fonts/anek-latin/700Bold';
-import { AnekLatin_800ExtraBold } from '@expo-google-fonts/anek-latin/800ExtraBold';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -26,10 +25,9 @@ void SplashScreen.preventAutoHideAsync();
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
+    AnekLatin_400Regular,
     AnekLatin_500Medium,
     AnekLatin_600SemiBold,
-    AnekLatin_700Bold,
-    AnekLatin_800ExtraBold,
   });
   const [booted, setBooted] = useState(false);
 
@@ -63,7 +61,6 @@ export default function App() {
               <View style={styles.stopped}>
                 <Empty
                   picture="unplugged"
-                  tone="stone"
                   title="Payments aren’t set up"
                   body="This build asks for a payment provider it doesn’t have, so Rupeza has stopped here. Nothing can be sent."
                 />

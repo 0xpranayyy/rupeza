@@ -10,7 +10,7 @@ import { toast } from '@/data/toast';
 import { getProvider } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
-import { Dots, Notice, Row } from '@/ui/Bits';
+import { Group, Notice, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Fields';
 import { Icon } from '@/ui/Icon';
@@ -61,9 +61,10 @@ export function UpiIds() {
       ) : null}
       {vpas.isPending ? <Skeleton rows={2} /> : null}
       {vpas.isError && !vpas.data ? <Failure error={vpas.error} onRetry={() => void vpas.refetch()} /> : null}
-      {vpas.data?.map((vpa) => (
-        <View key={vpa.address}>
+      <Group>
+        {vpas.data?.map((vpa) => (
           <Row
+            key={vpa.address}
             icon="at"
             title={vpa.address}
             detail={vpa.isPrimary ? 'Main UPI ID' : undefined}
@@ -71,11 +72,8 @@ export function UpiIds() {
             chevron
             onPress={() => setOpen(vpa)}
           />
-          <View style={styles.pad}>
-            <Dots />
-          </View>
-        </View>
-      ))}
+        ))}
+      </Group>
       <Sheet visible={open !== null} onClose={() => setOpen(null)} title={open?.address ?? ''}>
         <Button
           label="Copy"

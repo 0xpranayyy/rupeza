@@ -2,14 +2,13 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import { useCallback, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Picture } from '@/art/Scenes';
 import { usePreferences } from '@/data/preferences';
 import { useSession } from '@/data/session';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
+import { Artwork } from '@/ui/Artwork';
 import { Mark } from '@/ui/Brand';
 import { Button } from '@/ui/Button';
-import { SceneBackdrop } from '@/ui/Page';
 import { Text } from '@/ui/Text';
 
 const GRACE = 30_000;
@@ -56,7 +55,6 @@ export function LockGate({ children }: PropsWithChildren) {
     if (barred) void unlock();
   }, [barred, unlock]);
 
-  const scene = theme.scenes.vermilion;
   return (
     <View style={styles.fill}>
       <View
@@ -67,21 +65,18 @@ export function LockGate({ children }: PropsWithChildren) {
         {children}
       </View>
       {barred ? (
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: scene.deep }]} accessibilityViewIsModal>
-          <SceneBackdrop scene={scene} ribbons="brand" />
-          <View style={styles.middle}>
-            <Picture name="padlock" width={300} />
-          </View>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.background }]} accessibilityViewIsModal>
+          <Artwork picture="padlock" tone="sky" width={280} style={[styles.art, { marginTop: insets.top + 20 }]} />
           <View style={[styles.bottom, { paddingBottom: insets.bottom + 20 }]}>
-            <Text variant="title" color={scene.onDeep}>
+            <Text variant="title" align="center">
               Rupeza is locked
             </Text>
-            <Button label="Unlock" scene={scene} onPress={() => void unlock()} />
+            <Button label="Unlock" onPress={() => void unlock()} />
           </View>
         </View>
       ) : covered && ready ? (
-        <View style={[StyleSheet.absoluteFill, styles.cover, { backgroundColor: scene.wash }]}>
-          <Mark size={92} color={scene.onWash} />
+        <View style={[StyleSheet.absoluteFill, styles.cover, { backgroundColor: theme.background }]}>
+          <Mark size={72} color={theme.ink} />
         </View>
       ) : null}
     </View>
@@ -91,6 +86,6 @@ export function LockGate({ children }: PropsWithChildren) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   cover: { alignItems: 'center', justifyContent: 'center' },
-  middle: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  bottom: { paddingHorizontal: GUTTER, gap: 18 },
+  art: { flex: 1, marginHorizontal: GUTTER },
+  bottom: { paddingHorizontal: GUTTER, gap: 22, paddingTop: 28 },
 });

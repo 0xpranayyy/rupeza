@@ -7,7 +7,10 @@ const payment = (status: string) => ({ id: 'p1', status }) as Payment;
 
 describe('live adapter boundary', () => {
   it('reports what the backend says, whatever the SDK did', async () => {
-    const api = { refresh: jest.fn(async () => payment('PENDING')) } as unknown as PaymentsApi;
+    const api = {
+      get: async () => payment('CREATED'),
+      refresh: jest.fn(async () => payment('PENDING')),
+    } as unknown as PaymentsApi;
     const crashed = {
       collectAuthorization: async () => Promise.reject(new Error('dismissed')),
     } as unknown as TpapBridge;
@@ -15,6 +18,13 @@ describe('live adapter boundary', () => {
     expect((await new JuspayUpiProvider(crashed, api).authorizePayment('p1')).status).toBe('PENDING');
     expect((await new JuspayUpiProvider(finished, api).authorizePayment('p1')).status).toBe('PENDING');
     expect(api.refresh).toHaveBeenCalledTimes(2);
+  });
+  it('never opens the PIN screen again for a payment already on its way', async () => {
+    const collectAuthorization = jest.fn();
+    const api = { get: async () => payment('PENDING') } as unknown as PaymentsApi;
+    const provider = new JuspayUpiProvider({ collectAuthorization } as unknown as TpapBridge, api);
+    expect((await provider.authorizePayment('p1')).status).toBe('PENDING');
+    expect(collectAuthorization).not.toHaveBeenCalled();
   });
 });
 

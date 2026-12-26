@@ -81,5 +81,5 @@ export function Code({ route }: RootScreen<'Code'>) {
 const styles = StyleSheet.create({
   body: { paddingHorizontal: GUTTER, gap: 18 },
   code: { fontSize: 28, letterSpacing: 10, paddingVertical: 14 },
-  fillIn: { alignSelf: 'flex-start', minHeight: 44, paddingVertical: 8, paddingHorizontal: 0 },
+  fillIn: { alignSelf: 'flex-start', minHeight: 44, paddingVertical: 8, paddingHorizontal: 20, marginTop: 10 },
 });

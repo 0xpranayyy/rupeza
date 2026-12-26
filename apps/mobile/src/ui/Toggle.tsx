@@ -19,7 +19,7 @@ export function Toggle({
       value={value}
       onValueChange={onChange}
       accessibilityLabel={label}
-      trackColor={{ true: theme.scenes.leaf.deep, false: theme.line }}
+      trackColor={{ true: theme.positive, false: theme.line }}
       thumbColor="#FFFFFF"
       ios_backgroundColor={theme.line}
       {...WEB_THUMB}

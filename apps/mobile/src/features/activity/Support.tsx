@@ -7,7 +7,7 @@ import { haptic } from '@/data/haptics';
 import { usePayment } from '@/data/queries';
 import { getProvider } from '@/providers';
 import { GUTTER } from '@/theme/tokens';
-import { Dots, Notice, Row } from '@/ui/Bits';
+import { Group, Notice, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Page } from '@/ui/Page';
 import { Empty } from '@/ui/States';
@@ -34,7 +34,6 @@ export function Support({ navigation, route }: RootScreen<'Support'>) {
       <Page footer={<Button label="Back to payment" onPress={() => navigation.goBack()} />}>
         <Empty
           picture="paid"
-          tone="leaf"
           title="Test request saved"
           body={`Its number is ${raise.data.id}. No one is contacted in test mode. In the live app this goes to the bank.`}
         />
@@ -51,19 +50,17 @@ export function Support({ navigation, route }: RootScreen<'Support'>) {
           <Notice icon="offline" tone="bad" title={failure.title} body={failure.body} />
         </View>
       ) : null}
-      {ISSUES.map((issue) => (
-        <View key={issue.category}>
+      <Group>
+        {ISSUES.map((issue) => (
           <Row
+            key={issue.category}
             title={issue.title}
             detail={issue.detail}
             chevron
             onPress={() => !raise.isPending && raise.mutate(issue.category)}
           />
-          <View style={styles.pad}>
-            <Dots />
-          </View>
-        </View>
-      ))}
+        ))}
+      </Group>
     </Page>
   );
 }

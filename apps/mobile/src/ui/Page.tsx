@@ -1,28 +1,22 @@
 import { useNavigation } from '@react-navigation/native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsOffline } from '@/data/network';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, type Scene } from '@/theme/tokens';
+import { GUTTER } from '@/theme/tokens';
 import { TestBadge } from './Bits';
 import { RoundButton } from './Button';
 import { Icon } from './Icon';
-import { Ribbons } from './Ribbons';
 import { Text } from './Text';
 
-type Stops = readonly [number, number, number, number];
-
 interface HeaderProps {
-  scene?: Scene;
   back?: 'back' | 'close' | 'none';
   onBack?: () => void;
 }
 
-export function Header({ scene, back = 'back', onBack }: HeaderProps) {
-  const theme = useTheme();
+export function Header({ back = 'back', onBack }: HeaderProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   return (
@@ -34,11 +28,9 @@ export function Header({ scene, back = 'back', onBack }: HeaderProps) {
           icon={back}
           label={back === 'close' ? 'Close' : 'Back'}
           onPress={onBack ?? (() => navigation.canGoBack() && navigation.goBack())}
-          fill={scene ? 'rgba(255,255,255,0.34)' : theme.sunken}
-          color={scene ? scene.onWash : theme.ink}
         />
       )}
-      <TestBadge scene={scene} />
+      <TestBadge />
     </View>
   );
 }
@@ -47,9 +39,9 @@ export function OfflineBar() {
   const theme = useTheme();
   if (!useIsOffline()) return null;
   return (
-    <View style={[styles.offline, { backgroundColor: theme.ink }]} accessibilityRole="alert">
-      <Icon name="offline" color={theme.background} size={20} />
-      <Text variant="small" color={theme.background} style={styles.offlineText}>
+    <View style={[styles.offline, { backgroundColor: theme.sunken }]} accessibilityRole="alert">
+      <Icon name="offline" color={theme.waiting} size={20} />
+      <Text variant="small" style={styles.offlineText}>
         You’re offline. Payments will work once you’re connected.
       </Text>
     </View>
@@ -103,49 +95,24 @@ export function Page({ title, intro, footer, fixed, children, ...header }: Props
   );
 }
 
-/** One hue, light where the picture sits and deep where the words and controls do. */
-export function SceneBackdrop({
-  scene,
-  stops = [0, 0.4, 0.66, 1],
-  ribbons,
-}: {
-  scene: Scene;
-  stops?: Stops;
-  ribbons?: 'brand' | 'tonal';
-}) {
-  const clear = `${scene.deep}00`;
-  return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: scene.wash }]} pointerEvents="none">
-      {ribbons ? <Ribbons scene={scene} brand={ribbons === 'brand'} /> : null}
-      <LinearGradient
-        colors={[clear, clear, scene.deep, scene.deep]}
-        locations={stops}
-        style={StyleSheet.absoluteFill}
-      />
-    </View>
-  );
-}
-
-interface ScenePageProps extends HeaderProps {
-  scene: Scene;
-  stops?: Stops;
+interface StageProps extends HeaderProps {
   footer?: ReactNode;
-  backdrop?: ReactNode;
 }
 
-export function ScenePage({ scene, stops, footer, backdrop, children, ...header }: PropsWithChildren<ScenePageProps>) {
+/** A page with one thing on it: an amount, a person, a code. The child decides how to fill the space. */
+export function Stage({ footer, children, ...header }: PropsWithChildren<StageProps>) {
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.fill, { backgroundColor: scene.deep }]}
+      style={[styles.fill, { backgroundColor: theme.background }]}
     >
-      <StatusBar style="dark" />
-      {backdrop ?? <SceneBackdrop scene={scene} stops={stops} ribbons="tonal" />}
-      <Header scene={scene} {...header} />
+      <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
+      <Header {...header} />
       <OfflineBar />
       <ScrollView
-        contentContainerStyle={styles.sceneScroll}
+        contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         bounces={false}
@@ -165,19 +132,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: GUTTER - 4,
+    paddingHorizontal: GUTTER,
     paddingBottom: 8,
     minHeight: 60,
   },
-  titles: { paddingHorizontal: GUTTER, paddingTop: 10, paddingBottom: 18, gap: 6 },
+  titles: { paddingHorizontal: GUTTER, paddingTop: 18, paddingBottom: 22, gap: 6 },
   scroll: { flexGrow: 1 },
-  sceneScroll: { flexGrow: 1 },
   footer: { paddingHorizontal: GUTTER, paddingTop: 10, gap: 10 },
   offline: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginHorizontal: GUTTER - 6,
+    marginHorizontal: GUTTER,
     marginVertical: 6,
     paddingHorizontal: 16,
     paddingVertical: 11,

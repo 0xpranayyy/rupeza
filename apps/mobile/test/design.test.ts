@@ -1,6 +1,6 @@
 import { TEST_PAYEES } from '@rupeza/core';
 import { contrast } from '@/theme/color';
-import { STATUS_TONE, themes, toneForVpa } from '@/theme/tokens';
+import { avatarColors, STATUS_TONE, themes, toneForVpa, type ToneName } from '@/theme/tokens';
 import { typeAmount } from '@/ui/Keypad';
 import { formatDay, formatTime } from '@/data/time';
 
@@ -13,15 +13,18 @@ describe.each(Object.values(themes))('$name theme', (theme) => {
       ['muted on surface', theme.muted, theme.surface],
       ['positive', theme.positive, theme.background],
       ['waiting', theme.waiting, theme.background],
-      ['negative', theme.negative, theme.sunken],
+      ['negative on sunken', theme.negative, theme.sunken],
     ];
-    for (const [name, scene] of Object.entries(theme.scenes)) {
-      pairs.push([`${name} on wash`, scene.onWash, scene.wash]);
-      pairs.push([`${name} on deep`, scene.onDeep, scene.deep]);
-      pairs.push([`${name} on raised`, scene.onDeep, scene.raised]);
-      pairs.push([`${name} on bright`, scene.onBright, scene.bright]);
-      pairs.push([`${name} bright on deep`, scene.bright, scene.deep]);
+    for (const name of Object.keys(theme.tones) as ToneName[]) {
+      const { fill, text } = avatarColors(theme, name);
+      pairs.push([`${name} initials`, text, fill]);
     }
+    pairs.push(['ink on sunken', theme.ink, theme.sunken]);
+    pairs.push(['negative on surface', theme.negative, theme.surface]);
+    pairs.push(['negative on background', theme.negative, theme.background]);
+    pairs.push(['waiting on sunken', theme.waiting, theme.sunken]);
+    pairs.push(['positive on surface', theme.positive, theme.surface]);
+    pairs.push(['waiting on surface', theme.waiting, theme.surface]);
     const weak = pairs.filter(([, text, ground]) => contrast(text, ground) < 4.5).map(([label]) => label);
     expect(weak).toEqual([]);
   });

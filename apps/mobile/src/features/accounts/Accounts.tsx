@@ -3,8 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TabScreen } from '@/app/navigation';
 import { useAccounts, useVpas } from '@/data/queries';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER } from '@/theme/tokens';
-import { Dots, Heading, Monogram, Row } from '@/ui/Bits';
+import { Group, Heading, Monogram, Row } from '@/ui/Bits';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
 import { Failure, Skeleton } from '@/ui/States';
@@ -23,62 +22,48 @@ export function Accounts({ navigation }: TabScreen<'Accounts'>) {
       {accounts.isError && !accounts.data ? (
         <Failure error={accounts.error} onRetry={() => void accounts.refetch()} />
       ) : null}
-      {accounts.data?.map((account) => (
-        <View key={account.id}>
+      <Group>
+        {accounts.data?.map((account) => (
           <Row
-            leading={<Monogram text={account.bankShort} size={54} />}
+            key={account.id}
+            leading={<Monogram text={account.bankShort} />}
             title={account.bankName}
             detail={`${account.type === 'SAVINGS' ? 'Savings' : 'Current'} ${account.maskedNumber}${account.isDefault ? ', default' : ''}`}
             chevron
             onPress={() => navigation.navigate('Account', { accountId: account.id })}
           />
-          <View style={styles.line}>
-            <Dots />
-          </View>
-        </View>
-      ))}
-      <Row
-        leading={
-          <View style={[styles.add, { borderColor: theme.muted }]}>
-            <Icon name="plus" color={theme.ink} />
-          </View>
-        }
-        title="Link another account"
-        onPress={() => navigation.navigate('ChooseBank', { adding: true })}
-      />
+        ))}
+        <Row
+          leading={
+            <View style={styles.add}>
+              <Icon name="plus" color={theme.muted} />
+            </View>
+          }
+          title="Link another account"
+          onPress={() => navigation.navigate('ChooseBank', { adding: true })}
+        />
+      </Group>
 
       <Heading>Get paid</Heading>
-      <Row
-        icon="qr"
-        title="Your code"
-        detail="Show it to receive money"
-        chevron
-        onPress={() => navigation.navigate('MyCode')}
-      />
-      <View style={styles.line}>
-        <Dots />
-      </View>
-      <Row
-        icon="at"
-        title="UPI IDs"
-        detail={primary?.address ?? 'Loading'}
-        chevron
-        onPress={() => navigation.navigate('UpiIds')}
-      />
+      <Group>
+        <Row
+          icon="qr"
+          title="Your code"
+          detail="Show it to receive money"
+          chevron
+          onPress={() => navigation.navigate('MyCode')}
+        />
+        <Row
+          icon="at"
+          title="UPI IDs"
+          detail={primary?.address ?? 'Loading'}
+          chevron
+          onPress={() => navigation.navigate('UpiIds')}
+        />
+      </Group>
       <View style={{ height: TAB_SPACE + insets.bottom - 32 }} />
     </Page>
   );
 }
 
-const styles = StyleSheet.create({
-  line: { paddingHorizontal: GUTTER },
-  add: {
-    width: 54,
-    height: 54,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const styles = StyleSheet.create({ add: { width: 44, alignItems: 'center' } });

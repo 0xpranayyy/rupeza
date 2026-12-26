@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { TOUCH, type Scene } from '@/theme/tokens';
+import { TOUCH } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
 import { Text } from './Text';
@@ -9,8 +9,6 @@ interface ButtonProps {
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'quiet' | 'danger';
-  /** Recolours the button for use on a scene's deep end. */
-  scene?: Scene;
   icon?: IconName;
   loading?: boolean;
   disabled?: boolean;
@@ -18,17 +16,13 @@ interface ButtonProps {
   hint?: string;
 }
 
-export function Button({ label, onPress, kind = 'primary', scene, icon, loading, disabled, style, hint }: ButtonProps) {
+export function Button({ label, onPress, kind = 'primary', icon, loading, disabled, style, hint }: ButtonProps) {
   const theme = useTheme();
-  const colors = scene
-    ? kind === 'primary'
-      ? { fill: scene.bright, text: scene.onBright }
-      : { fill: scene.raised, text: scene.onDeep }
-    : {
-        primary: { fill: theme.ink, text: theme.background },
-        quiet: { fill: theme.sunken, text: theme.ink },
-        danger: { fill: theme.sunken, text: theme.negative },
-      }[kind];
+  const colors = {
+    primary: { fill: theme.ink, text: theme.background, edge: 'transparent' },
+    quiet: { fill: theme.surface, text: theme.ink, edge: theme.edge },
+    danger: { fill: theme.surface, text: theme.negative, edge: theme.edge },
+  }[kind];
   const off = disabled || loading;
   return (
     <Press
@@ -37,7 +31,11 @@ export function Button({ label, onPress, kind = 'primary', scene, icon, loading,
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={{ disabled: off ?? false, busy: loading ?? false }}
-      style={[styles.button, { backgroundColor: colors.fill, opacity: disabled && !loading ? 0.42 : 1 }, style]}
+      style={[
+        styles.button,
+        { backgroundColor: colors.fill, borderColor: colors.edge, opacity: disabled && !loading ? 0.42 : 1 },
+        style,
+      ]}
     >
       {loading ? (
         <ActivityIndicator color={colors.text} />
@@ -74,7 +72,13 @@ export function RoundButton({ icon, label, onPress, fill, color, size = TOUCH, s
       accessibilityState={selected === undefined ? undefined : { selected }}
       style={[
         styles.round,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: fill ?? theme.sunken },
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: fill ?? theme.surface,
+          borderColor: fill ? 'transparent' : theme.edge,
+        },
       ]}
     >
       <Icon name={icon} color={color ?? theme.ink} size={size * 0.46} weight={2.1} />
@@ -84,8 +88,10 @@ export function RoundButton({ icon, label, onPress, fill, color, size = TOUCH, s
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 58,
-    borderRadius: 29,
+    minHeight: 60,
+    borderRadius: 30,
+    borderCurve: 'continuous',
+    borderWidth: 1,
     paddingHorizontal: 24,
     paddingVertical: 14,
     justifyContent: 'center',
@@ -93,5 +99,5 @@ const styles = StyleSheet.create({
   },
   content: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   label: { flexShrink: 1 },
-  round: { alignItems: 'center', justifyContent: 'center' },
+  round: { borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import type { Scene } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Sheet } from '@/ui/Sheet';
@@ -14,7 +13,6 @@ interface Props {
   title: string;
   summary: ReactNode;
   approveLabel: string;
-  scene: Scene;
   slide?: boolean;
   busy: boolean;
   onApprove: () => void;
@@ -24,32 +22,20 @@ interface Props {
  * Stands where the bank's secure PIN screen will open. It never asks for a
  * PIN, and does not imitate the screen that will.
  */
-export function ApprovalSheet({
-  visible,
-  onClose,
-  title,
-  summary,
-  approveLabel,
-  scene,
-  slide,
-  busy,
-  onApprove,
-}: Props) {
+export function ApprovalSheet({ visible, onClose, title, summary, approveLabel, slide, busy, onApprove }: Props) {
   const theme = useTheme();
   return (
     <Sheet visible={visible} onClose={busy ? () => undefined : onClose} title={title}>
       {summary}
       <View style={[styles.note, { backgroundColor: theme.sunken }]}>
-        <Icon name="lock" color={theme.ink} />
+        <Icon name="lock" color={theme.muted} />
         <Text variant="small" style={styles.text}>
           This is a test approval. In the live app your bank’s own secure screen opens here for your UPI PIN. Don’t type
           your PIN anywhere in this build.
         </Text>
       </View>
       {slide ? (
-        <View style={[styles.slide, { backgroundColor: scene.deep }]}>
-          <SlideToApprove label={approveLabel} scene={scene} busy={busy} onApprove={onApprove} />
-        </View>
+        <SlideToApprove label={approveLabel} busy={busy} onApprove={onApprove} />
       ) : (
         <Button label={approveLabel} onPress={onApprove} loading={busy} />
       )}
@@ -59,7 +45,6 @@ export function ApprovalSheet({
 }
 
 const styles = StyleSheet.create({
-  note: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: 22 },
+  note: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: 24 },
   text: { flex: 1 },
-  slide: { borderRadius: 40, padding: 5 },
 });

@@ -1,16 +1,15 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootScreen } from '@/app/navigation';
-import { Picture, type PictureName } from '@/art/Scenes';
+import type { PictureName } from '@/art/Scenes';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER, type ToneName } from '@/theme/tokens';
+import { Artwork } from '@/ui/Artwork';
 import { TestBadge } from '@/ui/Bits';
 import { Wordmark } from '@/ui/Brand';
 import { Button } from '@/ui/Button';
-import { SceneBackdrop } from '@/ui/Page';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 
@@ -35,21 +34,13 @@ export function Welcome({ navigation }: RootScreen<'Welcome'>) {
   const insets = useSafeAreaInsets();
   const { width, height, short } = useFrame();
   const [page, setPage] = useState(0);
-  const scene = theme.scenes[SLIDES[page]!.tone];
 
   return (
-    <View style={[styles.fill, { backgroundColor: scene.deep }]}>
-      <StatusBar style="dark" />
-      <Animated.View key={page} entering={FadeIn.duration(320)} style={StyleSheet.absoluteFill}>
-        <SceneBackdrop
-          scene={scene}
-          stops={short ? [0, 0.36, 0.5, 1] : [0, 0.4, 0.55, 1]}
-          ribbons={page === 0 ? 'brand' : 'tonal'}
-        />
-      </Animated.View>
-      <View style={[styles.top, { paddingTop: insets.top + 18 }]}>
-        <Wordmark height={25} color={scene.onWash} />
-        <TestBadge scene={scene} />
+    <View style={[styles.fill, { backgroundColor: theme.background }]}>
+      <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
+      <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
+        <Wordmark height={23} color={theme.ink} />
+        <TestBadge />
       </View>
       <ScrollView
         horizontal
@@ -64,14 +55,16 @@ export function Welcome({ navigation }: RootScreen<'Welcome'>) {
       >
         {SLIDES.map((slide) => (
           <View key={slide.title} style={[styles.slide, { width }]}>
-            <View style={styles.picture}>
-              <Picture name={slide.picture} width={Math.min(width - 28, height * 0.48)} />
-            </View>
-            <View style={[styles.words, { minHeight: height * 0.3 }]}>
-              <Text variant="poster" color={scene.onDeep}>
-                {slide.title}
-              </Text>
-              <Text color={scene.bright}>{slide.body}</Text>
+            <Artwork
+              picture={slide.picture}
+              tone={slide.tone}
+              brand={slide.tone === 'vermilion'}
+              width={Math.min(width - 72, height * 0.44)}
+              style={styles.picture}
+            />
+            <View style={[styles.words, { minHeight: short ? 152 : 178 }]}>
+              <Text variant="display">{slide.title}</Text>
+              <Text muted>{slide.body}</Text>
             </View>
           </View>
         ))}
@@ -83,12 +76,12 @@ export function Welcome({ navigation }: RootScreen<'Welcome'>) {
               key={slide.title}
               style={[
                 styles.dot,
-                { backgroundColor: scene.bright, width: index === page ? 26 : 8, opacity: index === page ? 1 : 0.45 },
+                { backgroundColor: index === page ? theme.ink : theme.line, width: index === page ? 22 : 7 },
               ]}
             />
           ))}
         </View>
-        <Button label="Get started" scene={scene} onPress={() => navigation.navigate('Phone')} />
+        <Button label="Get started" onPress={() => navigation.navigate('Phone')} />
       </View>
     </View>
   );
@@ -101,12 +94,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: GUTTER,
-    paddingBottom: 6,
+    paddingBottom: 8,
   },
   slide: { flex: 1 },
-  picture: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  words: { paddingHorizontal: GUTTER, gap: 10 },
+  picture: { flex: 1, marginHorizontal: GUTTER, marginTop: 10 },
+  words: { paddingHorizontal: GUTTER + 4, paddingTop: 26, gap: 8 },
   bottom: { paddingHorizontal: GUTTER, gap: 22, paddingTop: 8 },
-  dots: { flexDirection: 'row', gap: 6, alignSelf: 'flex-start' },
-  dot: { height: 8, borderRadius: 4 },
+  dots: { flexDirection: 'row', gap: 6, paddingHorizontal: 4 },
+  dot: { height: 7, borderRadius: 4 },
 });

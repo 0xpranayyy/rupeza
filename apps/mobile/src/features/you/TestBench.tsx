@@ -5,8 +5,7 @@ import { queryClient } from '@/data/queries';
 import { useNetwork } from '@/data/network';
 import { useSession } from '@/data/session';
 import { simulator } from '@/providers';
-import { GUTTER } from '@/theme/tokens';
-import { Dots, Heading, Row } from '@/ui/Bits';
+import { Group, Heading, Row } from '@/ui/Bits';
 import { Page } from '@/ui/Page';
 import { QrCode } from '@/ui/QrCode';
 import { Confirm, Sheet } from '@/ui/Sheet';
@@ -19,35 +18,37 @@ export function TestBench() {
   const sync = useSession((state) => state.sync);
   const [qr, setQr] = useState<TestQr | null>(null);
   const [resetting, setResetting] = useState(false);
-  const line = (
-    <View style={styles.pad}>
-      <Dots />
-    </View>
-  );
 
   return (
     <Page title="Test bench" intro="Everything here is made up. Nothing reaches a bank.">
-      <Row
-        icon="offline"
-        title="Pretend to be offline"
-        detail="See how each screen copes"
-        trailing={<Toggle value={simulateOffline} onChange={setSimulateOffline} label="Pretend to be offline" />}
-      />
-      {line}
-      <Row
-        icon="refresh"
-        title="Start over"
-        detail="Clears the made-up accounts and payments"
-        danger
-        onPress={() => setResetting(true)}
-      />
+      <Group>
+        <Row
+          icon="offline"
+          title="Pretend to be offline"
+          detail="See how each screen copes"
+          trailing={<Toggle value={simulateOffline} onChange={setSimulateOffline} label="Pretend to be offline" />}
+        />
+        <Row
+          icon="refresh"
+          title="Start over"
+          detail="Clears the made-up accounts and payments"
+          danger
+          onPress={() => setResetting(true)}
+        />
+      </Group>
       <Heading>Test codes</Heading>
-      {TEST_QRS.map((entry) => (
-        <View key={entry.id}>
-          <Row icon="qr" title={entry.title} detail={entry.outcome} chevron onPress={() => setQr(entry)} />
-          {line}
-        </View>
-      ))}
+      <Group>
+        {TEST_QRS.map((entry) => (
+          <Row
+            key={entry.id}
+            icon="qr"
+            title={entry.title}
+            detail={entry.outcome}
+            chevron
+            onPress={() => setQr(entry)}
+          />
+        ))}
+      </Group>
       <Sheet
         visible={qr !== null}
         onClose={() => setQr(null)}
@@ -79,6 +80,5 @@ export function TestBench() {
 }
 
 const styles = StyleSheet.create({
-  pad: { paddingHorizontal: GUTTER },
   code: { alignItems: 'center', paddingBottom: 10 },
 });

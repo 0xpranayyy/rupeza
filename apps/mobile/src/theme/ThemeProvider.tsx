@@ -13,3 +13,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 }
 
 export const useTheme = () => useContext(ThemeContext);
+
+export function AlwaysDark({ children }: PropsWithChildren) {
+  return <ThemeContext.Provider value={themes.dark}>{children}</ThemeContext.Provider>;
+}

@@ -4,7 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
 import { usePayees } from '@/data/queries';
 import { GUTTER } from '@/theme/tokens';
-import { Avatar, Dots, Monogram, Row } from '@/ui/Bits';
+import { Avatar, Cell, Group, Monogram, Row } from '@/ui/Bits';
 import { Choices, Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
 import { Empty, Failure, Skeleton } from '@/ui/States';
@@ -53,13 +53,17 @@ export function Recipient({ navigation }: RootScreen<'Recipient'>) {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.list}
           ListHeaderComponent={
-            <Row
-              leading={<Monogram text="@" />}
-              title="Enter a UPI ID"
-              detail="For someone who isn’t listed"
-              chevron
-              onPress={() => navigation.navigate('UpiId')}
-            />
+            <View style={styles.header}>
+              <Group>
+                <Row
+                  leading={<Monogram text="@" />}
+                  title="Enter a UPI ID"
+                  detail="For someone who isn’t listed"
+                  chevron
+                  onPress={() => navigation.navigate('UpiId')}
+                />
+              </Group>
+            </View>
           }
           ListEmptyComponent={
             <Empty
@@ -69,18 +73,15 @@ export function Recipient({ navigation }: RootScreen<'Recipient'>) {
               onAction={() => navigation.navigate('UpiId')}
             />
           }
-          renderItem={({ item }) => (
-            <View>
+          renderItem={({ item, index }) => (
+            <Cell first={index === 0} last={index === shown.length - 1}>
               <Row
                 leading={<Avatar name={item.verifiedName} vpa={item.vpa} merchant={item.isMerchant} />}
                 title={item.verifiedName}
                 detail={item.vpa}
                 onPress={() => open(item)}
               />
-              <View style={styles.line}>
-                <Dots />
-              </View>
-            </View>
+            </Cell>
           )}
         />
       )}
@@ -91,5 +92,5 @@ export function Recipient({ navigation }: RootScreen<'Recipient'>) {
 const styles = StyleSheet.create({
   search: { paddingHorizontal: GUTTER, paddingBottom: 10 },
   list: { paddingTop: 8, paddingBottom: 48 },
-  line: { paddingHorizontal: GUTTER },
+  header: { paddingBottom: 14 },
 });

@@ -5,6 +5,7 @@ import type {
   DiscoveredAccount,
   IssueCategory,
   LinkedAccount,
+  Payment,
   PaymentRequest,
   SupportTicket,
   TransactionQuery,
@@ -16,8 +17,9 @@ import type { PaymentsApi } from './PaymentsApi';
 
 /**
  * What Rupeza needs from a licensed TPAP SDK, in Rupeza's words. These are NOT
- * Juspay method or action names. Whoever holds the SDK credentials implements
- * this against the version Juspay supplies; nothing above it changes.
+ * Juspay method or action names; docs/juspay.md maps each one to the documented
+ * SDK action. Whoever holds the SDK credentials implements this against the
+ * version Juspay supplies, and nothing above it changes.
  */
 export interface TpapBridge {
   isDeviceBound(): Promise<boolean>;
@@ -35,8 +37,11 @@ export interface TpapBridge {
   removeVpa(address: string): Promise<void>;
   resolvePayee(vpa: string): Promise<VerifiedPayee>;
   listFrequentPayees(): Promise<VerifiedPayee[]>;
-  /** Opens the NPCI secure component for the PIN. Resolves when it closes, whatever the outcome. */
-  collectAuthorization(paymentId: string): Promise<void>;
+  /**
+   * Opens the NPCI secure component for the PIN. Resolves when it closes, whatever the outcome.
+   * Takes the backend's copy of the payment, so the amount and payee cannot differ from what was recorded.
+   */
+  collectAuthorization(payment: Payment): Promise<void>;
   checkBalance(accountId: string): Promise<Balance>;
   raiseIssue(paymentId: string, category: IssueCategory): Promise<SupportTicket>;
 }
@@ -79,8 +84,10 @@ export class JuspayUpiProvider implements UpiProvider {
    * answer is the only one shown.
    */
   async authorizePayment(paymentId: string) {
+    const payment = await this.payments.get(paymentId);
+    if (payment.status !== 'CREATED') return payment;
     try {
-      await this.sdk.collectAuthorization(paymentId);
+      await this.sdk.collectAuthorization(payment);
     } catch {
       // A crash or dismissal in the secure component does not prove the payment stopped.
     }

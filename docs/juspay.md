@@ -1,0 +1,63 @@
+# Juspay UPI TPAP: how Rupeza maps to it
+
+Taken from Juspay's public [React Native documentation](https://docs.juspay.io/upi-tpap-sdk/react-native/overview/integration-checklist),
+read on 26 December 2026. Nothing here has run against the SDK: that needs credentials. Several code samples on the site
+did not load, so check call signatures with Juspay. Some pages are two to three years old.
+
+## How the SDK works
+
+- The package is `hyper-sdk-react`, plus a separate secure component for sandbox and for production.
+- The app calls `initiate` once per session, then `process` for each operation. Every request has a UUID `requestId`,
+  the service `in.juspay.hyperapi`, and a payload with an `action`.
+- Results arrive as events. `process_result` carries the answer to an action.
+- Android back presses and permission results must be passed on to the SDK.
+
+## Bridge to SDK actions
+
+| `TpapBridge`                                | Documented action                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `isDeviceBound`, `listAccounts`, `listVpas` | `upiGetSessionToken`: status `NOPERMISSION`, `FRESH`, `BOUND` or `LINKED`                  |
+| `bindDevice`                                | `upiCheckPermission`, `upiGetPermission`, `upiGetSimDetails`, then `upiBindActivateDevice` |
+| `unbindDevice`                              | `upiDeregister`                                                                            |
+| `listBanks`                                 | `upiGetBankList`                                                                           |
+| `discoverAccounts`                          | `upiGetAccounts`                                                                           |
+| `linkAccount`, `createVpa`                  | `upiVpaAvailability`, then `upiLinkAccounts`                                               |
+| `setDefaultAccount`                         | `upiMakePrimary`                                                                           |
+| `unlinkAccount`, `removeVpa`                | `upiDeleteAccount`, `upiDeleteVpa`                                                         |
+| `resolvePayee`                              | `upiValidVpa`                                                                              |
+| `collectAuthorization`                      | `upiSendMoney`                                                                             |
+| `checkBalance`                              | `upiCheckBalance`                                                                          |
+| `raiseIssue`                                | `upiComplaintRaise`                                                                        |
+
+`listFrequentPayees` and `setPrimaryVpa` had no direct match in the pages read. Payees can come from Rupeza's own ledger.
+
+## Server side
+
+- **Signing.** Payloads are signed with RSA-SHA256 and a 2048-bit key, sent as base64. Juspay holds the public key. The
+  private key stays on the server and never reaches the app. A `clientAuthToken` is the alternative.
+- **Payment ID.** `upiRequestId` is 35 alphanumeric characters: a three-letter prefix NPCI assigns to the handle, then
+  32 characters. The server should create and store it with the payment, before the app opens the PIN screen.
+- **Amount.** A string with two decimals. `toUpiAmount` already produces it from paise.
+- **Status.** `GET /upi/inapp/transactions/status`, server to server, by `upi_request_id`, `issuing_psp` and
+  `transaction_type` (`MERCHANT_CUSTOMER_DEBITED_VIA_PAY` for sending money). This is where `PspGateway` plugs in.
+- **Webhooks.** `MERCHANT_CUSTOMER_DEBITED_VIA_PAY` reports outgoing money. The pages read do not say how to verify the
+  sender, so ask Juspay. Until then, use a webhook only to trigger a status check, as the backend does now.
+
+| Gateway code  | Juspay's meaning                 | Rupeza status                            |
+| ------------- | -------------------------------- | ---------------------------------------- |
+| `00`          | Success                          | `SUCCESS`                                |
+| `01`          | Pending                          | `PENDING`                                |
+| `RB`          | Deemed                           | `PENDING`                                |
+| `96`          | Listed as both deemed and failed | `PENDING` until a later check settles it |
+| `ZA`          | Declined                         | `DECLINED`                               |
+| `Z9`          | Insufficient funds               | `FAILED`                                 |
+| Anything else | Failed                           | `FAILED`                                 |
+
+## Things that will affect the product
+
+- **iOS 17 or later** for new users, with Apple's UPI Device Validation entitlement and NPCI whitelisting. Start early.
+- **Real devices only.** The SDK does not run in a simulator.
+- **Two UPI IDs per person** at most.
+- **₹5,000 limits** are listed for a first transaction and for the last 24 hours, plus ₹1 lakh per payment to a person.
+- **More screens are needed:** SIM choice, permissions, and setting or resetting the UPI PIN (`upiSetMpin`).
+- **Juspay's QA team must test the final build** before release.

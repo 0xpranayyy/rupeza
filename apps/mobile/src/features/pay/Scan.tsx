@@ -10,8 +10,8 @@ import { Picture } from '@/art/Scenes';
 import { describeError, QR_ERRORS, type Message } from '@/data/copy';
 import { haptic } from '@/data/haptics';
 import { getProvider, simulator } from '@/providers';
-import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER } from '@/theme/tokens';
+import { AlwaysDark } from '@/theme/ThemeProvider';
+import { GUTTER, themes } from '@/theme/tokens';
 import { Row, TestBadge } from '@/ui/Bits';
 import { Button, RoundButton } from '@/ui/Button';
 import { Confirm, Sheet } from '@/ui/Sheet';
@@ -20,10 +20,9 @@ import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 
 /** The camera ground stays dark in both themes so the code is the brightest thing on screen. */
-const DARK = { ground: '#141210', raised: '#35302C', text: '#FFFFFF' };
+const DARK = { ground: themes.dark.background, raised: themes.dark.surface, text: themes.dark.ink };
 
-export function Scan({ navigation }: RootScreen<'Scan'>) {
-  const theme = useTheme();
+function Scanner({ navigation }: RootScreen<'Scan'>) {
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const { width, height } = useFrame();
@@ -89,9 +88,7 @@ export function Scan({ navigation }: RootScreen<'Scan'>) {
           color={DARK.text}
           onPress={() => navigation.goBack()}
         />
-        <View style={[styles.badge, { backgroundColor: DARK.ground }]}>
-          <TestBadge scene={theme.scenes.vermilion} onDeep />
-        </View>
+        <TestBadge />
       </View>
       <OfflineBar />
 
@@ -102,11 +99,7 @@ export function Scan({ navigation }: RootScreen<'Scan'>) {
               {(['tl', 'tr', 'bl', 'br'] as const).map((corner) => (
                 <View
                   key={corner}
-                  style={[
-                    styles.corner,
-                    styles[corner],
-                    { borderColor: checking ? theme.scenes.leaf.bright : DARK.text },
-                  ]}
+                  style={[styles.corner, styles[corner], { borderColor: checking ? themes.dark.positive : DARK.text }]}
                 />
               ))}
               {checking ? <ActivityIndicator color={DARK.text} size="large" /> : null}
@@ -127,7 +120,7 @@ export function Scan({ navigation }: RootScreen<'Scan'>) {
             <Text variant="title" color={DARK.text} align="center">
               {broken ? 'The camera won’t open' : 'Let Rupeza see the code'}
             </Text>
-            <Text color="#D3CBC3" align="center">
+            <Text color={themes.dark.muted} align="center">
               {broken
                 ? 'Close other apps that use it, or pay with a UPI ID.'
                 : blocked
@@ -136,17 +129,17 @@ export function Scan({ navigation }: RootScreen<'Scan'>) {
             </Text>
             <View style={styles.askButton}>
               {broken ? (
-                <Button label="Try again" scene={theme.scenes.vermilion} onPress={() => setBroken(false)} />
+                <Button label="Try again" onPress={() => setBroken(false)} />
               ) : blocked && Platform.OS !== 'web' ? (
                 <Button
                   label="Open Settings"
-                  scene={theme.scenes.vermilion}
+
                   onPress={() => void Linking.openSettings()}
                 />
               ) : (
                 <Button
                   label="Allow camera"
-                  scene={theme.scenes.vermilion}
+
                   onPress={() => void requestPermission().catch(() => setBroken(true))}
                 />
               )}
@@ -174,8 +167,8 @@ export function Scan({ navigation }: RootScreen<'Scan'>) {
             label="Use a test code"
             icon="qr"
             onPress={() => setSamples(true)}
-            style={[styles.sample, { backgroundColor: DARK.raised }]}
-            scene={{ ...theme.scenes.vermilion, bright: DARK.raised, onBright: DARK.text }}
+            kind="quiet"
+            style={styles.sample}
           />
         ) : null}
         <RoundButton
@@ -224,19 +217,33 @@ export function Scan({ navigation }: RootScreen<'Scan'>) {
   );
 }
 
+/** A viewfinder is dark whatever the phone is set to, and so is everything over it. */
+export function Scan(props: RootScreen<'Scan'>) {
+  return (
+    <AlwaysDark>
+      <Scanner {...props} />
+    </AlwaysDark>
+  );
+}
+
 const ARM = 38;
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: GUTTER - 4 },
-  badge: { borderRadius: 20 },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 22, paddingHorizontal: GUTTER },
   window: { alignItems: 'center', justifyContent: 'center' },
   corner: { position: 'absolute', width: ARM, height: ARM },
-  tl: { top: 0, left: 0, borderTopWidth: 5, borderLeftWidth: 5, borderTopLeftRadius: 26 },
-  tr: { top: 0, right: 0, borderTopWidth: 5, borderRightWidth: 5, borderTopRightRadius: 26 },
-  bl: { bottom: 0, left: 0, borderBottomWidth: 5, borderLeftWidth: 5, borderBottomLeftRadius: 26 },
-  br: { bottom: 0, right: 0, borderBottomWidth: 5, borderRightWidth: 5, borderBottomRightRadius: 26 },
-  hint: { backgroundColor: '#141210', paddingHorizontal: 18, paddingVertical: 9, borderRadius: 22, overflow: 'hidden' },
+  tl: { top: 0, left: 0, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 26 },
+  tr: { top: 0, right: 0, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 26 },
+  bl: { bottom: 0, left: 0, borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: 26 },
+  br: { bottom: 0, right: 0, borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: 26 },
+  hint: {
+    backgroundColor: DARK.ground,
+    paddingHorizontal: 18,
+    paddingVertical: 9,
+    borderRadius: 22,
+    overflow: 'hidden',
+  },
   ask: { alignItems: 'center', gap: 8 },
   askButton: { alignSelf: 'stretch', paddingTop: 14 },
   bottom: {

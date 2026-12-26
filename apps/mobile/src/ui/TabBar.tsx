@@ -11,16 +11,17 @@ import { Text } from './Text';
 import { useFrame } from './useFrame';
 
 const ICONS: Record<string, IconName> = { Home: 'home', Activity: 'activity', Accounts: 'accounts', You: 'you' };
-const SIDE = 14;
+const SIDE = 16;
+const INSET = 5;
 export const TAB_SPACE = 104;
 
-/** Floats over the list, which fades out beneath it instead of meeting a bar. */
+/** A solid pill that floats over the list, which fades out beneath it. */
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
   const { width } = useFrame();
-  const slot = (width - SIDE * 2) / state.routes.length;
+  const slot = (width - SIDE * 2 - INSET * 2) / state.routes.length;
   const x = useSharedValue(state.index * slot);
 
   useEffect(() => {
@@ -33,14 +34,15 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
     <View pointerEvents="box-none" style={[styles.bar, { paddingBottom: Math.max(insets.bottom - 6, 10) }]}>
       <LinearGradient
         pointerEvents="none"
-        colors={[`${theme.background}00`, `${theme.background}F2`, theme.background]}
+        colors={[`${theme.background}00`, `${theme.background}EB`, theme.background]}
         locations={[0, 0.42, 1]}
         style={StyleSheet.absoluteFill}
       />
-      <View style={styles.items} accessibilityRole="tablist">
-        <Animated.View
-          style={[styles.pill, { width: slot, backgroundColor: theme.surface, borderColor: theme.line }, pill]}
-        />
+      <View
+        style={[styles.items, { backgroundColor: theme.surface, borderColor: theme.edge }]}
+        accessibilityRole="tablist"
+      >
+        <Animated.View style={[styles.pill, { width: slot, backgroundColor: theme.sunken }, pill]} />
         {state.routes.map((route, index) => {
           const on = index === state.index;
           return (
@@ -55,7 +57,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               }}
               style={[styles.item, { width: slot }]}
             >
-              <Icon name={ICONS[route.name] ?? 'home'} color={on ? theme.ink : theme.muted} weight={on ? 2.3 : 1.9} />
+              <Icon name={ICONS[route.name] ?? 'home'} color={on ? theme.ink : theme.muted} weight={on ? 2.2 : 1.8} />
               <Text
                 variant="small"
                 color={on ? theme.ink : theme.muted}
@@ -74,8 +76,21 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
 
 const styles = StyleSheet.create({
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 30, paddingHorizontal: SIDE },
-  items: { flexDirection: 'row' },
-  pill: { position: 'absolute', top: 0, bottom: 0, borderRadius: 31, borderWidth: 1 },
-  item: { height: 62, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  items: {
+    flexDirection: 'row',
+    padding: INSET - 1,
+    borderWidth: 1,
+    borderRadius: 36,
+    borderCurve: 'continuous',
+  },
+  pill: {
+    position: 'absolute',
+    top: INSET - 1,
+    bottom: INSET - 1,
+    left: INSET - 1,
+    borderRadius: 31,
+    borderCurve: 'continuous',
+  },
+  item: { height: 60, alignItems: 'center', justifyContent: 'center', gap: 1 },
   label: { fontSize: 13.5, lineHeight: 17 },
 });

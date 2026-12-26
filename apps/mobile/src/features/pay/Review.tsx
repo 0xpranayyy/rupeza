@@ -9,12 +9,11 @@ import { useIsOffline } from '@/data/network';
 import { useAccounts } from '@/data/queries';
 import { getProvider } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, toneForVpa } from '@/theme/tokens';
-import { Avatar, Monogram, Row } from '@/ui/Bits';
+import { GUTTER } from '@/theme/tokens';
+import { Avatar, Group, Monogram, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Icon, VerifiedMark } from '@/ui/Icon';
-import { ScenePage } from '@/ui/Page';
-import { Press } from '@/ui/Press';
+import { Stage } from '@/ui/Page';
 import { Confirm, Sheet } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
 import { ApprovalSheet } from './ApprovalSheet';
@@ -22,7 +21,6 @@ import { ApprovalSheet } from './ApprovalSheet';
 export function Review({ navigation, route }: RootScreen<'Review'>) {
   const { payee, amount, note, idempotencyKey } = route.params;
   const theme = useTheme();
-  const scene = theme.scenes[toneForVpa(payee.vpa)];
   const offline = useIsOffline();
   const accounts = useAccounts();
   const [chosenId, setChosenId] = useState<string | null>(null);
@@ -51,19 +49,16 @@ export function Review({ navigation, route }: RootScreen<'Review'>) {
   const begin = (allowDuplicate = false) => account && start.mutate({ from: account, allowDuplicate });
 
   return (
-    <ScenePage
-      scene={scene}
-      stops={[0, 0.45, 0.6, 1]}
+    <Stage
       footer={
         <>
           {failure ? (
-            <Text variant="small" color={scene.onDeep} align="center" accessibilityRole="alert">
+            <Text variant="small" color={theme.negative} align="center" accessibilityRole="alert">
               {failure.title}. {failure.body}
             </Text>
           ) : null}
           <Button
             label={`Pay ${formatPaise(amount)}`}
-            scene={scene}
             onPress={() => begin()}
             loading={start.isPending}
             disabled={!account || offline}
@@ -73,66 +68,70 @@ export function Review({ navigation, route }: RootScreen<'Review'>) {
       }
     >
       <View style={styles.payee}>
-        <Avatar name={payee.verifiedName} vpa={payee.vpa} merchant={payee.isMerchant} size={92} onScene />
+        <Avatar name={payee.verifiedName} vpa={payee.vpa} merchant={payee.isMerchant} size={80} />
+        <Text
+          variant="poster"
+          align="center"
+          figures
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          accessibilityLabel={speakPaise(amount)}
+          style={styles.amount}
+        >
+          {formatPaise(amount)}
+        </Text>
         <View style={styles.name}>
-          <Text variant="title" color={scene.onWash} align="center" style={styles.shrink}>
-            {payee.verifiedName}
+          <Text variant="heading" align="center" style={styles.shrink}>
+            to {payee.verifiedName}
           </Text>
-          <VerifiedMark size={24} color={scene.onWash} on={scene.wash} />
+          <VerifiedMark size={21} color={theme.ink} on={theme.background} />
         </View>
-        <Text color={scene.onWash} align="center">
+        <Text muted align="center">
           {payee.vpa}
         </Text>
       </View>
 
-      <View style={styles.details}>
-        <Text variant="poster" color={scene.onDeep} figures accessibilityLabel={speakPaise(amount)}>
-          {formatPaise(amount)}
-        </Text>
-        {note ? <Text color={scene.bright}>{note}</Text> : null}
-        <Press
-          onPress={() => setChoosing(true)}
-          disabled={!accounts.data}
-          accessibilityLabel={
+      <Group>
+        <Row
+          icon="accounts"
+          title={
+            account
+              ? `${account.bankName} ${account.maskedNumber}`
+              : accounts.isError
+                ? 'Accounts didn’t load'
+                : 'Loading accounts'
+          }
+          detail="Paying from"
+          label={
             account
               ? `Paying from ${account.bankName}, ending ${account.maskedNumber.slice(-4)}. Change`
               : 'Choose an account'
           }
-          style={[styles.from, { backgroundColor: scene.raised }]}
-        >
-          <Icon name="accounts" color={scene.onDeep} />
-          <View style={styles.fromText}>
-            <Text variant="small" color={scene.onDeep}>
-              From
-            </Text>
-            <Text variant="strong" color={scene.onDeep}>
-              {account
-                ? `${account.bankName} ${account.maskedNumber}`
-                : accounts.isError
-                  ? 'Accounts didn’t load'
-                  : 'Loading accounts'}
-            </Text>
-          </View>
-          <Icon name="chevron" color={scene.onDeep} size={20} />
-        </Press>
-      </View>
+          chevron
+          onPress={() => (accounts.data ? setChoosing(true) : void accounts.refetch())}
+        />
+        {note ? <Row icon="edit" title={note} detail="Note" /> : null}
+      </Group>
+      <View style={styles.space} />
 
       <Sheet visible={choosing} onClose={() => setChoosing(false)} title="Pay from">
         <View style={styles.bleed}>
-          {accounts.data?.map((entry) => (
-            <Row
-              key={entry.id}
-              leading={<Monogram text={entry.bankShort} />}
-              title={entry.bankName}
-              detail={`${entry.maskedNumber}${entry.isDefault ? ', default' : ''}`}
-              selected={entry.id === account?.id}
-              trailing={entry.id === account?.id ? <Icon name="check" color={theme.ink} weight={2.6} /> : null}
-              onPress={() => {
-                setChosenId(entry.id);
-                setChoosing(false);
-              }}
-            />
-          ))}
+          <Group>
+            {accounts.data?.map((entry) => (
+              <Row
+                key={entry.id}
+                leading={<Monogram text={entry.bankShort} />}
+                title={entry.bankName}
+                detail={`${entry.maskedNumber}${entry.isDefault ? ', default' : ''}`}
+                selected={entry.id === account?.id}
+                trailing={entry.id === account?.id ? <Icon name="check" color={theme.ink} weight={2.6} /> : null}
+                onPress={() => {
+                  setChosenId(entry.id);
+                  setChoosing(false);
+                }}
+              />
+            ))}
+          </Group>
         </View>
       </Sheet>
       <Confirm
@@ -155,7 +154,6 @@ export function Review({ navigation, route }: RootScreen<'Review'>) {
           </Text>
         }
         approveLabel={`Approve ${formatPaise(amount)}`}
-        scene={scene}
         slide
         busy={false}
         onApprove={() => {
@@ -165,7 +163,7 @@ export function Review({ navigation, route }: RootScreen<'Review'>) {
           navigation.reset({ index: 1, routes: [{ name: 'Tabs' }, { name: 'Outcome', params: { paymentId } }] });
         }}
       />
-    </ScenePage>
+    </Stage>
   );
 }
 
@@ -174,22 +172,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
     paddingHorizontal: GUTTER,
-    paddingVertical: 12,
+    paddingVertical: 20,
   },
-  name: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 12 },
+  amount: { paddingTop: 18 },
+  name: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   shrink: { flexShrink: 1 },
-  details: { paddingHorizontal: GUTTER, gap: 6, paddingBottom: 16 },
-  from: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    borderRadius: 28,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    marginTop: 16,
-  },
-  fromText: { flex: 1 },
+  space: { height: 14 },
   bleed: { marginHorizontal: -GUTTER },
 });

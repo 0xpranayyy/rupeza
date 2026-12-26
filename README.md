@@ -105,27 +105,34 @@ packages/core    Shared rules: money, UPI IDs, QR parsing, payment states, provi
 
 ## Design
 
-Five colours do the work: **paper** `#FBF9F6`, **marigold** `#FFB21E`, **vermilion** `#FA4F26`, **rani** `#FF8CCB` and
-**ink** `#141210`. Flowing ribbons carry the “in motion” idea and the illustrations are drawn from Indian street life.
+The interface is graphite and paper; colour belongs to the artwork. Controls, lists and amounts use one ink, one grey
+and a hairline, so the amount is always the loudest thing on the screen. The only coloured control is the slider that
+sends money.
 
-Colour also has meaning. Green appears only when a payment went through. Waiting is marigold, returned money is blue,
-and a failure drains to grey rather than shouting in red. Contrast is tested at 4.5:1 or better in both themes.
-Type is Anek Latin, from an Indian type family that also covers Devanagari, Tamil, Bengali and more.
+Colour arrives in framed pictures: flowing ribbons for the “in motion” idea, with drawings from Indian street life. It
+carries meaning there too. Green appears only when a payment went through, waiting is marigold, returned money is blue,
+and a failure drains to grey rather than shouting in red. The brand colours are **paper** `#FBF9F6`, **marigold**
+`#FFB21E`, **vermilion** `#FA4F26`, **rani** `#FF8CCB` and **ink** `#141210`.
+
+Text contrast is tested at 4.5:1 or better in both themes. Type is Anek Latin, from an Indian type family that also
+covers Devanagari, Tamil, Bengali and more.
 
 No UPI, NPCI, bank or Juspay branding is used.
 
 ## What is left before real payments
 
-Juspay's documentation could not be opened from the environment this was built in. So the adapter uses Rupeza's own
-names and assumes nothing about Juspay's SDK methods, payloads or endpoints. Read it before starting on step 2.
+[docs/juspay.md](docs/juspay.md) maps the adapter to Juspay's documented actions, signing rules and status codes. It is
+from reading the documentation only: nothing has run against the SDK.
 
 **Juspay**
 
 1. A signed agreement, then sandbox credentials and access to the SDK package.
 2. Implement `TpapBridge` (`apps/mobile/src/providers/juspay/JuspayUpiProvider.ts`) with the SDK version Juspay supplies.
 3. Implement `PspGateway` (`apps/server/src/gateway.ts`) for status, and any request signing, on the server.
-4. Replace the simulated webhook signature with the documented one.
-5. Pass Juspay's own integration checklist on real devices.
+4. Agree with Juspay how webhooks are authenticated, and replace the simulated signature.
+5. Add screens for SIM choice, permissions and setting a UPI PIN.
+6. On iOS, get Apple's UPI Device Validation entitlement and raise the minimum to iOS 17.
+7. Pass Juspay's integration checklist and QA on real devices. Simulators are not supported.
 
 **PSP bank**
 

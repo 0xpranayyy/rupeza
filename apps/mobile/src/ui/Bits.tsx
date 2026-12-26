@@ -1,28 +1,43 @@
-import type { ReactNode } from 'react';
+import { Children, type PropsWithChildren, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Line } from 'react-native-svg';
 import { simulator } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, toneForVpa, type Scene } from '@/theme/tokens';
+import { avatarColors, BRAND, GUTTER, toneForVpa } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
 import { Text } from './Text';
 
-export function Dots({ color }: { color?: string }) {
+/**
+ * One slice of a grouped surface. Lists that recycle rows use it directly and
+ * say which end they are; everything else uses Group.
+ */
+export function Cell({ first, last, children }: PropsWithChildren<{ first?: boolean; last?: boolean }>) {
   const theme = useTheme();
   return (
-    <Svg width="100%" height={2} accessible={false}>
-      <Line
-        x1={1}
-        y1={1}
-        x2="100%"
-        y2={1}
-        stroke={color ?? theme.line}
-        strokeWidth={1.6}
-        strokeDasharray="0.1 5.5"
-        strokeLinecap="round"
-      />
-    </Svg>
+    <View
+      style={[
+        styles.cell,
+        { backgroundColor: theme.surface, borderColor: theme.edge },
+        first && styles.first,
+        last && styles.last,
+      ]}
+    >
+      {first ? null : <View style={[styles.hairline, { backgroundColor: theme.edge }]} />}
+      {children}
+    </View>
+  );
+}
+
+export function Group({ children }: PropsWithChildren) {
+  const items = Children.toArray(children);
+  return (
+    <View>
+      {items.map((item, index) => (
+        <Cell key={index} first={index === 0} last={index === items.length - 1}>
+          {item}
+        </Cell>
+      ))}
+    </View>
   );
 }
 
@@ -39,17 +54,15 @@ export function Avatar({
   name,
   vpa,
   merchant,
-  size = 48,
-  onScene,
+  size = 44,
 }: {
   name: string;
   vpa: string;
   merchant?: boolean;
   size?: number;
-  /** Outlined like the drawings, for when it sits on its own colour. */ onScene?: boolean;
 }) {
   const theme = useTheme();
-  const scene = theme.scenes[toneForVpa(vpa)];
+  const { fill, text } = avatarColors(theme, toneForVpa(vpa));
   return (
     <View
       style={[
@@ -58,15 +71,15 @@ export function Avatar({
           width: size,
           height: size,
           borderRadius: merchant ? size * 0.3 : size / 2,
-          backgroundColor: onScene ? scene.bright : scene.wash,
+          borderCurve: 'continuous',
+          backgroundColor: fill,
         },
-        onScene && { borderWidth: 2.4, borderColor: scene.onWash },
       ]}
       accessible={false}
     >
       <Text
         variant="strong"
-        color={scene.onWash}
+        color={text}
         maxFontSizeMultiplier={1}
         style={{ fontSize: size * 0.36, lineHeight: size * 0.46 }}
       >
@@ -76,11 +89,14 @@ export function Avatar({
   );
 }
 
-export function Monogram({ text, size = 48 }: { text: string; size?: number }) {
+export function Monogram({ text, size = 44, raised }: { text: string; size?: number; raised?: boolean }) {
   const theme = useTheme();
   return (
     <View
-      style={[styles.center, { width: size, height: size, borderRadius: size * 0.3, backgroundColor: theme.sunken }]}
+      style={[
+        styles.center,
+        { width: size, height: size, borderRadius: size * 0.3, backgroundColor: raised ? theme.surface : theme.sunken },
+      ]}
       accessible={false}
     >
       <Text variant="strong" maxFontSizeMultiplier={1} style={{ fontSize: size * 0.34 }}>
@@ -91,17 +107,17 @@ export function Monogram({ text, size = 48 }: { text: string; size?: number }) {
 }
 
 /** On every screen while the simulator is in charge, so no picture of the app can pass for a real payment. */
-export function TestBadge({ scene, onDeep }: { scene?: Scene; onDeep?: boolean }) {
+export function TestBadge() {
   const theme = useTheme();
   if (!simulator) return null;
-  const color = scene ? (onDeep ? scene.onDeep : scene.onWash) : theme.ink;
   return (
     <View
-      style={[styles.badge, { borderColor: color }]}
+      style={[styles.badge, { backgroundColor: theme.surface, borderColor: theme.edge }]}
       accessible
       accessibilityLabel="Test mode. No real money moves."
     >
-      <Text variant="small" color={color} maxFontSizeMultiplier={1.3}>
+      <View style={styles.badgeDot} />
+      <Text variant="small" maxFontSizeMultiplier={1.3}>
         Test mode
       </Text>
     </View>
@@ -129,7 +145,7 @@ export function Row({ title, detail, leading, icon, trailing, chevron, danger, o
       {leading ??
         (icon ? (
           <View style={styles.icon}>
-            <Icon name={icon} color={color} />
+            <Icon name={icon} color={danger ? color : theme.muted} />
           </View>
         ) : null)}
       <View style={styles.rowText}>
@@ -164,14 +180,12 @@ export function Heading({ children, action, onAction }: { children: string; acti
   const theme = useTheme();
   return (
     <View style={styles.heading}>
-      <Text variant="heading" style={styles.rowText}>
+      <Text accessibilityRole="header" muted style={styles.rowText}>
         {children}
       </Text>
       {action && onAction ? (
         <Press onPress={onAction} hitSlop={12} accessibilityLabel={`${action}, ${children}`}>
-          <Text variant="strong" color={theme.muted}>
-            {action}
-          </Text>
+          <Text color={theme.ink}>{action}</Text>
         </Press>
       ) : null}
     </View>
@@ -217,25 +231,39 @@ export function Notice({
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
-  badge: { borderWidth: 1.5, borderRadius: 20, paddingHorizontal: 11, paddingVertical: 4, borderStyle: 'dashed' },
+  cell: { marginHorizontal: GUTTER, borderLeftWidth: 1, borderRightWidth: 1 },
+  first: { borderTopWidth: 1, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderCurve: 'continuous' },
+  last: { borderBottomWidth: 1, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, borderCurve: 'continuous' },
+  hairline: { height: 1 },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 24,
+    minHeight: 40,
+    paddingHorizontal: 15,
+    paddingVertical: 7,
+  },
+  badgeDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: BRAND.marigold },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    paddingHorizontal: GUTTER,
-    paddingVertical: 13,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
     minHeight: 68,
   },
-  icon: { width: 30, alignItems: 'center' },
+  icon: { width: 28, alignItems: 'center' },
   rowText: { flex: 1, gap: 1 },
   heading: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: GUTTER,
-    paddingTop: 26,
-    paddingBottom: 8,
+    paddingHorizontal: GUTTER + 10,
+    paddingTop: 28,
+    paddingBottom: 10,
     gap: 12,
   },
-  notice: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: 22 },
+  notice: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: 24, borderCurve: 'continuous' },
   noticeText: { flex: 1, gap: 3 },
 });

@@ -12,12 +12,12 @@ import Animated, {
 import type { RootScreen } from '@/app/navigation';
 import { haptic } from '@/data/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, toneForVpa } from '@/theme/tokens';
+import { GUTTER } from '@/theme/tokens';
 import { Avatar } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { VerifiedMark } from '@/ui/Icon';
 import { Keypad, typeAmount } from '@/ui/Keypad';
-import { ScenePage } from '@/ui/Page';
+import { Stage } from '@/ui/Page';
 import { FONT, Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 
@@ -31,7 +31,6 @@ function display(typed: string): string {
 export function Amount({ navigation, route }: RootScreen<'Amount'>) {
   const { payee, amount: preset, note: presetNote } = route.params;
   const theme = useTheme();
-  const scene = theme.scenes[toneForVpa(payee.vpa)];
   const { short } = useFrame();
   const still = useReducedMotion();
   const [typed, setTyped] = useState(preset ? toUpiAmount(preset).replace(/\.00$/, '') : '');
@@ -74,25 +73,21 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
   };
 
   return (
-    <ScenePage
-      scene={scene}
-      stops={short ? [0, 0.17, 0.28, 1] : [0, 0.22, 0.34, 1]}
-      footer={<Button label="Review" scene={scene} onPress={proceed} disabled={!ready} />}
-    >
+    <Stage footer={<Button label="Review" onPress={proceed} disabled={!ready} />}>
       <View
         style={[styles.payee, short && styles.payeeShort]}
         accessible
         accessibilityLabel={`Paying ${payee.verifiedName}, name confirmed, ${payee.vpa}`}
       >
-        <Avatar name={payee.verifiedName} vpa={payee.vpa} merchant={payee.isMerchant} size={short ? 46 : 68} onScene />
+        <Avatar name={payee.verifiedName} vpa={payee.vpa} merchant={payee.isMerchant} size={short ? 44 : 60} />
         <View style={short ? undefined : styles.stacked}>
           <View style={[styles.name, !short && styles.nameGap]}>
-            <Text variant="heading" color={scene.onWash} align="center" style={styles.shrink}>
+            <Text variant="heading" align="center" style={styles.shrink}>
               {payee.verifiedName}
             </Text>
-            <VerifiedMark size={20} color={scene.onWash} on={scene.wash} />
+            <VerifiedMark size={20} color={theme.ink} on={theme.background} />
           </View>
-          <Text variant="small" color={scene.onWash}>
+          <Text variant="small" muted>
             {payee.vpa}
           </Text>
         </View>
@@ -107,17 +102,17 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
         >
           <Text
             variant="poster"
-            color={scene.onDeep}
+            color={typed ? theme.ink : theme.muted}
             align="center"
             figures
             maxFontSizeMultiplier={1.1}
-            style={{ fontSize: size, lineHeight: size * 1.06, opacity: typed ? 1 : 0.62 }}
+            style={{ fontSize: size, lineHeight: size * 1.06 }}
           >
             <Text
               variant="poster"
-              color={scene.bright}
+              color={theme.muted}
               maxFontSizeMultiplier={1.1}
-              style={{ fontSize: size * 0.7, lineHeight: size * 1.06 }}
+              style={{ fontSize: size * 0.62, lineHeight: size * 1.06 }}
             >
               ₹
             </Text>
@@ -125,7 +120,7 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
           </Text>
         </Animated.View>
         {tooMuch ? (
-          <Text variant="small" color={scene.onDeep} align="center" accessibilityRole="alert">
+          <Text variant="small" color={theme.negative} align="center" accessibilityRole="alert">
             One payment can be at most {formatPaise(MAX_PAYMENT)}
           </Text>
         ) : null}
@@ -133,19 +128,19 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
           value={note}
           onChangeText={(text) => setNote(text.slice(0, 80))}
           placeholder="Add a note"
-          placeholderTextColor={scene.onDeep}
+          placeholderTextColor={theme.muted}
           accessibilityLabel="Note, optional"
-          selectionColor={scene.bright}
+          selectionColor={theme.ink}
           maxFontSizeMultiplier={1.4}
           returnKeyType="done"
-          style={[styles.note, styles.noRing, { backgroundColor: scene.raised, color: scene.onDeep }]}
+          style={[styles.note, styles.noRing, { backgroundColor: theme.sunken, color: theme.ink }]}
         />
       </View>
 
       <View style={styles.pad}>
-        <Keypad scene={scene} compact={short} onKey={press} onClear={() => setTyped('')} />
+        <Keypad compact={short} onKey={press} onClear={() => setTyped('')} />
       </View>
-    </ScenePage>
+    </Stage>
   );
 }
 
@@ -171,8 +166,8 @@ const styles = StyleSheet.create({
     borderRadius: 23,
     paddingHorizontal: 20,
     paddingVertical: 10,
-    fontFamily: FONT.semibold,
-    fontSize: 16,
+    fontFamily: FONT.regular,
+    fontSize: 16.5,
     textAlign: 'center',
   },
   noRing: Platform.select({ web: { outlineStyle: 'none' } as object, default: {} }),

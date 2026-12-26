@@ -12,7 +12,7 @@ import { getProvider } from '@/providers';
 import { toUpiError } from '@rupeza/core';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
-import { Dots, Monogram, Notice, Row } from '@/ui/Bits';
+import { Group, Monogram, Notice, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
@@ -68,7 +68,6 @@ export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>
       {none ? (
         <Empty
           picture="bank"
-          tone="sky"
           title="No account here"
           body={`${bank.name} has no account on your number.`}
           action="Try another bank"
@@ -77,15 +76,16 @@ export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>
       ) : found.isError ? (
         <Failure error={found.error} onRetry={() => void found.refetch()} />
       ) : null}
-      {found.data?.map((account) => {
-        const already = linked.some((entry) => entry.id === account.id);
-        const selected = chosen?.id === account.id;
-        const detail = already
-          ? 'Already linked'
-          : `${account.type === 'SAVINGS' ? 'Savings' : 'Current'}, ${account.holderName}`;
-        return (
-          <View key={account.id}>
+      <Group>
+        {found.data?.map((account) => {
+          const already = linked.some((entry) => entry.id === account.id);
+          const selected = chosen?.id === account.id;
+          const detail = already
+            ? 'Already linked'
+            : `${account.type === 'SAVINGS' ? 'Savings' : 'Current'}, ${account.holderName}`;
+          return (
             <Row
+              key={account.id}
               leading={<Monogram text={bank.short} />}
               title={account.maskedNumber}
               detail={detail}
@@ -107,12 +107,9 @@ export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>
                 </View>
               }
             />
-            <View style={styles.pad}>
-              <Dots />
-            </View>
-          </View>
-        );
-      })}
+          );
+        })}
+      </Group>
       {failure ? (
         <View style={[styles.pad, styles.gap]}>
           <Notice icon="help" tone="bad" title={failure.title} body={failure.body} />
