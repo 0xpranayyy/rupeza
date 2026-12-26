@@ -66,7 +66,11 @@ export function Sheet({ visible, onClose, title, body, children }: PropsWithChil
             accessibilityViewIsModal
             style={[
               styles.panel,
-              { backgroundColor: theme.surface, paddingBottom: Math.max(insets.bottom, 18) + 6 },
+              {
+                backgroundColor: theme.background,
+                borderColor: theme.edge,
+                paddingBottom: Math.max(insets.bottom, 18) + 6,
+              },
               panel,
             ]}
           >
@@ -102,17 +106,20 @@ export function Confirm({ action, onConfirm, danger, loading, cancel = 'Not now'
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  veil: { backgroundColor: 'rgba(8,8,9,0.56)' },
+  veil: { backgroundColor: 'rgba(8,8,8,0.62)' },
   holder: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   panel: {
     width: '100%',
     maxWidth: 430,
-    borderTopLeftRadius: 34,
-    borderTopRightRadius: 34,
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderBottomWidth: 0,
     paddingHorizontal: GUTTER,
     paddingTop: 12,
     gap: 6,
   },
-  grip: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: 14 },
-  content: { gap: 10, paddingTop: 14 },
+  grip: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: 18 },
+  content: { gap: 10, paddingTop: 16 },
 });

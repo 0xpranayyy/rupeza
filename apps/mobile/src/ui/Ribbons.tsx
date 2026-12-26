@@ -2,16 +2,16 @@ import { memo } from 'react';
 import { StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { mix } from '@/theme/color';
-import { BRAND, type Scene } from '@/theme/tokens';
+import { BRAND, type Tone } from '@/theme/tokens';
 
 /**
- * Money in motion: bands that sweep through a scene. Flat fills rather than
+ * Money in motion: bands that sweep through a picture. Flat fills rather than
  * blurs, so they cost one static layer even on a slow phone.
  */
-export const Ribbons = memo(function Ribbons({ scene, brand }: { scene: Scene; brand: boolean }) {
-  const strong = brand ? mix(BRAND.rani, scene.wash, 0.12) : mix(scene.wash, scene.bright, 0.42);
-  const warm = brand ? BRAND.marigold : mix(scene.wash, scene.bright, 0.2);
-  const shade = mix(scene.wash, scene.deep, 0.16);
+export const Ribbons = memo(function Ribbons({ tone, brand }: { tone: Tone; brand: boolean }) {
+  const strong = brand ? mix(BRAND.rani, tone.wash, 0.12) : mix(tone.wash, tone.bright, 0.4);
+  const warm = brand ? BRAND.marigold : mix(tone.wash, tone.bright, 0.2);
+  const shade = mix(tone.wash, tone.deep, 0.16);
   return (
     <Svg
       style={StyleSheet.absoluteFill}

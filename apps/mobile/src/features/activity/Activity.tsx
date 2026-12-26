@@ -8,7 +8,7 @@ import { useTransactions } from '@/data/queries';
 import { formatDay } from '@/data/time';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
-import { Heading } from '@/ui/Bits';
+import { Cell, Heading } from '@/ui/Bits';
 import { Choices, Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
 import { Empty, Failure, Skeleton } from '@/ui/States';
@@ -24,7 +24,7 @@ const FILTERS = [
   { value: 'FAILED', label: 'Didn’t go through' },
 ] as const;
 
-type Item = { key: string; day: string } | { key: string; payment: Payment };
+type Item = { key: string; day: string } | { key: string; payment: Payment; first: boolean; last: boolean };
 
 export function Activity({ navigation }: TabScreen<'Activity'>) {
   const theme = useTheme();
@@ -41,10 +41,17 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
     let last = '';
     for (const payment of query.data?.pages.flatMap((page) => page.items) ?? []) {
       const day = formatDay(payment.createdAt);
-      if (day !== last) flat.push({ key: `day-${day}`, day });
+      const first = day !== last;
+      const previous = flat.at(-1);
+      if (first) {
+        if (previous && 'payment' in previous) previous.last = true;
+        flat.push({ key: `day-${day}`, day });
+      }
       last = day;
-      flat.push({ key: payment.id, payment });
+      flat.push({ key: payment.id, payment, first, last: false });
     }
+    const end = flat.at(-1);
+    if (end && 'payment' in end) end.last = true;
     return flat;
   }, [query.data]);
   const open = useCallback((paymentId: string) => navigation.navigate('Payment', { paymentId }), [navigation]);
@@ -74,7 +81,13 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
           data={items}
           keyExtractor={(item) => item.key}
           renderItem={({ item }) =>
-            'day' in item ? <Heading>{item.day}</Heading> : <PaymentRow payment={item.payment} onOpen={open} grouped />
+            'day' in item ? (
+              <Heading>{item.day}</Heading>
+            ) : (
+              <Cell first={item.first} last={item.last}>
+                <PaymentRow payment={item.payment} onOpen={open} grouped />
+              </Cell>
+            )
           }
           contentContainerStyle={{ paddingBottom: TAB_SPACE + insets.bottom }}
           keyboardShouldPersistTaps="handled"

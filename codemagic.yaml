@@ -1,0 +1,76 @@
+# Simulated builds only. Nothing here needs signing keys, store accounts or payment credentials.
+definitions:
+  environment: &environment
+    xcode: 27.1
+    node: 22.13.0
+    java: 17
+  install: &install
+    name: Install packages
+    script: npm ci
+  on_pull_request: &on_pull_request
+    events: [pull_request]
+    branch_patterns:
+      - pattern: main
+        include: true
+        source: false
+    cancel_previous_builds: true
+  on_main: &on_main
+    events: [push]
+    branch_patterns:
+      - pattern: main
+        include: true
+        source: true
+    cancel_previous_builds: true
+
+workflows:
+  checks:
+    name: Checks and Android test app
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment: *environment
+    triggering: *on_pull_request
+    cache:
+      cache_paths:
+        - $HOME/.npm
+        - $HOME/.gradle/caches
+    scripts:
+      - *install
+      - name: Lint
+        script: npm run lint
+      - name: Types
+        script: npm run typecheck
+      - name: Tests
+        script: npm test
+      - name: Android test app
+        working_directory: apps/mobile/android
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          ./gradlew :app:assembleDebug -PstandaloneDebug -PreactNativeArchitectures=arm64-v8a --no-daemon
+    artifacts:
+      - apps/mobile/android/app/build/outputs/apk/debug/*.apk
+
+  ios:
+    # Mac minutes are limited, so this runs when main changes or when started by hand.
+    name: iOS simulator build
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment: *environment
+    triggering: *on_main
+    cache:
+      cache_paths:
+        - $HOME/.npm
+        - $HOME/Library/Caches/CocoaPods
+    scripts:
+      - *install
+      - name: Install pods
+        working_directory: apps/mobile/ios
+        script: pod install
+      - name: Build for the simulator
+        working_directory: apps/mobile/ios
+        script: |
+          set -o pipefail
+          xcodebuild -workspace Rupeza.xcworkspace -scheme Rupeza -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tee /tmp/xcodebuild.log | xcbeautify
+    artifacts:
+      - /tmp/xcodebuild.log

@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER } from '@/theme/tokens';
-import { Dots, Row } from '@/ui/Bits';
+import { Group, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
@@ -46,36 +45,34 @@ export function Help({ navigation }: RootScreen<'Help'>) {
         <Button label="Find a payment" kind="quiet" onPress={() => navigation.popTo('Tabs', { screen: 'Activity' })} />
       }
     >
-      {ANSWERS.map(({ question, answer }) => {
-        const shown = open === question;
-        return (
-          <View key={question}>
-            <Row
-              title={question}
-              label={`${question}. ${shown ? 'Hide' : 'Show'} answer`}
-              onPress={() => setOpen(shown ? null : question)}
-              trailing={
-                <View style={{ transform: [{ rotate: shown ? '45deg' : '0deg' }] }}>
-                  <Icon name="plus" color={theme.ink} size={22} />
-                </View>
-              }
-            />
-            {shown ? (
-              <Text muted style={styles.answer} accessibilityLiveRegion="polite">
-                {answer}
-              </Text>
-            ) : null}
-            <View style={styles.pad}>
-              <Dots />
+      <Group>
+        {ANSWERS.map(({ question, answer }) => {
+          const shown = open === question;
+          return (
+            <View key={question}>
+              <Row
+                title={question}
+                label={`${question}. ${shown ? 'Hide' : 'Show'} answer`}
+                onPress={() => setOpen(shown ? null : question)}
+                trailing={
+                  <View style={{ transform: [{ rotate: shown ? '45deg' : '0deg' }] }}>
+                    <Icon name="plus" color={theme.ink} size={22} />
+                  </View>
+                }
+              />
+              {shown ? (
+                <Text muted style={styles.answer} accessibilityLiveRegion="polite">
+                  {answer}
+                </Text>
+              ) : null}
             </View>
-          </View>
-        );
-      })}
+          );
+        })}
+      </Group>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  pad: { paddingHorizontal: GUTTER },
-  answer: { paddingHorizontal: GUTTER, paddingBottom: 18 },
+  answer: { paddingHorizontal: 18, paddingBottom: 18 },
 });

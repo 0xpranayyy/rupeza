@@ -2,16 +2,16 @@ import type { BindingStep } from '@rupeza/core';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { Picture } from '@/art/Scenes';
 import { describeError } from '@/data/copy';
 import { haptic } from '@/data/haptics';
 import { useSession } from '@/data/session';
 import { getProvider, simulator } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
+import { Artwork } from '@/ui/Artwork';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
-import { ScenePage } from '@/ui/Page';
+import { Stage } from '@/ui/Page';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 
@@ -24,7 +24,6 @@ const ORDER: readonly BindingStep[] = ['CHECKING_SIM', 'SENDING_SMS', 'CONFIRMIN
 
 export function Device() {
   const theme = useTheme();
-  const scene = theme.scenes.lime;
   const { width, short } = useFrame();
   const [current, setCurrent] = useState<BindingStep | null>(null);
   const { sync, signOut } = useSession();
@@ -41,27 +40,20 @@ export function Device() {
   const reached = current ? ORDER.indexOf(current) : -1;
 
   return (
-    <ScenePage
-      scene={scene}
+    <Stage
       onBack={() => void signOut()}
-      stops={short ? [0, 0.3, 0.46, 1] : [0, 0.36, 0.54, 1]}
       footer={
         <Button
           label={failure ? 'Try again' : 'Verify this phone'}
-          scene={scene}
           onPress={() => bind.mutate()}
           loading={bind.isPending}
         />
       }
     >
-      <View style={styles.picture}>
-        <Picture name="device" width={short ? width * 0.66 : width * 0.86} />
-      </View>
+      <Artwork picture="device" tone="lime" width={short ? width * 0.56 : width * 0.78} style={styles.picture} />
       <View style={styles.words}>
-        <Text variant="title" color={scene.onDeep}>
-          {failure ? failure.title : 'Tie Rupeza to this phone'}
-        </Text>
-        <Text color={scene.bright} accessibilityLiveRegion="polite">
+        <Text variant="title">{failure ? failure.title : 'Tie Rupeza to this phone'}</Text>
+        <Text muted accessibilityLiveRegion="polite">
           {failure
             ? failure.body
             : `Your UPI IDs will only work here, with your SIM inside.${simulator ? ' In test mode no SMS is sent.' : ''}`}
@@ -77,14 +69,16 @@ export function Device() {
                 accessible
                 accessibilityLabel={`${label}${done ? ', done' : active ? ', in progress' : ''}`}
               >
-                <View style={[styles.mark, { backgroundColor: done ? scene.bright : scene.raised }]}>
+                <View
+                  style={[styles.mark, { backgroundColor: done ? theme.ink : theme.surface, borderColor: theme.edge }]}
+                >
                   {done ? (
-                    <Icon name="check" size={18} color={scene.onBright} weight={2.8} />
+                    <Icon name="check" size={18} color={theme.background} weight={2.6} />
                   ) : active ? (
-                    <ActivityIndicator size="small" color={scene.onDeep} />
+                    <ActivityIndicator size="small" color={theme.ink} />
                   ) : null}
                 </View>
-                <Text variant="strong" color={scene.onDeep} style={styles.stepText}>
+                <Text variant="strong" color={done || active ? theme.ink : theme.muted} style={styles.stepText}>
                   {label}
                 </Text>
               </View>
@@ -92,15 +86,15 @@ export function Device() {
           })}
         </View>
       </View>
-    </ScenePage>
+    </Stage>
   );
 }
 
 const styles = StyleSheet.create({
-  picture: { alignItems: 'center', flexGrow: 1, justifyContent: 'center' },
-  words: { paddingHorizontal: GUTTER, gap: 8, paddingBottom: 12 },
+  picture: { flexGrow: 1, minHeight: 200, marginHorizontal: GUTTER, marginTop: 6 },
+  words: { paddingHorizontal: GUTTER, gap: 6, paddingTop: 24, paddingBottom: 14 },
   steps: { gap: 12, paddingTop: 16 },
   step: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  mark: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   stepText: { flex: 1 },
 });

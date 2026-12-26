@@ -10,26 +10,22 @@ import Animated, {
 import { Picture, type PictureName } from '@/art/Scenes';
 import { describeError } from '@/data/copy';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, type ToneName } from '@/theme/tokens';
+import { GUTTER } from '@/theme/tokens';
 import { Button } from './Button';
 import { Text } from './Text';
 
 interface EmptyProps {
   picture?: PictureName;
-  tone?: ToneName;
   title: string;
   body: string;
   action?: string;
   onAction?: () => void;
 }
 
-export function Empty({ picture = 'empty', tone = 'lime', title, body, action, onAction }: EmptyProps) {
-  const theme = useTheme();
+export function Empty({ picture = 'empty', title, body, action, onAction }: EmptyProps) {
   return (
     <View style={styles.empty}>
-      <View style={[styles.plate, { backgroundColor: theme.scenes[tone].wash }]}>
-        <Picture name={picture} width={210} />
-      </View>
+      <Picture name={picture} width={190} />
       <Text variant="heading" align="center">
         {title}
       </Text>
@@ -43,7 +39,7 @@ export function Empty({ picture = 'empty', tone = 'lime', title, body, action, o
 
 export function Failure({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { title, body } = describeError(error);
-  return <Empty picture="unplugged" tone="stone" title={title} body={body} action="Try again" onAction={onRetry} />;
+  return <Empty picture="unplugged" title={title} body={body} action="Try again" onAction={onRetry} />;
 }
 
 export function Skeleton({ rows = 4 }: { rows?: number }) {
@@ -58,10 +54,10 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
     <Animated.View style={animated} accessible accessibilityLabel="Loading" accessibilityState={{ busy: true }}>
       {Array.from({ length: rows }, (_, index) => (
         <View key={index} style={styles.row}>
-          <View style={[styles.disc, { backgroundColor: theme.sunken }]} />
+          <View style={[styles.disc, { backgroundColor: theme.surface }]} />
           <View style={styles.lines}>
-            <View style={[styles.line, { backgroundColor: theme.sunken, width: `${62 - (index % 3) * 9}%` }]} />
-            <View style={[styles.line, { backgroundColor: theme.sunken, width: '34%', height: 11 }]} />
+            <View style={[styles.line, { backgroundColor: theme.surface, width: `${62 - (index % 3) * 9}%` }]} />
+            <View style={[styles.line, { backgroundColor: theme.surface, width: '34%', height: 11 }]} />
           </View>
         </View>
       ))}
@@ -71,10 +67,9 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
 
 const styles = StyleSheet.create({
   empty: { alignItems: 'center', paddingHorizontal: GUTTER + 12, paddingVertical: 28, gap: 6 },
-  plate: { borderRadius: 40, paddingHorizontal: 26, paddingVertical: 14, marginBottom: 16, overflow: 'hidden' },
   action: { marginTop: 16, minWidth: 180 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER, minHeight: 74 },
-  disc: { width: 48, height: 48, borderRadius: 24 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: GUTTER + 18, minHeight: 72 },
+  disc: { width: 44, height: 44, borderRadius: 24 },
   lines: { flex: 1, gap: 8 },
-  line: { height: 15, borderRadius: 8 },
+  line: { height: 14, borderRadius: 8 },
 });

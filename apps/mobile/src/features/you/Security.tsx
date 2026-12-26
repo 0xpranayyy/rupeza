@@ -6,7 +6,7 @@ import { usePreferences } from '@/data/preferences';
 import { useSession } from '@/data/session';
 import { getProvider } from '@/providers';
 import { GUTTER } from '@/theme/tokens';
-import { Dots, Heading, Notice, Row } from '@/ui/Bits';
+import { Group, Heading, Notice, Row } from '@/ui/Bits';
 import { Page } from '@/ui/Page';
 import { Confirm } from '@/ui/Sheet';
 import { Toggle } from '@/ui/Toggle';
@@ -36,27 +36,26 @@ export function Security() {
 
   return (
     <Page title="Security">
-      <Row
-        icon="lock"
-        title="App lock"
-        detail="Ask for your face, fingerprint or phone passcode when Rupeza opens"
-        trailing={<Toggle value={appLock} onChange={(on) => void toggle(on)} label="App lock" />}
-      />
+      <Group>
+        <Row
+          icon="lock"
+          title="App lock"
+          detail="Ask for your face, fingerprint or phone passcode when Rupeza opens"
+          trailing={<Toggle value={appLock} onChange={(on) => void toggle(on)} label="App lock" />}
+        />
+        <Row
+          icon="phone"
+          title="Unlink this phone"
+          detail="UPI stops working here until you verify again"
+          danger
+          onPress={() => setRemoving(true)}
+        />
+      </Group>
       {problem ? (
-        <View style={styles.pad}>
+        <View style={styles.problem}>
           <Notice icon="lock" tone="bad" title="That didn’t work" body={problem} />
         </View>
       ) : null}
-      <View style={styles.pad}>
-        <Dots />
-      </View>
-      <Row
-        icon="phone"
-        title="Unlink this phone"
-        detail="UPI stops working here until you verify again"
-        danger
-        onPress={() => setRemoving(true)}
-      />
       <Heading>What Rupeza never does</Heading>
       <View style={styles.pad}>
         <Notice
@@ -95,4 +94,7 @@ export function Security() {
   );
 }
 
-const styles = StyleSheet.create({ pad: { paddingHorizontal: GUTTER, gap: 10 } });
+const styles = StyleSheet.create({
+  pad: { paddingHorizontal: GUTTER, gap: 10 },
+  problem: { paddingHorizontal: GUTTER, paddingTop: 12 },
+});

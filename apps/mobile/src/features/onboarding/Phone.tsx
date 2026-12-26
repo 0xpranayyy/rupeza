@@ -6,7 +6,7 @@ import type { RootScreen } from '@/app/navigation';
 import { describeError } from '@/data/copy';
 import { getProvider, simulator } from '@/providers';
 import { GUTTER } from '@/theme/tokens';
-import { Dots, Heading, Row } from '@/ui/Bits';
+import { Group, Heading, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
@@ -54,9 +54,10 @@ export function Phone({ navigation }: RootScreen<'Phone'>) {
       {simulator ? (
         <>
           <Heading>Sample people</Heading>
-          {TEST_IDENTITIES.map((identity) => (
-            <View key={identity.phone}>
+          <Group>
+            {TEST_IDENTITIES.map((identity) => (
               <Row
+                key={identity.phone}
                 title={pretty(identity.phone)}
                 detail={`${identity.name}. ${identity.about}`}
                 chevron
@@ -65,11 +66,8 @@ export function Phone({ navigation }: RootScreen<'Phone'>) {
                   request.mutate(identity.phone);
                 }}
               />
-              <View style={styles.pad}>
-                <Dots />
-              </View>
-            </View>
-          ))}
+            ))}
+          </Group>
         </>
       ) : null}
     </Page>

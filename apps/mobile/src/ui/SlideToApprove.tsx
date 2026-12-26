@@ -12,30 +12,22 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { haptic } from '@/data/haptics';
-import type { Scene } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { BRAND } from '@/theme/tokens';
 import { Mark } from './Brand';
 import { Button } from './Button';
 import { Text } from './Text';
 
 const HEIGHT = 68;
 const KNOB = 56;
-const INSET = (HEIGHT - KNOB) / 2;
+const INSET = (HEIGHT - KNOB) / 2 - 1;
 
 /**
  * Money only moves when it is moved: a tap never pays. Screen-reader and
  * reduced-motion users get a plain button that does the same thing.
  */
-export function SlideToApprove({
-  label,
-  scene,
-  onApprove,
-  busy,
-}: {
-  label: string;
-  scene: Scene;
-  onApprove: () => void;
-  busy: boolean;
-}) {
+export function SlideToApprove({ label, onApprove, busy }: { label: string; onApprove: () => void; busy: boolean }) {
+  const theme = useTheme();
   const still = useReducedMotion();
   const [reader, setReader] = useState(false);
   const [track, setTrack] = useState(0);
@@ -84,13 +76,7 @@ export function SlideToApprove({
 
   if (reader || still || busy)
     return (
-      <Button
-        label={label}
-        scene={scene}
-        loading={busy}
-        onPress={approve}
-        style={{ minHeight: HEIGHT, borderRadius: HEIGHT / 2 }}
-      />
+      <Button label={label} loading={busy} onPress={approve} style={{ minHeight: HEIGHT, borderRadius: HEIGHT / 2 }} />
     );
 
   return (
@@ -103,16 +89,16 @@ export function SlideToApprove({
         accessibilityActions={[{ name: 'activate' }]}
         onAccessibilityAction={approve}
         onLayout={(event) => setTrack(event.nativeEvent.layout.width)}
-        style={[styles.track, { backgroundColor: scene.raised }]}
+        style={[styles.track, { backgroundColor: theme.surface, borderColor: theme.edge }]}
       >
         <Animated.View style={[styles.words, words]}>
-          <Text variant="strong" color={scene.onDeep} maxFontSizeMultiplier={1.3}>
+          <Text variant="strong" color={theme.ink} maxFontSizeMultiplier={1.3}>
             {label.replace(/^Approve/, 'Slide to approve')}
           </Text>
         </Animated.View>
-        <Animated.View style={[styles.fill, { backgroundColor: scene.bright }, fill]} />
-        <Animated.View style={[styles.knob, { backgroundColor: scene.onBright }, knob]}>
-          <Mark size={26} color={scene.bright} />
+        <Animated.View style={[styles.fill, { backgroundColor: BRAND.vermilion }, fill]} />
+        <Animated.View style={[styles.knob, { backgroundColor: BRAND.ink }, knob]}>
+          <Mark size={26} color={BRAND.paper} />
         </Animated.View>
       </View>
     </GestureDetector>
@@ -120,7 +106,7 @@ export function SlideToApprove({
 }
 
 const styles = StyleSheet.create({
-  track: { height: HEIGHT, borderRadius: HEIGHT / 2, overflow: 'hidden', justifyContent: 'center' },
+  track: { height: HEIGHT, borderRadius: HEIGHT / 2, borderWidth: 1, overflow: 'hidden', justifyContent: 'center' },
   words: { position: 'absolute', left: KNOB, right: 12, alignItems: 'center' },
   fill: { position: 'absolute', left: 0, height: HEIGHT, borderRadius: HEIGHT / 2 },
   knob: {

@@ -1,8 +1,6 @@
-import { StyleSheet, View } from 'react-native';
 import { usePreferences, type Appearance as Choice } from '@/data/preferences';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER } from '@/theme/tokens';
-import { Dots, Row } from '@/ui/Bits';
+import { Group, Row } from '@/ui/Bits';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
 
@@ -17,22 +15,18 @@ export function Appearance() {
   const { appearance, setAppearance } = usePreferences();
   return (
     <Page title="Appearance">
-      {OPTIONS.map((option) => (
-        <View key={option.value}>
+      <Group>
+        {OPTIONS.map((option) => (
           <Row
+            key={option.value}
             title={option.title}
             detail={option.detail}
             selected={appearance === option.value}
             onPress={() => setAppearance(option.value)}
-            trailing={appearance === option.value ? <Icon name="check" color={theme.ink} weight={2.6} /> : null}
+            trailing={appearance === option.value ? <Icon name="check" color={theme.ink} weight={2.4} /> : null}
           />
-          <View style={styles.pad}>
-            <Dots />
-          </View>
-        </View>
-      ))}
+        ))}
+      </Group>
     </Page>
   );
 }
-
-const styles = StyleSheet.create({ pad: { paddingHorizontal: GUTTER } });

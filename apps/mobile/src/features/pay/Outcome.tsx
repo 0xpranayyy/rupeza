@@ -1,28 +1,19 @@
 import { formatPaise, speakPaise, type PaymentStatus } from '@rupeza/core';
 import { useEffect } from 'react';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeInDown,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-  ZoomIn,
-} from 'react-native-reanimated';
+import Animated, { FadeInDown, useReducedMotion, ZoomIn } from 'react-native-reanimated';
 import type { RootScreen } from '@/app/navigation';
-import { Picture, type PictureName } from '@/art/Scenes';
+import type { PictureName } from '@/art/Scenes';
 import { describeOutcome } from '@/data/copy';
 import { usePayment } from '@/data/queries';
 import { formatMoment } from '@/data/time';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, STATUS_TONE, toneForVpa } from '@/theme/tokens';
-import { Mark } from '@/ui/Brand';
+import { GUTTER, BRAND, STATUS_TONE } from '@/theme/tokens';
+import { Artwork } from '@/ui/Artwork';
 import { Button } from '@/ui/Button';
-import { SceneBackdrop, ScenePage } from '@/ui/Page';
+import { Stage } from '@/ui/Page';
 import { Text } from '@/ui/Text';
+import { Turning } from '@/ui/Turning';
 import { useFrame } from '@/ui/useFrame';
 import { useAuthorization } from './useAuthorization';
 
@@ -35,25 +26,11 @@ export const STATUS_PICTURE: Record<PaymentStatus, PictureName> = {
   REVERSED: 'returned',
 };
 
-function InMotion({ color }: { color: string }) {
-  const still = useReducedMotion();
-  const phase = useSharedValue(0);
-  useEffect(() => {
-    if (!still) phase.value = withRepeat(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }), -1, true);
-  }, [phase, still]);
-  const mark = useAnimatedStyle(() => ({ transform: [{ translateX: -20 + phase.value * 40 }] }));
-  return (
-    <Animated.View style={mark}>
-      <Mark size={132} color={color} />
-    </Animated.View>
-  );
-}
-
 export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   const { paymentId } = route.params;
   const theme = useTheme();
   const still = useReducedMotion();
-  const { width, short } = useFrame();
+  const { width, height, short } = useFrame();
   const { progress, send, check } = useAuthorization(paymentId);
   const intent = usePayment(paymentId).data;
   const payment = progress.stage === 'known' ? progress.payment : intent;
@@ -71,8 +48,6 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   }, [navigation, sending]);
 
   const status: PaymentStatus = progress.stage === 'unsent' ? 'FAILED' : (payment?.status ?? 'CREATED');
-  const tone = sending ? (payment ? toneForVpa(payment.counterparty.vpa) : 'vermilion') : STATUS_TONE[status];
-  const scene = theme.scenes[tone];
   const words =
     progress.stage === 'unsent'
       ? { title: 'Not sent', body: 'You lost your connection before this left your phone. Nothing was taken.' }
@@ -84,66 +59,51 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   const amount = payment ? formatPaise(payment.amount) : '';
 
   return (
-    <ScenePage
-      scene={scene}
+    <Stage
       back="none"
-      backdrop={
-        <Animated.View key={tone} entering={still ? undefined : FadeIn.duration(360)} style={StyleSheet.absoluteFill}>
-          <SceneBackdrop scene={scene} ribbons="tonal" stops={short ? [0, 0.26, 0.42, 1] : [0, 0.36, 0.54, 1]} />
-        </Animated.View>
-      }
       footer={
         sending ? null : (
           <>
             {pending ? (
-              <Button
-                label="Check again"
-                scene={scene}
-                onPress={() => void check(progress.payment)}
-                loading={progress.checking}
-              />
+              <Button label="Check again" onPress={() => void check(progress.payment)} loading={progress.checking} />
             ) : null}
-            {progress.stage === 'unsent' ? (
-              <Button label="Try again" scene={scene} onPress={() => void send()} />
-            ) : null}
+            {progress.stage === 'unsent' ? <Button label="Try again" onPress={() => void send()} /> : null}
             {status === 'SUCCESS' || failed || status === 'REVERSED' ? (
               progress.stage === 'unsent' ? null : (
-                <Button label="Done" scene={scene} onPress={done} />
+                <Button label="Done" onPress={done} />
               )
             ) : null}
             {progress.stage === 'unsent' || pending ? (
-              <Button label="Go home" scene={scene} kind="quiet" onPress={done} />
+              <Button label="Go home" kind="quiet" onPress={done} />
             ) : (
-              <Button
-                label="See details"
-                scene={scene}
-                kind="quiet"
-                onPress={() => navigation.replace('Payment', { paymentId })}
-              />
+              <Button label="See details" kind="quiet" onPress={() => navigation.replace('Payment', { paymentId })} />
             )}
           </>
         )
       }
     >
-      <View style={styles.picture}>
-        {sending ? (
-          <InMotion color={scene.onWash} />
-        ) : (
-          <Animated.View
-            key={status}
-            entering={still ? undefined : ZoomIn.springify().damping(16).stiffness(190).mass(1)}
-          >
-            <Picture
-              name={progress.stage === 'unsent' ? 'unplugged' : STATUS_PICTURE[status]}
-              width={short ? width * 0.74 : width - 36}
-            />
-          </Animated.View>
-        )}
-      </View>
+      {sending ? (
+        <View style={styles.sending}>
+          <Turning size={short ? 132 : 156} />
+        </View>
+      ) : (
+        <Animated.View
+          key={status}
+          entering={still ? undefined : ZoomIn.springify().damping(20).stiffness(190).mass(1)}
+          style={styles.picture}
+        >
+          <Artwork
+            picture={progress.stage === 'unsent' ? 'unplugged' : STATUS_PICTURE[status]}
+            tone={STATUS_TONE[status]}
+            width={Math.min(width - 96, height * 0.34)}
+            style={styles.fill}
+          />
+        </Animated.View>
+      )}
       <Animated.View
         key={`${status}-${sending}`}
         entering={still ? undefined : FadeInDown.duration(260)}
-        style={[styles.words, sending && styles.sending]}
+        style={[styles.words, sending && styles.waiting]}
         accessible
         accessibilityLiveRegion="assertive"
         accessibilityLabel={
@@ -152,46 +112,49 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
             : `${words.title}. ${payment ? speakPaise(payment.amount) : ''}. ${words.body}`
         }
       >
-        <Text variant="heading" color={scene.bright}>
+        <Text muted align="center">
           {sending ? 'Sending' : words.title}
         </Text>
-        <Text variant="poster" color={scene.onDeep} figures>
+        <Text variant="poster" align="center" figures numberOfLines={1} adjustsFontSizeToFit>
           {amount || ' '}
         </Text>
-        <Text color={scene.onDeep}>{sending ? (payment ? `To ${payment.counterparty.name}` : ' ') : words.body}</Text>
+        <Text align="center">{sending ? (payment ? `To ${payment.counterparty.name}` : ' ') : words.body}</Text>
         {!sending && payment && progress.stage === 'known' ? (
-          <Text variant="small" color={scene.bright}>
+          <Text variant="small" muted align="center">
             {[formatMoment(payment.updatedAt), payment.bankReference].filter(Boolean).join('  ')}
           </Text>
         ) : null}
         {progress.stage === 'known' && progress.checkFailed ? (
-          <Text variant="small" color={scene.onDeep}>
+          <Text variant="small" align="center">
             We couldn’t check just now. Try once you’re connected.
           </Text>
         ) : null}
         {sending ? null : (
-          <View style={[styles.stamp, { borderColor: scene.bright }]}>
-            <Text variant="small" color={scene.bright}>
-              Test payment. No real money moved.
-            </Text>
+          <View style={[styles.stamp, { backgroundColor: theme.sunken }]}>
+            <View style={styles.dot} />
+            <Text variant="small">Test payment. No real money moved.</Text>
           </View>
         )}
       </Animated.View>
-    </ScenePage>
+    </Stage>
   );
 }
 
 const styles = StyleSheet.create({
-  picture: { flexGrow: 1, minHeight: 210, alignItems: 'center', justifyContent: 'center' },
-  words: { paddingHorizontal: GUTTER, gap: 5, paddingBottom: 14 },
-  sending: { paddingBottom: 196 },
+  fill: { flex: 1 },
+  picture: { flexGrow: 1, minHeight: 190, marginHorizontal: GUTTER, marginTop: 6 },
+  sending: { flexGrow: 1, minHeight: 210, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 36 },
+  waiting: { flexGrow: 1 },
+  words: { alignItems: 'center', paddingHorizontal: GUTTER, gap: 3, paddingTop: 22, paddingBottom: 16 },
   stamp: {
-    alignSelf: 'flex-start',
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderRadius: 18,
-    paddingHorizontal: 13,
-    paddingVertical: 6,
-    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    borderRadius: 20,
+    minHeight: 38,
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+    marginTop: 14,
   },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: BRAND.marigold },
 });

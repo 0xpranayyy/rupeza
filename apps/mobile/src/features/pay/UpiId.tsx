@@ -8,7 +8,7 @@ import { haptic } from '@/data/haptics';
 import { getProvider, simulator } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
-import { Avatar, Row } from '@/ui/Bits';
+import { Avatar, Group, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Fields';
 import { VerifiedMark } from '@/ui/Icon';
@@ -75,12 +75,14 @@ export function UpiId({ navigation }: RootScreen<'UpiId'>) {
       </View>
       {payee ? (
         <View accessibilityLiveRegion="polite">
-          <Row
-            leading={<Avatar name={payee.verifiedName} vpa={payee.vpa} merchant={payee.isMerchant} size={56} />}
-            title={payee.verifiedName}
-            detail={payee.category ?? 'Name confirmed'}
-            trailing={<VerifiedMark size={24} color={theme.positive} on={theme.background} />}
-          />
+          <Group>
+            <Row
+              leading={<Avatar name={payee.verifiedName} vpa={payee.vpa} merchant={payee.isMerchant} size={56} />}
+              title={payee.verifiedName}
+              detail={payee.category ?? 'Name confirmed'}
+              trailing={<VerifiedMark size={24} color={theme.positive} on={theme.surface} />}
+            />
+          </Group>
         </View>
       ) : simulator && !failure ? (
         <Text variant="small" muted style={styles.tip}>

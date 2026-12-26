@@ -39,7 +39,7 @@ export function Field({
       <View
         style={[
           styles.box,
-          { backgroundColor: theme.sunken, borderColor: error ? theme.negative : focused ? theme.ink : theme.sunken },
+          { backgroundColor: theme.surface, borderColor: error ? theme.negative : focused ? theme.muted : theme.edge },
         ]}
       >
         {icon ? <Icon name={icon} color={theme.muted} size={22} /> : null}
@@ -66,7 +66,13 @@ export function Field({
         />
         {suffix ??
           (value && onChangeText && icon === 'search' ? (
-            <RoundButton icon="close" label="Clear search" size={32} onPress={() => onChangeText('')} />
+            <RoundButton
+              icon="close"
+              label="Clear search"
+              size={32}
+              fill={theme.sunken}
+              onPress={() => onChangeText('')}
+            />
           ) : null)}
       </View>
       {error ? (
@@ -115,7 +121,10 @@ export function Choices<T extends string>({
               haptic.tap();
               onChange(option.value);
             }}
-            style={[styles.choice, { backgroundColor: on ? theme.ink : theme.sunken }]}
+            style={[
+              styles.choice,
+              { backgroundColor: on ? theme.ink : theme.surface, borderColor: on ? theme.ink : theme.edge },
+            ]}
           >
             <Text variant="strong" color={on ? theme.background : theme.ink} maxFontSizeMultiplier={1.4}>
               {option.label}
@@ -133,14 +142,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    minHeight: 56,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    paddingHorizontal: 16,
+    minHeight: 58,
+    borderRadius: 29,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    paddingHorizontal: 20,
   },
-  input: { flex: 1, fontFamily: FONT.semibold, fontSize: 18, paddingVertical: 12, minWidth: 0 },
+  input: { flex: 1, fontFamily: FONT.medium, fontSize: 18, paddingVertical: 12, minWidth: 0 },
   noRing: Platform.select({ web: { outlineStyle: 'none' } as object, default: {} }),
   choices: { flexGrow: 0, flexShrink: 0 },
   choicesInner: { gap: 8, paddingHorizontal: GUTTER, paddingVertical: 4 },
-  choice: { minHeight: 44, borderRadius: 22, paddingHorizontal: 17, justifyContent: 'center' },
+  choice: { minHeight: 44, borderRadius: 22, borderWidth: 1, paddingHorizontal: 17, justifyContent: 'center' },
 });

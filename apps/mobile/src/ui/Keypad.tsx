@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { haptic } from '@/data/haptics';
-import type { Scene } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
 import { Icon } from './Icon';
 import { Press } from './Press';
 import { Text } from './Text';
@@ -17,16 +17,15 @@ export function typeAmount(current: string, key: Key): string {
 }
 
 export function Keypad({
-  scene,
   compact,
   onKey,
   onClear,
 }: {
-  scene: Scene;
   compact?: boolean;
   onKey: (key: Key) => void;
   onClear: () => void;
 }) {
+  const theme = useTheme();
   return (
     <View style={styles.pad}>
       {KEYS.map((key) => (
@@ -38,16 +37,12 @@ export function Keypad({
           onLongPress={key === 'back' ? onClear : undefined}
           accessibilityLabel={key === 'back' ? 'Delete' : key === '.' ? 'Decimal point' : key}
           accessibilityRole="button"
-          style={[
-            styles.key,
-            compact && styles.compact,
-            { backgroundColor: key === '.' || key === 'back' ? 'transparent' : scene.raised },
-          ]}
+          style={[styles.key, compact && styles.compact]}
         >
           {key === 'back' ? (
-            <Icon name="backspace" color={scene.onDeep} size={27} />
+            <Icon name="backspace" color={theme.ink} size={27} />
           ) : (
-            <Text variant="heading" color={scene.onDeep} maxFontSizeMultiplier={1.15} style={styles.digit}>
+            <Text variant="heading" color={theme.ink} maxFontSizeMultiplier={1.15} style={styles.digit}>
               {key}
             </Text>
           )}
@@ -58,8 +53,8 @@ export function Keypad({
 }
 
 const styles = StyleSheet.create({
-  pad: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
-  key: { width: '32%', height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  compact: { height: 48 },
-  digit: { fontSize: 26, lineHeight: 32 },
+  pad: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 2 },
+  key: { width: '32%', height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center' },
+  compact: { height: 50 },
+  digit: { fontSize: 29, lineHeight: 36 },
 });

@@ -4,7 +4,7 @@ import type { RootScreen } from '@/app/navigation';
 import { useBanks } from '@/data/queries';
 import { useSession } from '@/data/session';
 import { GUTTER } from '@/theme/tokens';
-import { Dots, Monogram, Row } from '@/ui/Bits';
+import { Group, Monogram, Row } from '@/ui/Bits';
 import { Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
 import { Empty, Failure, Skeleton } from '@/ui/States';
@@ -42,24 +42,21 @@ export function ChooseBank({ navigation, route }: RootScreen<'ChooseBank'>) {
           onAction={() => setSearch('')}
         />
       ) : null}
-      {shown.map((bank) => (
-        <View key={bank.id}>
+      <Group>
+        {shown.map((bank) => (
           <Row
+            key={bank.id}
             leading={<Monogram text={bank.short} />}
             title={bank.name}
             chevron
             onPress={() => navigation.navigate('ChooseAccount', { bank, adding })}
           />
-          <View style={styles.line}>
-            <Dots />
-          </View>
-        </View>
-      ))}
+        ))}
+      </Group>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  search: { paddingHorizontal: GUTTER, paddingBottom: 10 },
-  line: { paddingHorizontal: GUTTER },
+  search: { paddingHorizontal: GUTTER, paddingBottom: 16 },
 });
