@@ -1,0 +1,30 @@
+{
+  "name": "rupeza",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Rupeza: money in motion. Simulated UPI payments app and sandbox backend.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "npm run start -w @rupeza/mobile",
+    "web": "npm run web -w @rupeza/mobile",
+    "server": "npm run dev -w @rupeza/server",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "check": "npm run lint && npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

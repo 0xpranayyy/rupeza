@@ -1,0 +1,153 @@
+# Rupeza
+
+**Money in motion.** A UPI payments app for Android and iOS, running entirely on simulated money.
+
+![Rupeza screens](docs/screens/overview.png)
+
+> **This is a simulation.** Rupeza is not authorised by NPCI, a PSP bank or Juspay, and cannot move money.
+> Every person, bank, balance and reference is made up. Every screen says “Test mode” and every receipt says
+> no real money moved. Never type a real UPI PIN, OTP or card number into it.
+
+## Run it
+
+You need Node 22.13 or later. For phones you also need Android Studio (JDK 17) or, on a Mac, Xcode and CocoaPods.
+
+```bash
+npm install
+```
+
+| To run                    | Command                                                     |
+| ------------------------- | ----------------------------------------------------------- |
+| Android                   | `npm run android -w @rupeza/mobile`                         |
+| iOS                       | `cd apps/mobile/ios && pod install && cd .. && npm run ios` |
+| Browser preview, quickest | `npm run web`                                               |
+| Every check               | `npm run check`                                             |
+
+This is a bare React Native project with committed `android/` and `ios/` folders. Expo supplies the build tooling
+and the camera, haptics and secure storage modules. Expo Go is not used. Because the native folders are committed,
+edit them directly: running `expo prebuild` again would overwrite changes such as the unsigned release build.
+
+The app does not need the backend while simulating. To run the backend by itself:
+
+```bash
+WEBHOOK_SECRET=$(openssl rand -hex 32) npm run server
+```
+
+It listens on `127.0.0.1:8787`. The other settings are in `apps/server/.env.example`.
+
+## Test people
+
+The code is always `246810`. These numbers cannot exist in India, where mobile numbers start with 6 to 9.
+
+| Phone       | Person         | What it shows                                                        |
+| ----------- | -------------- | -------------------------------------------------------------------- |
+| 55500 00001 | Aarohi Mehta   | Saffron ₹48,250 and ₹1,82,000, Neem ₹6,400, and past payments        |
+| 55500 00002 | Kabir Nair     | Empty history and only ₹40 at Neem: pay ₹41 for insufficient balance |
+| 55500 00003 | Zoya Fernandes | No bank account on the number                                        |
+| 55500 00004 | Rohan Das      | Device check fails once, then works. Account at Deccan               |
+
+## Test codes and scenarios
+
+Scan these from another screen, or tap **Use a test code** in the scanner. Results depend on the payee, so they are
+the same every time. To see offline behaviour, turn on **You → Test bench → Pretend to be offline**.
+
+| Code                                      | Payee                                | Result                                      | Data                                                                                                 |
+| ----------------------------------------- | ------------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| ![](docs/qr/meghdoot.chai@rupezatest.png) | Meghdoot Chai                        | Payment succeeds                            | `upi://pay?pa=meghdoot.chai%40rupezatest&pn=Meghdoot%20Chai&am=30.00&cu=INR&tn=Two%20cutting%20chai` |
+| ![](docs/qr/sunday.sabzi@rupezatest.png)  | Sunday Sabzi                         | Payment succeeds                            | `upi://pay?pa=sunday.sabzi%40rupezatest&pn=Sunday%20Sabzi&cu=INR`                                    |
+| ![](docs/qr/monsoon.books@rupezatest.png) | Monsoon Books                        | Stays pending, then succeeds when you check | `upi://pay?pa=monsoon.books%40rupezatest&pn=Monsoon%20Books&am=499.00&cu=INR`                        |
+| ![](docs/qr/nightowl.meds@rupezatest.png) | Night Owl Medicals                   | Stays pending for good                      | `upi://pay?pa=nightowl.meds%40rupezatest&pn=Night%20Owl%20Medicals&am=180.00&cu=INR`                 |
+| ![](docs/qr/copper.kettle@rupezatest.png) | Copper Kettle                        | Fails: receiving bank is down               | `upi://pay?pa=copper.kettle%40rupezatest&pn=Copper%20Kettle&am=220.00&cu=INR`                        |
+| ![](docs/qr/paper.lantern@rupezatest.png) | Paper Lantern                        | Your bank declines it                       | `upi://pay?pa=paper.lantern%40rupezatest&pn=Paper%20Lantern&am=1450.00&cu=INR`                       |
+| ![](docs/qr/hilltop.fuel@rupezatest.png)  | Hilltop Fuel                         | Times out, then resolves as not charged     | `upi://pay?pa=hilltop.fuel%40rupezatest&pn=Hilltop%20Fuel&am=500.00&cu=INR`                          |
+| ![](docs/qr/bluebird.cabs@rupezatest.png) | Bluebird Cabs                        | Money leaves, then comes back               | `upi://pay?pa=bluebird.cabs%40rupezatest&pn=Bluebird%20Cabs&am=340.00&cu=INR`                        |
+| ![](docs/qr/unknown.png)                  | Unknown shop                         | Address does not exist                      | `upi://pay?pa=nobody.here@rupezatest&pn=Unknown%20shop&cu=INR`                                       |
+| ![](docs/qr/real-handle.png)              | Code from outside the test directory | Refused in simulation                       | `upi://pay?pa=someone@examplebank&pn=Someone&cu=INR`                                                 |
+| ![](docs/qr/tampered.png)                 | Tampered code                        | Refused: two payees in one code             | `upi://pay?pa=meghdoot.chai@rupezatest&pn=Meghdoot%20Chai&pa=copper.kettle@rupezatest`               |
+| ![](docs/qr/website.png)                  | Website link                         | Refused: not a UPI code                     | `https://example.com/menu`                                                                           |
+
+Also covered: a duplicate check (same person and amount within two minutes), the ₹1,00,000 limit, paying
+yourself, and a wrong or expired sign-in code.
+
+## How it is built
+
+```
+apps/mobile      React Native app: screens, design system, providers
+apps/server      Fastify + SQLite sandbox backend
+packages/core    Shared rules: money, UPI IDs, QR parsing, payment states, provider interface, simulator
+```
+
+- **Screens only know `UpiProvider`** (`packages/core/src/provider.ts`). `MockUpiProvider` implements it today.
+  `JuspayUpiProvider` is the boundary for the live one.
+- **There is no fallback to the simulator.** A build that asks for a live provider that isn't there stops with an
+  explanation. A live build cannot quietly pretend.
+- **Money is integer paise**, in its own type, from input to database.
+- **A payment has one state machine**: created → pending → success, failed, declined or reversed. Settled payments
+  cannot change, except success → reversed.
+- **A timeout is never shown as a failure.** It stays pending until a status check answers.
+
+### Backend
+
+| Concern        | Approach                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| Double payment | `Idempotency-Key` per intent. Same key and body replays, same key and different body is refused       |
+| Sessions       | 15-minute access tokens and single-use refresh tokens, stored hashed. Reuse ends the session          |
+| Truth          | Status comes from the gateway. Neither the app nor a webhook can set it                               |
+| Webhooks       | HMAC over timestamp and body, constant-time compare, replay window. A valid one only triggers a check |
+| Timeouts       | Unresolved payments are rechecked with backoff, then flagged `needs_attention` for a person           |
+| Logs           | No phone numbers, tokens, UPI IDs or request bodies                                                   |
+
+### Security
+
+- No screen asks for a UPI PIN. The approval sheet is a labelled stand-in for the NPCI secure component.
+- Android asks for camera, internet, biometrics and vibration only. Microphone, storage and overlay are blocked.
+- Cloud backup is off on Android. Release builds are unsigned until you add your own key.
+
+## Design
+
+Five colours do the work: **paper** `#FBF9F6`, **marigold** `#FFB21E`, **vermilion** `#FA4F26`, **rani** `#FF8CCB` and
+**ink** `#141210`. Flowing ribbons carry the “in motion” idea and the illustrations are drawn from Indian street life.
+
+Colour also has meaning. Green appears only when a payment went through. Waiting is marigold, returned money is blue,
+and a failure drains to grey rather than shouting in red. Contrast is tested at 4.5:1 or better in both themes.
+Type is Anek Latin, from an Indian type family that also covers Devanagari, Tamil, Bengali and more.
+
+No UPI, NPCI, bank or Juspay branding is used.
+
+## What is left before real payments
+
+Juspay's documentation could not be opened from the environment this was built in. So the adapter uses Rupeza's own
+names and assumes nothing about Juspay's SDK methods, payloads or endpoints. Read it before starting on step 2.
+
+**Juspay**
+
+1. A signed agreement, then sandbox credentials and access to the SDK package.
+2. Implement `TpapBridge` (`apps/mobile/src/providers/juspay/JuspayUpiProvider.ts`) with the SDK version Juspay supplies.
+3. Implement `PspGateway` (`apps/server/src/gateway.ts`) for status, and any request signing, on the server.
+4. Replace the simulated webhook signature with the documented one.
+5. Pass Juspay's own integration checklist on real devices.
+
+**PSP bank**
+
+1. A sponsor bank, with its due diligence and contract.
+2. A UPI handle issued for Rupeza, to replace `@rupezatest`.
+3. Settlement, reconciliation files, dispute handling and customer support agreed with the bank.
+
+**NPCI**
+
+1. Third-party app provider approval, through the sponsor bank.
+2. Certification, including the secure PIN component, device binding and the security audit.
+3. Permission and guidelines for UPI branding, and compliance with rules on limits, data localisation and grievances.
+
+**Rupeza**
+
+1. Real phone verification in place of the fixed test code.
+2. A production database, key management, monitoring, rate limits per user and an incident process.
+3. An independent penetration test, app attestation and root detection.
+4. Privacy policy, terms and a grievance officer.
+
+The PSP bank and NPCI lists are a planning outline, not legal advice. Confirm them with the bank.
+
+## Not included
+
+Bill payments are left out. The brief made them optional, and a mock would suggest BBPS access that does not exist.

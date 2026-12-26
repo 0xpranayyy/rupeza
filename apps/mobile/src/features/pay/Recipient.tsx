@@ -1,0 +1,95 @@
+import type { VerifiedPayee } from '@rupeza/core';
+import { useState } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
+import type { RootScreen } from '@/app/navigation';
+import { usePayees } from '@/data/queries';
+import { GUTTER } from '@/theme/tokens';
+import { Avatar, Dots, Monogram, Row } from '@/ui/Bits';
+import { Choices, Field } from '@/ui/Fields';
+import { Page } from '@/ui/Page';
+import { Empty, Failure, Skeleton } from '@/ui/States';
+
+type Kind = 'ALL' | 'PEOPLE' | 'SHOPS';
+const KINDS = [
+  { value: 'ALL', label: 'Everyone' },
+  { value: 'PEOPLE', label: 'People' },
+  { value: 'SHOPS', label: 'Shops' },
+] as const;
+
+export function Recipient({ navigation }: RootScreen<'Recipient'>) {
+  const [search, setSearch] = useState('');
+  const [kind, setKind] = useState<Kind>('ALL');
+  const payees = usePayees();
+  const term = search.trim().toLowerCase();
+  const shown = (payees.data ?? []).filter(
+    (payee) =>
+      (kind === 'ALL' || payee.isMerchant === (kind === 'SHOPS')) &&
+      (!term || payee.verifiedName.toLowerCase().includes(term) || payee.vpa.includes(term)),
+  );
+  const open = (payee: VerifiedPayee) => navigation.navigate('Amount', { payee });
+
+  return (
+    <Page title="Who are you paying?" fixed>
+      <View style={styles.search}>
+        <Field
+          label="Search by name or UPI ID"
+          hideLabel
+          icon="search"
+          placeholder="Name or UPI ID"
+          value={search}
+          onChangeText={setSearch}
+          autoCapitalize="none"
+        />
+      </View>
+      <Choices options={KINDS} value={kind} onChange={setKind} label="Show" />
+      {payees.isPending ? (
+        <Skeleton rows={6} />
+      ) : payees.isError ? (
+        <Failure error={payees.error} onRetry={() => void payees.refetch()} />
+      ) : (
+        <FlatList
+          data={shown}
+          keyExtractor={(payee) => payee.vpa}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.list}
+          ListHeaderComponent={
+            <Row
+              leading={<Monogram text="@" />}
+              title="Enter a UPI ID"
+              detail="For someone who isn’t listed"
+              chevron
+              onPress={() => navigation.navigate('UpiId')}
+            />
+          }
+          ListEmptyComponent={
+            <Empty
+              title="No one by that name"
+              body="Check the spelling, or enter their UPI ID."
+              action="Enter a UPI ID"
+              onAction={() => navigation.navigate('UpiId')}
+            />
+          }
+          renderItem={({ item }) => (
+            <View>
+              <Row
+                leading={<Avatar name={item.verifiedName} vpa={item.vpa} merchant={item.isMerchant} />}
+                title={item.verifiedName}
+                detail={item.vpa}
+                onPress={() => open(item)}
+              />
+              <View style={styles.line}>
+                <Dots />
+              </View>
+            </View>
+          )}
+        />
+      )}
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  search: { paddingHorizontal: GUTTER, paddingBottom: 10 },
+  list: { paddingTop: 8, paddingBottom: 48 },
+  line: { paddingHorizontal: GUTTER },
+});

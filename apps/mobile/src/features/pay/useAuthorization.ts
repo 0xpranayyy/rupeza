@@ -1,0 +1,86 @@
+import { isSettled, toUpiError, type Payment } from '@rupeza/core';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { haptic } from '@/data/haptics';
+import { refreshPayments } from '@/data/queries';
+import { getProvider } from '@/providers';
+
+const AUTO_CHECKS = 2;
+const CHECK_DELAY = Number(process.env.EXPO_PUBLIC_SIMULATED_LATENCY_MS ?? 260) * 5;
+
+export type Progress =
+  | { stage: 'sending' }
+  | { stage: 'known'; payment: Payment; checking: boolean; checkFailed: boolean }
+  /** Approval never left the phone, so nothing can have been taken. */
+  | { stage: 'unsent' };
+
+/**
+ * Sends an approved payment and reports what the provider says about it. A
+ * dropped or late reply is treated as "unknown": the status is asked for again,
+ * never assumed to be a success or a failure.
+ */
+export function useAuthorization(paymentId: string) {
+  const [progress, setProgress] = useState<Progress>({ stage: 'sending' });
+  const alive = useRef(true);
+  const started = useRef(false);
+
+  const settle = useCallback((payment: Payment, checking: boolean, checkFailed = false) => {
+    if (!alive.current) return;
+    setProgress({ stage: 'known', payment, checking, checkFailed });
+    if (isSettled(payment.status)) {
+      if (payment.status === 'SUCCESS') haptic.success();
+      else haptic.error();
+    }
+  }, []);
+
+  const send = useCallback(async () => {
+    const provider = getProvider();
+    setProgress({ stage: 'sending' });
+    let payment: Payment;
+    try {
+      payment = await provider.authorizePayment(paymentId);
+    } catch (error) {
+      const code = toUpiError(error).code;
+      const latest = await provider.getTransaction(paymentId).catch(() => null);
+      if (!latest || (latest.status === 'CREATED' && code !== 'NETWORK_TIMEOUT')) {
+        if (alive.current) setProgress({ stage: 'unsent' });
+        haptic.warning();
+        return;
+      }
+      payment = latest;
+    }
+    refreshPayments();
+    for (let tries = 0; tries < AUTO_CHECKS && !isSettled(payment.status) && alive.current; tries++) {
+      settle(payment, true);
+      await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY));
+      payment = await provider.refreshPayment(paymentId).catch(() => payment);
+    }
+    settle(payment, false);
+    refreshPayments();
+  }, [paymentId, settle]);
+
+  const check = useCallback(
+    async (current: Payment) => {
+      setProgress({ stage: 'known', payment: current, checking: true, checkFailed: false });
+      try {
+        settle(await getProvider().refreshPayment(paymentId), false);
+      } catch {
+        settle(current, false, true);
+      }
+      refreshPayments();
+    },
+    [paymentId, settle],
+  );
+
+  useEffect(() => {
+    alive.current = true;
+    if (!started.current) {
+      started.current = true;
+      void send();
+    }
+    return () => {
+      alive.current = false;
+    };
+  }, [send]);
+
+  return { progress, send, check };
+}

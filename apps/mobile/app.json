@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Rupeza",
+    "slug": "rupeza",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "scheme": "rupeza",
+    "ios": {
+      "bundleIdentifier": "app.rupeza.sandbox",
+      "supportsTablet": false,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "app.rupeza.sandbox",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-monochrome.png",
+        "backgroundColor": "#FA4F26"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-font",
+      ["expo-splash-screen", { "backgroundColor": "#FA4F26", "image": "./assets/splash.png", "imageWidth": 120 }],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Rupeza uses the camera to scan payment QR codes. Nothing is recorded.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      ["expo-local-authentication", { "faceIDPermission": "Rupeza uses Face ID to keep the app locked to you." }],
+      "expo-secure-store"
+    ]
+  }
+}

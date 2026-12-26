@@ -1,0 +1,1 @@
+process.env.EXPO_PUBLIC_SIMULATED_LATENCY_MS = '0';
