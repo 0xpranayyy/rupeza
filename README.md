@@ -103,6 +103,19 @@ packages/core    Shared rules: money, UPI IDs, QR parsing, payment states, provi
 - Android asks for camera, internet, biometrics and vibration only. Microphone, storage and overlay are blocked.
 - Cloud backup is off on Android. Release builds are unsigned until you add your own key.
 
+## Builds on Codemagic
+
+`codemagic.yaml` has two workflows, and neither needs signing keys:
+
+| Workflow                    | Runs on                       | Does                                                          |
+| --------------------------- | ----------------------------- | ------------------------------------------------------------- |
+| Checks and Android test app | Pull requests into `main`     | Lint, types, tests, and an APK to install on an Android phone |
+| iOS simulator build         | Changes to `main`, or by hand | Compiles the iOS app, unsigned, for the simulator             |
+
+To connect it, add this repository at [codemagic.io](https://codemagic.io), then add the webhook shown on the app's
+Webhooks tab to the GitHub repository. The APK is a simulated debug build for testing, not for sharing or the Play Store.
+Running on an iPhone needs an Apple Developer account and signing, which are not set up.
+
 ## Design
 
 The interface is graphite and paper; colour belongs to the artwork. Controls, lists and amounts use one ink, one grey
