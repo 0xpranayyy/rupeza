@@ -10,11 +10,10 @@ import { toast } from '@/data/toast';
 import { Receipt, shareReceipt } from '@/features/pay/Receipt';
 import { getProvider } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, LINE } from '@/theme/tokens';
-import { Group, Heading, Notice, Row } from '@/ui/Bits';
+import { GUTTER } from '@/theme/tokens';
+import { INSET, Group, Heading, Notice, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
-import { Hang } from '@/ui/Hang';
-import { lineFor, statusColor } from '@/ui/Line';
+import { Avatar, statusColor } from '@/ui/Seal';
 import { Money } from '@/ui/Money';
 import { Page } from '@/ui/Page';
 import { Failure, Skeleton } from '@/ui/States';
@@ -59,26 +58,29 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
         ) : undefined
       }
     >
-      <Hang
-        state={lineFor(payment.status)}
-        above={
-          <Text variant="title" color={statusColor(theme, payment.status)} style={styles.title}>
-            {words.title}
+      <View style={styles.top}>
+        <Avatar id={payment.counterparty.vpa} name={payment.counterparty.name} size={84} />
+        <Text variant="heading" align="center" style={styles.name}>
+          {payment.counterparty.name}
+        </Text>
+        <Money amount={payment.amount} max={64} align="center" />
+        <Text variant="strong" align="center" color={statusColor(theme, payment.status)}>
+          {words.title}
+        </Text>
+        {payment.status === 'SUCCESS' ? null : (
+          <Text align="center" muted>
+            {words.body}
           </Text>
-        }
-      >
-        <Money amount={payment.amount} max={76} />
-        <Text variant="heading">{payment.counterparty.name}</Text>
-        {payment.status === 'SUCCESS' ? null : <Text style={styles.body}>{words.body}</Text>}
-        {failure ? (
-          <View style={styles.failure}>
-            <Notice icon="offline" tone="bad" title={failure.title} body={failure.body} />
-          </View>
-        ) : null}
-      </Hang>
-      <Text variant="small" muted style={styles.test}>
-        Test payment. No real money moved.
-      </Text>
+        )}
+        <Text variant="small" muted align="center">
+          Test payment. No real money moved.
+        </Text>
+      </View>
+      {failure ? (
+        <View style={styles.failure}>
+          <Notice icon="offline" tone="bad" title={failure.title} body={failure.body} />
+        </View>
+      ) : null}
       <View style={styles.facts}>
         <Receipt payment={payment} />
       </View>
@@ -90,7 +92,7 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
             <View style={styles.rail}>
               <View style={[styles.node, { backgroundColor: statusColor(theme, event.status) }]} />
               {index < payment.timeline.length - 1 ? (
-                <View style={[styles.wire, { backgroundColor: theme.ink }]} />
+                <View style={[styles.wire, { backgroundColor: theme.rule }]} />
               ) : null}
             </View>
             <View style={styles.eventText}>
@@ -126,15 +128,14 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, lineHeight: 34 },
-  body: { paddingTop: 6 },
-  failure: { paddingTop: 14 },
-  facts: { paddingTop: 10 },
-  test: { paddingHorizontal: GUTTER, paddingTop: 4 },
-  timeline: { paddingHorizontal: GUTTER, paddingTop: 8 },
+  top: { alignItems: 'center', paddingHorizontal: GUTTER + 8, gap: 2 },
+  name: { paddingTop: 8 },
+  failure: { paddingHorizontal: GUTTER, paddingTop: 14 },
+  facts: { paddingTop: 18 },
+  timeline: { paddingHorizontal: GUTTER + INSET, paddingTop: 4, paddingBottom: 6 },
   event: { flexDirection: 'row', gap: 14 },
   rail: { alignItems: 'center', width: 12, paddingTop: 6 },
-  node: { width: 11, height: 11 },
-  wire: { width: LINE.small, flex: 1, marginBottom: -6 },
+  node: { width: 11, height: 11, borderRadius: 6 },
+  wire: { width: 2, flex: 1, marginBottom: -6 },
   eventText: { paddingBottom: 14 },
 });

@@ -10,7 +10,7 @@ import Animated, {
 import { describeError } from '@/data/copy';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER, RADIUS } from '@/theme/tokens';
-import { Cell } from './Bits';
+import { Cell, INSET } from './Bits';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -51,8 +51,9 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
   return (
     <Animated.View style={animated} accessible accessibilityLabel="Loading" accessibilityState={{ busy: true }}>
       {Array.from({ length: rows }, (_, index) => (
-        <Cell key={index} first={index === 0}>
+        <Cell key={index} first={index === 0} last={index === rows - 1}>
           <View style={styles.row}>
+            <View style={[styles.face, { backgroundColor: theme.rule }]} />
             <View style={styles.lines}>
               <View style={[styles.line, { backgroundColor: theme.rule, width: `${62 - (index % 3) * 9}%` }]} />
               <View style={[styles.line, { backgroundColor: theme.rule, width: '34%', height: 10 }]} />
@@ -68,7 +69,8 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
 const styles = StyleSheet.create({
   empty: { paddingHorizontal: GUTTER, paddingVertical: 32, gap: 6, alignItems: 'flex-start' },
   action: { marginTop: 14 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: GUTTER, minHeight: 64 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: INSET, minHeight: 66 },
+  face: { width: 46, height: 46, borderRadius: 23 },
   lines: { flex: 1, gap: 9 },
   line: { height: 12, borderRadius: RADIUS.tile },
 });

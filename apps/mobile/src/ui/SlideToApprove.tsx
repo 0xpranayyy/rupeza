@@ -14,7 +14,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { feedback } from '@/data/feedback';
 import { haptic } from '@/data/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BRAND, RADIUS } from '@/theme/tokens';
+import { RADIUS } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Text } from './Text';
@@ -23,7 +23,8 @@ const HEIGHT = 64;
 const KNOB = 56;
 const ARMED = 0.86;
 const STEPS = 5;
-const INSET = (HEIGHT - KNOB) / 2;
+/** Inside the track's own hairline. */
+const INSET = (HEIGHT - KNOB) / 2 - 1;
 
 /**
  * Money only moves when it is moved: a tap never pays. Screen-reader and
@@ -99,7 +100,7 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
         accessibilityActions={[{ name: 'activate' }]}
         onAccessibilityAction={approve}
         onLayout={(event) => setTrack(event.nativeEvent.layout.width)}
-        style={[styles.track, { backgroundColor: theme.soft }]}
+        style={[styles.track, { backgroundColor: theme.surface, borderColor: theme.rule }]}
       >
         <Animated.View style={[styles.words, words]}>
           <Text variant="strong" color={theme.ink} maxFontSizeMultiplier={1.3}>
@@ -107,9 +108,9 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
             Slide to approve
           </Text>
         </Animated.View>
-        <Animated.View style={[styles.fill, { backgroundColor: BRAND.marigold }, fill]} />
-        <Animated.View style={[styles.knob, { backgroundColor: BRAND.marigold }, knob]}>
-          <Icon name="forward" color={BRAND.ink} size={26} />
+        <Animated.View style={[styles.fill, { backgroundColor: theme.action }, fill]} />
+        <Animated.View style={[styles.knob, { backgroundColor: theme.action }, knob]}>
+          <Icon name="forward" color={theme.onAction} size={26} />
         </Animated.View>
       </View>
     </GestureDetector>
@@ -117,9 +118,9 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
 }
 
 const styles = StyleSheet.create({
-  track: { height: HEIGHT, borderRadius: RADIUS.control, overflow: 'hidden', justifyContent: 'center' },
+  track: { height: HEIGHT, borderRadius: RADIUS.control, overflow: 'hidden', justifyContent: 'center', borderWidth: 1 },
   words: { position: 'absolute', left: KNOB, right: 12, alignItems: 'center' },
-  fill: { position: 'absolute', left: 0, height: HEIGHT },
+  fill: { position: 'absolute', left: 0, height: HEIGHT, borderRadius: RADIUS.control },
   knob: {
     position: 'absolute',
     left: INSET,

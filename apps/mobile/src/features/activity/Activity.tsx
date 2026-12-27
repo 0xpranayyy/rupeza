@@ -11,7 +11,7 @@ import { Cell, Heading } from '@/ui/Bits';
 import { Choices, Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
 import { Empty, Failure, Skeleton } from '@/ui/States';
-import { TAB_SPACE } from '@/ui/TabBar';
+import { useTabSpace } from '@/ui/TabBar';
 import { PaymentRow } from './PaymentRow';
 
 type Filter = NonNullable<TransactionQuery['filter']>;
@@ -23,10 +23,12 @@ const FILTERS = [
   { value: 'FAILED', label: 'Didn’t go through' },
 ] as const;
 
-type Item = { key: string; day: string; spent?: string } | { key: string; payment: Payment; first: boolean };
+type Item =
+  { key: string; day: string; spent?: string } | { key: string; payment: Payment; first: boolean; last: boolean };
 
 export function Activity({ navigation }: TabScreen<'Activity'>) {
   const theme = useTheme();
+  const tabs = useTabSpace();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('ALL');
   const deferred = useDeferredValue(search.trim());
@@ -42,9 +44,11 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
     for (const payment of payments) {
       const day = formatDay(payment.createdAt);
       const first = day !== last;
+      const previous = flat.at(-1);
       if (first) flat.push({ key: `day-${day}`, day });
+      else if (previous && 'payment' in previous) previous.last = false;
       last = day;
-      flat.push({ key: payment.id, payment, first });
+      flat.push({ key: payment.id, payment, first, last: true });
     }
     // A day still loading would show too little, so the last one waits until everything is here.
     const days = flat.filter((item) => 'day' in item);
@@ -87,12 +91,12 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
             'day' in item ? (
               <Heading aside={item.spent}>{item.day}</Heading>
             ) : (
-              <Cell first={item.first}>
+              <Cell first={item.first} last={item.last}>
                 <PaymentRow payment={item.payment} onOpen={open} grouped />
               </Cell>
             )
           }
-          contentContainerStyle={{ paddingBottom: TAB_SPACE }}
+          contentContainerStyle={{ paddingBottom: tabs }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           onEndReached={() => query.hasNextPage && !query.isFetchingNextPage && void query.fetchNextPage()}

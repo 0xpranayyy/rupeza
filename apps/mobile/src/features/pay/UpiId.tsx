@@ -8,12 +8,15 @@ import { describeError } from '@/data/copy';
 import { haptic } from '@/data/haptics';
 import { toast } from '@/data/toast';
 import { getProvider, simulator } from '@/providers';
+import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
-import { Avatar, Group, Row, Verified } from '@/ui/Bits';
+import { Group, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Fields';
+import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
 import { Press } from '@/ui/Press';
+import { Avatar } from '@/ui/Seal';
 import { Text } from '@/ui/Text';
 
 /** Finds an address in copied text, whether it is bare, in a sentence or in a payment link. */
@@ -25,6 +28,7 @@ export function addressIn(text: string): string | null {
 }
 
 export function UpiId({ navigation, route }: RootScreen<'UpiId'>) {
+  const theme = useTheme();
   const [vpa, setVpa] = useState(route.params?.vpa ?? '');
   const find = useMutation({
     mutationFn: (address: string) => getProvider().resolvePayee(address),
@@ -107,10 +111,11 @@ export function UpiId({ navigation, route }: RootScreen<'UpiId'>) {
         <View accessibilityLiveRegion="polite">
           <Group>
             <Row
-              leading={<Avatar name={payee.verifiedName} />}
+              leading={<Avatar id={payee.vpa} name={payee.verifiedName} />}
               title={payee.verifiedName}
               detail={payee.vpa}
-              trailing={<Verified />}
+              trailing={<Icon name="verified" filled color={theme.verified} size={24} />}
+              label={`${payee.verifiedName}, bank-verified name, ${payee.vpa}`}
             />
           </Group>
         </View>

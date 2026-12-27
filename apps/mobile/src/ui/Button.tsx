@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BRAND, RADIUS, TOUCH } from '@/theme/tokens';
+import { RADIUS, TOUCH } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
 import { Text } from './Text';
@@ -19,9 +19,9 @@ interface ButtonProps {
 export function Button({ label, onPress, kind = 'primary', icon, loading, disabled, style, hint }: ButtonProps) {
   const theme = useTheme();
   const colors = {
-    primary: { fill: BRAND.marigold, text: BRAND.ink },
-    quiet: { fill: theme.soft, text: theme.ink },
-    danger: { fill: theme.soft, text: theme.negative },
+    primary: { fill: theme.action, text: theme.onAction, edge: theme.action },
+    quiet: { fill: theme.surface, text: theme.ink, edge: theme.rule },
+    danger: { fill: theme.surface, text: theme.negative, edge: theme.rule },
   }[kind];
   const off = disabled || loading;
   return (
@@ -31,7 +31,11 @@ export function Button({ label, onPress, kind = 'primary', icon, loading, disabl
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={{ disabled: off ?? false, busy: loading ?? false }}
-      style={[styles.button, { backgroundColor: colors.fill, opacity: disabled && !loading ? 0.4 : 1 }, style]}
+      style={[
+        styles.button,
+        { backgroundColor: colors.fill, borderColor: colors.edge, opacity: disabled && !loading ? 0.4 : 1 },
+        style,
+      ]}
     >
       {loading ? (
         <ActivityIndicator color={colors.text} />
@@ -51,14 +55,14 @@ interface IconButtonProps {
   icon: IconName;
   label: string;
   onPress: () => void;
-  /** Left out, the icon stands alone. */
-  fill?: string;
   color?: string;
   size?: number;
   selected?: boolean;
+  /** Without a ground of its own, for use inside a field. */
+  plain?: boolean;
 }
 
-export function IconButton({ icon, label, onPress, fill, color, size = TOUCH, selected }: IconButtonProps) {
+export function IconButton({ icon, label, onPress, color, size = TOUCH, plain, selected }: IconButtonProps) {
   const theme = useTheme();
   return (
     <Press
@@ -67,16 +71,21 @@ export function IconButton({ icon, label, onPress, fill, color, size = TOUCH, se
       hitSlop={6}
       accessibilityLabel={label}
       accessibilityState={selected === undefined ? undefined : { selected }}
-      style={[styles.icon, { width: size, height: size, backgroundColor: fill }]}
+      style={[
+        styles.icon,
+        { width: size, height: size, borderRadius: size / 2 },
+        !plain && { backgroundColor: selected ? theme.ink : theme.surface, borderColor: theme.rule, borderWidth: 1 },
+      ]}
     >
-      <Icon name={icon} color={color ?? theme.ink} size={size < TOUCH ? 20 : 26} />
+      <Icon name={icon} color={color ?? (selected ? theme.background : theme.ink)} size={size < TOUCH ? 20 : 23} />
     </Press>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 58,
+    minHeight: 60,
+    borderWidth: 1,
     borderRadius: RADIUS.control,
     borderCurve: 'continuous',
     paddingHorizontal: 20,
@@ -86,5 +95,5 @@ const styles = StyleSheet.create({
   },
   content: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   label: { flexShrink: 1 },
-  icon: { borderRadius: RADIUS.control, alignItems: 'center', justifyContent: 'center' },
+  icon: { alignItems: 'center', justifyContent: 'center' },
 });

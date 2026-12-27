@@ -4,9 +4,10 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
 import { usePayees } from '@/data/queries';
 import { GUTTER } from '@/theme/tokens';
-import { Avatar, Cell, Group, Monogram, Row } from '@/ui/Bits';
+import { Cell, Group, Monogram, Row } from '@/ui/Bits';
 import { Choices, Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
+import { Avatar } from '@/ui/Seal';
 import { Empty, Failure, Skeleton } from '@/ui/States';
 
 type Kind = 'ALL' | 'PEOPLE' | 'SHOPS';
@@ -78,9 +79,9 @@ export function Recipient({ navigation }: RootScreen<'Recipient'>) {
             )
           }
           renderItem={({ item, index }) => (
-            <Cell first={index === 0}>
+            <Cell first={index === 0} last={index === shown.length - 1}>
               <Row
-                leading={<Avatar name={item.verifiedName} />}
+                leading={<Avatar id={item.vpa} name={item.verifiedName} />}
                 title={item.verifiedName}
                 detail={item.vpa}
                 onPress={() => open(item)}

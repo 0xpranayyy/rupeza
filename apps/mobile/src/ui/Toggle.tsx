@@ -1,10 +1,6 @@
 import { Platform, Switch } from 'react-native';
 import { haptic } from '@/data/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BRAND } from '@/theme/tokens';
-
-/** react-native-web names the "on" thumb colour differently. */
-const WEB_THUMB = Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : null;
 
 export function Toggle({
   value,
@@ -24,10 +20,11 @@ export function Toggle({
         onChange(on);
       }}
       accessibilityLabel={label}
-      trackColor={{ true: BRAND.marigold, false: theme.muted }}
-      thumbColor="#FFFFFF"
+      trackColor={{ true: theme.action, false: theme.muted }}
+      thumbColor={value ? theme.onAction : '#FFFFFF'}
       ios_backgroundColor={theme.muted}
-      {...WEB_THUMB}
+      // react-native-web names the "on" thumb colour differently.
+      {...(Platform.OS === 'web' ? { activeThumbColor: theme.onAction } : null)}
     />
   );
 }

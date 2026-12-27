@@ -2,16 +2,26 @@ import { Children, type PropsWithChildren, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { simulator } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, LINE, RADIUS, TOUCH } from '@/theme/tokens';
+import { GUTTER, RADIUS, TOUCH } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
 import { FONT, Text } from './Text';
 
-/** One row's worth of a list, ruled off from the row above. */
-export function Cell({ first, children }: PropsWithChildren<{ first?: boolean }>) {
+/** From the edge of a group to what is in it. */
+export const INSET = 16;
+
+/** One row of a group. In a long list, `first` and `last` round off its ends. */
+export function Cell({ first, last, children }: PropsWithChildren<{ first?: boolean; last?: boolean }>) {
   const theme = useTheme();
   return (
-    <View>
+    <View
+      style={[
+        styles.cell,
+        { backgroundColor: theme.surface, borderColor: theme.rule },
+        first && styles.first,
+        last && styles.last,
+      ]}
+    >
       {first ? null : <View style={[styles.hairline, { backgroundColor: theme.rule }]} />}
       {children}
     </View>
@@ -19,10 +29,11 @@ export function Cell({ first, children }: PropsWithChildren<{ first?: boolean }>
 }
 
 export function Group({ children }: PropsWithChildren) {
+  const items = Children.toArray(children);
   return (
     <View>
-      {Children.toArray(children).map((item, index) => (
-        <Cell key={index} first={index === 0}>
+      {items.map((item, index) => (
+        <Cell key={index} first={index === 0} last={index === items.length - 1}>
           {item}
         </Cell>
       ))}
@@ -30,33 +41,10 @@ export function Group({ children }: PropsWithChildren) {
   );
 }
 
-const initial = (name: string) => [...name.trim()][0]?.toUpperCase() ?? '';
-
-/** A person or shop: their first letter, hanging from a line. */
-export function Avatar({ name, size = 44, bare }: { name: string; size?: number; bare?: boolean }) {
-  const theme = useTheme();
-  const letter = size * 0.72;
-  return (
-    <View
-      style={[styles.tile, { width: size, height: size, backgroundColor: theme.soft }]}
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
-    >
-      {bare ? null : <View style={[styles.bar, { backgroundColor: theme.ink }]} />}
-      <Text
-        maxFontSizeMultiplier={1}
-        style={{ fontFamily: FONT.medium, fontSize: letter, lineHeight: size, marginLeft: size * 0.16 }}
-      >
-        {initial(name)}
-      </Text>
-    </View>
-  );
-}
-
 export function Monogram({ text }: { text: string }) {
   const theme = useTheme();
   return (
-    <View style={[styles.monogram, { backgroundColor: theme.soft }]} accessible={false}>
+    <View style={[styles.monogram, { backgroundColor: theme.background }]} accessible={false}>
       <Text variant="strong" maxFontSizeMultiplier={1} style={styles.monogramText}>
         {text}
       </Text>
@@ -64,12 +52,12 @@ export function Monogram({ text }: { text: string }) {
   );
 }
 
-/** Plain ink rather than green: a checked name is not a payment that went through. */
-export function Verified({ align = 'left' }: { align?: 'left' | 'right' }) {
+/** Blue rather than green: a checked name is not a payment that went through. */
+export function Verified({ align = 'left' }: { align?: 'left' | 'center' }) {
   const theme = useTheme();
   return (
-    <View style={[styles.verified, align === 'right' && styles.right]}>
-      <Icon name="verified" filled color={theme.muted} size={17} />
+    <View style={[styles.verified, align === 'center' && styles.center]}>
+      <Icon name="verified" filled color={theme.verified} size={17} />
       <Text variant="small" muted maxFontSizeMultiplier={1.4}>
         Bank-verified name
       </Text>
@@ -168,7 +156,7 @@ export function Heading({
 }) {
   return (
     <View style={styles.heading}>
-      <Text variant="strong" accessibilityRole="header" style={styles.rowText}>
+      <Text variant="strong" muted accessibilityRole="header" style={styles.rowText}>
         {children}
       </Text>
       {aside ? (
@@ -178,7 +166,7 @@ export function Heading({
       ) : null}
       {action && onAction ? (
         <Press onPress={onAction} hitSlop={12} accessibilityLabel={`${action}, ${children}`}>
-          <Text variant="small" muted>
+          <Text variant="small" style={styles.action}>
             {action}
           </Text>
         </Press>
@@ -231,7 +219,7 @@ export function Notice({
   const color = tone === 'bad' ? theme.negative : theme.ink;
   return (
     <View
-      style={[styles.notice, { backgroundColor: theme.soft }]}
+      style={[styles.notice, { backgroundColor: theme.surface, borderColor: theme.rule }]}
       accessibilityRole={tone === 'bad' ? 'alert' : undefined}
       accessibilityLiveRegion={tone === 'bad' ? 'polite' : 'none'}
     >
@@ -252,18 +240,25 @@ export function Notice({
 }
 
 const styles = StyleSheet.create({
-  hairline: { height: 1, marginHorizontal: GUTTER },
-  tile: { overflow: 'hidden' },
-  bar: { position: 'absolute', top: 0, left: 0, right: 0, height: LINE.small },
-  monogram: { width: 44, height: 44, borderRadius: RADIUS.tile, alignItems: 'center', justifyContent: 'center' },
+  cell: { marginHorizontal: GUTTER, borderLeftWidth: 1, borderRightWidth: 1, overflow: 'hidden' },
+  first: { borderTopWidth: 1, borderTopLeftRadius: RADIUS.group, borderTopRightRadius: RADIUS.group, paddingTop: 4 },
+  last: {
+    borderBottomWidth: 1,
+    borderBottomLeftRadius: RADIUS.group,
+    borderBottomRightRadius: RADIUS.group,
+    paddingBottom: 4,
+  },
+  hairline: { height: 1, marginHorizontal: INSET },
+  monogram: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   monogramText: { fontSize: 15, lineHeight: 20 },
   verified: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  right: { justifyContent: 'flex-end' },
+  center: { justifyContent: 'center' },
+  action: { fontFamily: FONT.medium },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingHorizontal: GUTTER,
+    gap: 13,
+    paddingHorizontal: INSET,
     paddingVertical: 10,
     minHeight: 64,
   },
@@ -273,7 +268,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: GUTTER,
+    paddingHorizontal: INSET,
     paddingVertical: 11,
     minHeight: TOUCH,
   },
@@ -282,11 +277,18 @@ const styles = StyleSheet.create({
   heading: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: GUTTER,
-    paddingTop: 28,
-    paddingBottom: 6,
+    paddingHorizontal: GUTTER + 2,
+    paddingTop: 24,
+    paddingBottom: 10,
     gap: 12,
   },
-  notice: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: RADIUS.control, borderCurve: 'continuous' },
+  notice: {
+    flexDirection: 'row',
+    gap: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderRadius: RADIUS.control,
+    borderCurve: 'continuous',
+  },
   noticeText: { flex: 1, gap: 3 },
 });

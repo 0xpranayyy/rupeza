@@ -5,66 +5,51 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { paise } from '@rupeza/core';
 import type { RootScreen } from '@/app/navigation';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, LINE } from '@/theme/tokens';
-import { TestBadge, Verified } from '@/ui/Bits';
+import { GUTTER } from '@/theme/tokens';
+import { TestBadge } from '@/ui/Bits';
 import { Wordmark } from '@/ui/Brand';
 import { Button } from '@/ui/Button';
-import { Hang } from '@/ui/Hang';
 import { Icon } from '@/ui/Icon';
-import type { LineState } from '@/ui/Line';
 import { Money } from '@/ui/Money';
+import { Seal } from '@/ui/Seal';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 
-function Ends({ from, to }: { from: string; to: string }) {
-  return (
-    <View style={styles.ends}>
-      <Text variant="strong" muted>
-        {from}
-      </Text>
-      <Text variant="strong">{to}</Text>
-    </View>
-  );
-}
-
-function Checked() {
-  return (
-    <View style={styles.checked}>
-      <Text variant="title">Meghdoot Chai</Text>
-      <Verified />
-    </View>
-  );
-}
-
-/** Each page shows the thing it promises, drawn with the same line the app pays with. */
-const PAGES: readonly { title: string; body: string; line: LineState; above: ReactNode; below: ReactNode }[] = [
+/** Each page shows the thing it promises, inside the same seal the app pays with. */
+const PAGES: readonly { title: string; body: string; id: string; middle: ReactNode }[] = [
   {
     title: 'Money in motion',
-    body: 'One line from you to them. Scan, pay and get on with your day.',
-    line: 'paid',
-    above: <Ends from="You" to="Meghdoot Chai" />,
-    below: <Money amount={paise(3000)} />,
+    body: 'Scan, pay and get on with your day.',
+    id: 'meghdoot.chai@rupezatest',
+    middle: <Money amount={paise(3000)} max={62} within={150} align="center" />,
   },
   {
     title: 'Know who you’re paying',
-    body: 'You see the name on their account before you pay, not just the name on the sticker.',
-    line: 'start',
-    above: <Ends from="You" to="" />,
-    below: <Checked />,
+    body: 'You see the name on their account before you pay, and everyone has a seal of their own.',
+    id: 'tara@rupezatest',
+    middle: (
+      <Text variant="heading" align="center" maxFontSizeMultiplier={1.1}>
+        Tara Kulkarni
+      </Text>
+    ),
   },
   {
     title: 'Your PIN stays with your bank',
     body: 'Rupeza never sees it, stores it or asks you for it.',
-    line: 'start',
-    above: <Ends from="You" to="Your bank" />,
-    below: null,
+    id: 'noor@rupezatest',
+    middle: <Lock />,
   },
 ];
+
+function Lock() {
+  return <Icon name="lock" color={useTheme().ink} size={64} />;
+}
 
 export function Welcome({ navigation }: RootScreen<'Welcome'>) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useFrame();
+  const { width, height } = useFrame();
+  const size = Math.min(width - 24, height * 0.44, 372);
   const [page, setPage] = useState(0);
   const [begun, setBegun] = useState(false);
   useEffect(() => {
@@ -93,13 +78,17 @@ export function Welcome({ navigation }: RootScreen<'Welcome'>) {
         {PAGES.map((slide, index) => (
           <View key={slide.title} style={[styles.slide, { width }]}>
             <View style={styles.scene} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Hang state={begun && index <= page ? slide.line : 'start'} above={slide.above}>
-                {slide.below ?? <Icon name="lock" color={theme.ink} size={92} />}
-              </Hang>
+              <Seal id={slide.id} size={size} state={begun && index <= page ? 'paid' : 'waiting'}>
+                {slide.middle}
+              </Seal>
             </View>
             <View style={styles.words}>
-              <Text variant="title">{slide.title}</Text>
-              <Text muted>{slide.body}</Text>
+              <Text variant="title" align="center">
+                {slide.title}
+              </Text>
+              <Text muted align="center">
+                {slide.body}
+              </Text>
             </View>
           </View>
         ))}
@@ -109,7 +98,10 @@ export function Welcome({ navigation }: RootScreen<'Welcome'>) {
           {PAGES.map((slide, index) => (
             <View
               key={slide.title}
-              style={[styles.dot, { backgroundColor: index === page ? theme.ink : theme.rule }]}
+              style={[
+                styles.dot,
+                { backgroundColor: index === page ? theme.ink : theme.muted, opacity: index === page ? 1 : 0.4 },
+              ]}
             />
           ))}
         </View>
@@ -129,10 +121,8 @@ const styles = StyleSheet.create({
   },
   slide: { flex: 1 },
   scene: { flex: 1, justifyContent: 'center' },
-  ends: { flexDirection: 'row', justifyContent: 'space-between' },
-  checked: { gap: 4, paddingTop: 6, minHeight: 96 },
-  words: { paddingHorizontal: GUTTER, gap: 8, minHeight: 150 },
+  words: { paddingHorizontal: GUTTER, gap: 8, minHeight: 140 },
   bottom: { paddingHorizontal: GUTTER, gap: 22 },
-  dots: { flexDirection: 'row', gap: 6 },
-  dot: { width: 28, height: LINE.small },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
 });

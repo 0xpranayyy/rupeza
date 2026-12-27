@@ -8,7 +8,7 @@ import { getProvider } from '@/providers';
 const AUTO_CHECKS = 2;
 const LATENCY = Number(process.env.EXPO_PUBLIC_SIMULATED_LATENCY_MS ?? 260);
 const CHECK_DELAY = LATENCY * 5;
-/** Long enough to see the line set off. A result that flashes past is harder to trust than one that lands. */
+/** Long enough to see the seal turn. A result that flashes past is harder to trust than one that lands. */
 const SETTING_OFF = Math.min(LATENCY * 4, 1100);
 
 export type Progress =

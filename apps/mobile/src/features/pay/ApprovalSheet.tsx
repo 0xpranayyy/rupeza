@@ -28,7 +28,7 @@ export function ApprovalSheet({ visible, onClose, title, summary, approveLabel, 
   return (
     <Sheet visible={visible} onClose={busy ? () => undefined : onClose} title={title}>
       {summary}
-      <View style={[styles.note, { backgroundColor: theme.soft }]}>
+      <View style={[styles.note, { backgroundColor: theme.surface }]}>
         <Icon name="lock" color={theme.ink} />
         <Text variant="small" style={styles.text}>
           This is a test approval. In the live app your bank’s own secure screen opens here for your UPI PIN. Don’t type

@@ -5,6 +5,7 @@ import { STATUS_LABEL } from '@/data/copy';
 import { formatMoment, formatTime } from '@/data/time';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Row } from '@/ui/Bits';
+import { Avatar } from '@/ui/Seal';
 import { Text } from '@/ui/Text';
 
 export const PaymentRow = memo(function PaymentRow({
@@ -28,6 +29,7 @@ export const PaymentRow = memo(function PaymentRow({
   const moved = settled || isInFlight(payment.status);
   return (
     <Row
+      leading={<Avatar id={payment.counterparty.vpa} name={payment.counterparty.name} />}
       title={payment.counterparty.name}
       detail={detail}
       even

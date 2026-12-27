@@ -106,5 +106,5 @@ export function Account({ navigation, route }: RootScreen<'Account'>) {
 
 const styles = StyleSheet.create({
   failure: { paddingHorizontal: GUTTER, paddingTop: 14 },
-  rows: { paddingTop: 18 },
+  rows: { paddingTop: 14 },
 });

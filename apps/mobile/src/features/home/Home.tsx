@@ -1,38 +1,39 @@
 import { useScrollToTop } from '@react-navigation/native';
-import { formatPaise, speakPaise } from '@rupeza/core';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useRef } from 'react';
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TabScreen } from '@/app/navigation';
-import { describeError } from '@/data/copy';
 import { useAccounts, usePayees, useTransactions } from '@/data/queries';
+import { AccountCard } from '@/features/accounts/AccountCard';
 import { useBalance } from '@/features/accounts/useBalance';
 import { PaymentRow } from '@/features/activity/PaymentRow';
 import { ApprovalSheet } from '@/features/pay/ApprovalSheet';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, LINE } from '@/theme/tokens';
+import { GUTTER } from '@/theme/tokens';
 import { Group, Heading, TestBadge } from '@/ui/Bits';
 import { Wordmark } from '@/ui/Brand';
-import { Button } from '@/ui/Button';
+import { Button, IconButton } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { OfflineBar } from '@/ui/Page';
 import { Press } from '@/ui/Press';
+import { Avatar } from '@/ui/Seal';
 import { Empty, Failure, Skeleton } from '@/ui/States';
-import { FONT, Text } from '@/ui/Text';
+import { useTabSpace } from '@/ui/TabBar';
+import { Text } from '@/ui/Text';
 
-const TILE = { width: 76, height: 62 };
+const FACE = 62;
 
 export function Home({ navigation }: TabScreen<'Home'>) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const tabs = useTabSpace();
   const scroller = useRef<ScrollViewInstance>(null);
   useScrollToTop(scroller);
 
   const accounts = useAccounts();
   const account = accounts.data?.find((entry) => entry.isDefault);
   const balance = useBalance(account?.id);
-  const shown = balance.balance;
   const payees = usePayees();
   const recent = useTransactions({ limit: 5 });
   const payments = recent.data?.pages[0]?.items ?? [];
@@ -46,65 +47,51 @@ export function Home({ navigation }: TabScreen<'Home'>) {
         <TestBadge />
       </View>
       <OfflineBar />
-      <ScrollView ref={scroller} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Heading action="See all" onAction={() => navigation.navigate('Recipient')}>
-          Pay someone
-        </Heading>
-        <View style={styles.strip}>
-          <View style={[styles.line, { backgroundColor: theme.ink }]} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.people}>
-            <Press
-              onPress={() => navigation.navigate('Recipient')}
-              accessibilityLabel="Pay someone new"
-              style={styles.person}
-            >
-              <View style={[styles.tile, { backgroundColor: theme.soft }]}>
-                <Icon name="plus" color={theme.ink} size={30} />
-              </View>
-              <Text variant="small" maxFontSizeMultiplier={1.3}>
-                New
-              </Text>
-            </Press>
-            {payees.data?.slice(0, 7).map((payee) => (
-              <Press
-                key={payee.vpa}
-                onPress={() => navigation.navigate('Amount', { payee })}
-                accessibilityLabel={`Pay ${payee.verifiedName}`}
-                style={styles.person}
-              >
-                <View style={[styles.tile, { backgroundColor: theme.soft }]}>
-                  <Text maxFontSizeMultiplier={1} style={styles.letter}>
-                    {payee.verifiedName[0]}
-                  </Text>
-                </View>
-                <Text variant="small" numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                  {payee.verifiedName.split(' ')[0]}
-                </Text>
-              </Press>
-            ))}
-          </ScrollView>
+      <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: tabs }} showsVerticalScrollIndicator={false}>
+        <AccountCard account={account} balance={balance} />
+        <View style={styles.actions}>
+          <Button label="Scan and pay" icon="scan" onPress={() => navigation.navigate('Scan')} style={styles.fill} />
+          <IconButton icon="at" label="Pay a UPI ID" size={60} onPress={() => navigation.navigate('UpiId')} />
+          <IconButton icon="qr" label="Show your code" size={60} onPress={() => navigation.navigate('MyCode')} />
         </View>
 
-        <Press
-          give={0.985}
-          onPress={shown ? balance.hide : balance.ask}
-          disabled={!account}
-          accessibilityLabel={shown ? 'Hide balance' : 'Check balance'}
-          accessibilityHint={shown ? speakPaise(shown.available) : undefined}
-          style={[styles.account, { borderColor: theme.rule }]}
-        >
-          <Text style={styles.fill} numberOfLines={1}>
-            {account ? `${account.bankName} ${account.maskedNumber.slice(-4)}` : 'Your account'}
-          </Text>
-          <Text variant="strong" figures accessibilityLiveRegion="polite">
-            {shown
-              ? formatPaise(shown.available)
-              : balance.error
-                ? describeError(balance.error).title
-                : 'Check balance'}
-          </Text>
-          <Icon name={shown ? 'eyeOff' : 'chevron'} color={theme.muted} size={19} />
-        </Press>
+        <Heading action="See all" onAction={() => navigation.navigate('Recipient')}>
+          People and shops
+        </Heading>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.people}>
+          <Press
+            onPress={() => navigation.navigate('Recipient')}
+            accessibilityLabel="Pay someone new"
+            style={styles.person}
+          >
+            <View style={[styles.add, { backgroundColor: theme.surface, borderColor: theme.rule }]}>
+              <Icon name="plus" color={theme.ink} size={26} />
+            </View>
+            <Text variant="small" maxFontSizeMultiplier={1.3}>
+              New
+            </Text>
+          </Press>
+          {payees.isPending
+            ? [0, 1, 2, 3].map((index) => (
+                <View key={index} style={styles.person} importantForAccessibility="no-hide-descendants">
+                  <View style={[styles.add, { backgroundColor: theme.rule, borderColor: theme.rule }]} />
+                </View>
+              ))
+            : null}
+          {payees.data?.slice(0, 7).map((payee) => (
+            <Press
+              key={payee.vpa}
+              onPress={() => navigation.navigate('Amount', { payee })}
+              accessibilityLabel={`Pay ${payee.verifiedName}`}
+              style={styles.person}
+            >
+              <Avatar id={payee.vpa} name={payee.verifiedName} size={FACE} />
+              <Text variant="small" numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                {payee.verifiedName.split(' ')[0]}
+              </Text>
+            </Press>
+          ))}
+        </ScrollView>
 
         <Heading action={payments.length > 0 ? 'See all' : undefined} onAction={() => navigation.navigate('Activity')}>
           Recent payments
@@ -120,9 +107,6 @@ export function Home({ navigation }: TabScreen<'Home'>) {
           ))}
         </Group>
       </ScrollView>
-      <View style={styles.dock}>
-        <Button label="Scan and pay" icon="scan" onPress={() => navigation.navigate('Scan')} />
-      </View>
       <ApprovalSheet
         visible={balance.asking}
         onClose={balance.cancel}
@@ -147,24 +131,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: GUTTER,
-    paddingBottom: 4,
+    paddingBottom: 14,
   },
-  content: { paddingBottom: 12 },
-  strip: { marginTop: 8 },
-  line: { position: 'absolute', top: 0, left: 0, right: 0, height: LINE.strip, zIndex: 1 },
-  people: { paddingHorizontal: GUTTER, gap: 8 },
-  person: { width: TILE.width, gap: 6 },
-  tile: { ...TILE, paddingLeft: 10, justifyContent: 'center', overflow: 'hidden' },
-  letter: { fontFamily: FONT.medium, fontSize: 48, lineHeight: 60 },
-  account: {
-    flexDirection: 'row',
+  actions: { flexDirection: 'row', gap: 10, paddingHorizontal: GUTTER, paddingTop: 14 },
+  people: { paddingHorizontal: GUTTER - 4, gap: 6 },
+  person: { width: FACE + 10, gap: 5, alignItems: 'center' },
+  add: {
+    width: FACE,
+    height: FACE,
+    borderRadius: FACE / 2,
+    borderWidth: 1,
     alignItems: 'center',
-    gap: 10,
-    marginHorizontal: GUTTER,
-    marginTop: 18,
-    minHeight: 56,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
+    justifyContent: 'center',
   },
-  dock: { paddingHorizontal: GUTTER, paddingVertical: 12 },
 });

@@ -13,25 +13,31 @@ export function fitAmount(text: string, width: number, max: number): number {
   return Math.min(max, Math.floor(width / Math.max(ems, 1)));
 }
 
-/** An amount hanging from the line. `text` shows what is being typed; otherwise it is formatted. */
+/** The amount, as the largest thing on its screen. `text` shows what is being typed; otherwise it is formatted. */
 export function Money({
   amount,
   text,
   max = 96,
+  within,
   color,
+  align = 'left',
 }: {
   amount: Paise;
   text?: string;
   max?: number;
+  /** The width it must fit; the screen's own unless given. */
+  within?: number;
   color?: string;
+  align?: 'left' | 'center';
 }) {
   const { width } = useFrame();
   const shown = text ?? formatPaise(amount);
-  const size = fitAmount(shown, width - GUTTER * 2, max);
+  const size = fitAmount(shown, within ?? width - GUTTER * 2, max);
   return (
     <Text
       numberOfLines={1}
       color={color}
+      align={align}
       maxFontSizeMultiplier={1}
       accessibilityRole="text"
       accessibilityLabel={speakPaise(amount)}

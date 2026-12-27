@@ -1,51 +1,87 @@
 import { speakPaise, type LinkedAccount } from '@rupeza/core';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { describeError } from '@/data/copy';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Button } from '@/ui/Button';
-import { Hang } from '@/ui/Hang';
+import { GUTTER, RADIUS } from '@/theme/tokens';
+import { Icon } from '@/ui/Icon';
 import { Money } from '@/ui/Money';
+import { Press } from '@/ui/Press';
 import { Text } from '@/ui/Text';
+import { useFrame } from '@/ui/useFrame';
 import type { useBalance } from './useBalance';
 
-/** One account, with its balance hanging from the line once it has been asked for. */
-export function AccountCard({ account, balance }: { account: LinkedAccount; balance: ReturnType<typeof useBalance> }) {
+const ENGRAVING = {
+  dark: require('../../../assets/mint/card-dark.webp') as number,
+  light: require('../../../assets/mint/card-light.webp') as number,
+};
+/** Kept clear for the words and the balance, whatever its length. */
+const PAD = 22;
+
+/** One account. The whole card asks for the balance, then hides it again. */
+export function AccountCard({
+  account,
+  balance,
+}: {
+  account: LinkedAccount | undefined;
+  balance: ReturnType<typeof useBalance>;
+}) {
   const theme = useTheme();
+  const { width, short } = useFrame();
   const shown = balance.balance;
   const trouble = balance.error ? describeError(balance.error).title : null;
   return (
-    <Hang
-      state="start"
-      above={
-        <>
-          <Text variant="heading">{account.bankName}</Text>
-          <Text variant="small" muted>
-            {account.type === 'SAVINGS' ? 'Savings' : 'Current'} {account.maskedNumber}
-          </Text>
-        </>
-      }
+    <Press
+      give={0.985}
+      onPress={shown ? balance.hide : balance.ask}
+      disabled={!account}
+      accessibilityLabel={shown ? `Balance ${speakPaise(shown.available)}. Hide balance` : 'Check balance'}
+      accessibilityHint={account ? `${account.bankName}, ending ${account.maskedNumber.slice(-4)}` : undefined}
+      style={[styles.card, { height: short ? 172 : 204, backgroundColor: theme.surface, borderColor: theme.rule }]}
     >
-      <View
-        style={styles.balance}
-        accessible
-        accessibilityLiveRegion="polite"
-        accessibilityLabel={shown ? speakPaise(shown.available) : (trouble ?? 'Balance hidden')}
-      >
+      <Image source={ENGRAVING[theme.name]} fadeDuration={0} style={styles.engraving} accessible={false} />
+      <View>
+        <Text variant="strong" numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.bank}>
+          {account?.bankName ?? ' '}
+        </Text>
+        <Text variant="small" muted maxFontSizeMultiplier={1.3}>
+          {account ? `${account.type === 'SAVINGS' ? 'Savings' : 'Current'} ${account.maskedNumber.slice(-4)}` : ' '}
+        </Text>
+      </View>
+      <View style={styles.balance} accessibilityLiveRegion="polite">
         {shown ? (
-          <Money amount={shown.available} max={64} />
+          <>
+            <Text variant="small" muted maxFontSizeMultiplier={1.3}>
+              Balance, just now
+            </Text>
+            <Money amount={shown.available} max={46} within={width - GUTTER * 2 - PAD * 2 - 80} />
+          </>
         ) : (
-          <Text variant="title" color={theme.muted}>
-            {trouble ?? 'Balance hidden'}
-          </Text>
+          <View style={styles.ask}>
+            <Icon name="eye" color={theme.ink} size={24} />
+            <Text variant="heading" maxFontSizeMultiplier={1.3}>
+              {trouble ?? 'Check balance'}
+            </Text>
+          </View>
         )}
       </View>
-      <Button
-        label={shown ? 'Hide balance' : 'Check balance'}
-        kind={shown ? 'quiet' : 'primary'}
-        onPress={shown ? balance.hide : balance.ask}
-      />
-    </Hang>
+    </Press>
   );
 }
 
-const styles = StyleSheet.create({ balance: { height: 82, justifyContent: 'center' } });
+const styles = StyleSheet.create({
+  card: {
+    marginHorizontal: GUTTER,
+    padding: PAD,
+    paddingBottom: 16,
+    borderWidth: 1,
+    borderRadius: RADIUS.group,
+    borderCurve: 'continuous',
+    overflow: 'hidden',
+    justifyContent: 'space-between',
+  },
+  // Runs off the corner, clear of the words on the left.
+  engraving: { position: 'absolute', width: 230, height: 230, right: -84, top: -58 },
+  bank: { maxWidth: '58%' },
+  balance: { minHeight: 50, justifyContent: 'flex-end' },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingBottom: 6 },
+});

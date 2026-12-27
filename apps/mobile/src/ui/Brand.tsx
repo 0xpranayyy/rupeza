@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { FONT, Text } from './Text';
 
-/** An R hanging from a line that runs on past it, the way letters hang from their headline in Hindi. */
+/** An R whose top stroke runs on past it, the way letters share a headline in Hindi. */
 export function Mark({ size = 28, color }: { size?: number; color: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100" accessible={false}>

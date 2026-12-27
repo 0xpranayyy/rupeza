@@ -1,5 +1,6 @@
 import type { Payment } from '@rupeza/core';
 import * as Clipboard from 'expo-clipboard';
+import type { PropsWithChildren } from 'react';
 import { Share } from 'react-native';
 import { receiptText } from '@/data/copy';
 import { useAccounts } from '@/data/queries';
@@ -16,7 +17,7 @@ export const shareReceipt = (payment: Payment) =>
   void Share.share({ message: receiptText(payment) }).catch(() => toast('Sharing isn’t available here'));
 
 /** The facts of a payment, the same wherever it is shown. */
-export function Receipt({ payment }: { payment: Payment }) {
+export function Receipt({ payment, children }: PropsWithChildren<{ payment: Payment }>) {
   const account = useAccounts().data?.find((entry) => entry.id === payment.accountId);
   const received = payment.direction === 'RECEIVED';
   const { vpa } = payment.counterparty;
@@ -35,6 +36,7 @@ export function Receipt({ payment }: { payment: Payment }) {
           onCopy={() => void copy(payment.bankReference!, 'Reference')}
         />
       ) : null}
+      {children}
     </Group>
   );
 }

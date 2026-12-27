@@ -1,7 +1,8 @@
 import { formatPaise, paise, type PaymentStatus } from '@rupeza/core';
-import { contrast } from '@/theme/color';
-import { BRAND, themes } from '@/theme/tokens';
-import { lineFor, statusColor } from '@/ui/Line';
+import { contrast, mix } from '@/theme/color';
+import { themes } from '@/theme/tokens';
+import { initials, sealFor, statusColor } from '@/ui/Seal';
+import { INKS, sealOf } from '@/ui/engraving';
 import { fitAmount } from '@/ui/Money';
 import { typeAmount } from '@/ui/Keypad';
 import { formatDay, formatStamp, formatTime } from '@/data/time';
@@ -10,10 +11,12 @@ describe.each(Object.values(themes))('$name theme', (theme) => {
   it('keeps every text colour readable on every ground', () => {
     const { ink, muted, positive, negative } = theme;
     const weak = Object.entries({ ink, muted, positive, negative }).flatMap(([name, color]) =>
-      [theme.background, theme.soft].filter((ground) => contrast(color, ground) < 4.5).map((ground) => [name, ground]),
+      [theme.background, theme.surface, theme.raised]
+        .filter((ground) => contrast(color, ground) < 4.5)
+        .map((ground) => [name, ground]),
     );
     expect(weak).toEqual([]);
-    expect(contrast(BRAND.ink, BRAND.marigold)).toBeGreaterThan(7);
+    expect(contrast(theme.onAction, theme.action)).toBeGreaterThan(7);
   });
   it('uses green only for paid and red only for failed', () => {
     const all: PaymentStatus[] = ['CREATED', 'AWAITING_PIN', 'PENDING', 'SUCCESS', 'FAILED', 'DECLINED', 'REVERSED'];
@@ -23,10 +26,10 @@ describe.each(Object.values(themes))('$name theme', (theme) => {
   });
 });
 
-it('completes the line only when money has arrived', () => {
-  expect(lineFor('SUCCESS')).toBe('paid');
+it('completes the seal only when money has arrived', () => {
+  expect(sealFor('SUCCESS')).toBe('paid');
   for (const status of ['CREATED', 'AWAITING_PIN', 'PENDING', 'FAILED', 'DECLINED', 'REVERSED'] as const)
-    expect(lineFor(status)).not.toBe('paid');
+    expect(sealFor(status)).not.toBe('paid');
 });
 
 it('shrinks long amounts until they fit', () => {
@@ -59,4 +62,31 @@ it('names days the way people do', () => {
 
 it('dates receipts in full, so they still make sense tomorrow', () => {
   expect(formatStamp(new Date(2026, 11, 27, 18, 42).getTime())).toBe('27 Dec 2026, 6:42 pm');
+});
+
+it('gives everyone a seal that never changes, whatever the case of their UPI ID', () => {
+  expect(sealOf('Tara@rupezatest ')).toEqual(sealOf('tara@rupezatest'));
+  const seals = Array.from({ length: 200 }, (_, index) => sealOf(`person${index}@rupezatest`));
+  expect(new Set(seals.map((seal) => JSON.stringify(seal))).size).toBeGreaterThan(80);
+  expect(new Set(seals.map((seal) => [...seal.inks].sort().join())).size).toBe(INKS.length);
+});
+
+it.each([
+  ['Meghdoot Chai', 'MC'],
+  ['Venkataraghavan Subramaniam Iyer & Sons', 'VS'],
+  ['Tara', 'T'],
+  ['श्याम स्टोर', 'शस'],
+])('shortens %s to %s', (name, short) => expect(initials(name)).toBe(short));
+
+it('never draws a seal in an ink that could be taken for paid or failed', () => {
+  for (const [from, to] of INKS)
+    for (const tone of [0, 0.5, 1]) {
+      const [r, g, b] = [1, 3, 5].map((at) => parseInt(mix(from, to, tone).slice(at, at + 2), 16)) as [
+        number,
+        number,
+        number,
+      ];
+      expect(r - Math.max(g, b)).toBeLessThan(120);
+      expect(g - Math.max(r, b)).toBeLessThan(20);
+    }
 });

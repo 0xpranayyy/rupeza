@@ -4,8 +4,9 @@ import type { TabScreen } from '@/app/navigation';
 import { usePreferences } from '@/data/preferences';
 import { useSession } from '@/data/session';
 import { simulator } from '@/providers';
-import { Avatar, Group, Row } from '@/ui/Bits';
+import { Group, Row } from '@/ui/Bits';
 import { Page } from '@/ui/Page';
+import { Avatar } from '@/ui/Seal';
 import { Confirm } from '@/ui/Sheet';
 
 export function You({ navigation }: TabScreen<'You'>) {
@@ -18,7 +19,7 @@ export function You({ navigation }: TabScreen<'You'>) {
     <Page title="You" back="none">
       <Group>
         <Row
-          leading={<Avatar name={profile.name} />}
+          leading={<Avatar id={profile.phone} name={profile.name} size={56} />}
           title={profile.name}
           detail={`+91 ${profile.phone.slice(0, 5)} ${profile.phone.slice(5)}`}
           label={`${profile.name}. Edit your name`}

@@ -8,7 +8,9 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
 import { Mark } from '@/ui/Brand';
 import { Button } from '@/ui/Button';
+import { Seal } from '@/ui/Seal';
 import { Text } from '@/ui/Text';
+import { useFrame } from '@/ui/useFrame';
 
 const GRACE = 30_000;
 
@@ -16,6 +18,7 @@ const GRACE = 30_000;
 export function LockGate({ children }: PropsWithChildren) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { width } = useFrame();
   const appLock = usePreferences((state) => state.appLock);
   const ready = useSession((state) => state.phase === 'ready');
   const [locked, setLocked] = useState(appLock);
@@ -66,10 +69,14 @@ export function LockGate({ children }: PropsWithChildren) {
       {barred ? (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.background }]} accessibilityViewIsModal>
           <View style={[styles.art, { paddingTop: insets.top }]}>
-            <Mark size={132} color={theme.ink} />
+            <Seal id="rupeza" size={Math.min(width - 60, 320)} state="paid">
+              <Mark size={124} color={theme.ink} />
+            </Seal>
           </View>
           <View style={[styles.bottom, { paddingBottom: insets.bottom + 20 }]}>
-            <Text variant="title">Rupeza is locked</Text>
+            <Text variant="title" align="center">
+              Rupeza is locked
+            </Text>
             <Button label="Unlock" onPress={() => void unlock()} />
           </View>
         </View>
@@ -85,6 +92,6 @@ export function LockGate({ children }: PropsWithChildren) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   cover: { alignItems: 'center', justifyContent: 'center' },
-  art: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: GUTTER - 14 },
+  art: { flex: 1, justifyContent: 'center' },
   bottom: { paddingHorizontal: GUTTER, gap: 22, paddingTop: 20 },
 });

@@ -11,7 +11,7 @@ import { feedback } from '@/data/feedback';
 import { haptic } from '@/data/haptics';
 import { getProvider, simulator } from '@/providers';
 import { AlwaysDark } from '@/theme/ThemeProvider';
-import { BRAND, GUTTER, LINE, RADIUS, themes } from '@/theme/tokens';
+import { GUTTER, RADIUS, themes } from '@/theme/tokens';
 import { Row, TestBadge } from '@/ui/Bits';
 import { Button, IconButton } from '@/ui/Button';
 import { Confirm, Sheet } from '@/ui/Sheet';
@@ -20,7 +20,7 @@ import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 
 /** The camera ground stays dark in both themes so the code is the brightest thing on screen. */
-const DARK = { ground: themes.dark.background, raised: themes.dark.soft, text: themes.dark.ink };
+const DARK = { ground: themes.dark.background, raised: themes.dark.surface, text: themes.dark.ink };
 
 function Scanner({ navigation }: RootScreen<'Scan'>) {
   const insets = useSafeAreaInsets();
@@ -81,13 +81,7 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
         />
       ) : null}
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        <IconButton
-          icon="close"
-          label="Close scanner"
-          fill={DARK.raised}
-          color={DARK.text}
-          onPress={() => navigation.goBack()}
-        />
+        <IconButton icon="close" label="Close scanner" onPress={() => navigation.goBack()} />
         <TestBadge />
       </View>
       <OfflineBar />
@@ -99,7 +93,7 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
               {(['tl', 'tr', 'bl', 'br'] as const).map((corner) => (
                 <View
                   key={corner}
-                  style={[styles.corner, styles[corner], { borderColor: checking ? BRAND.marigold : DARK.text }]}
+                  style={[styles.corner, styles[corner], { borderColor: checking ? themes.dark.verified : DARK.text }]}
                 />
               ))}
               {checking ? <ActivityIndicator color={DARK.text} size="large" /> : null}
@@ -143,15 +137,7 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
 
       <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
         {granted ? (
-          <IconButton
-            icon="torch"
-            label="Torch"
-            selected={torch}
-            size={58}
-            fill={torch ? DARK.text : DARK.raised}
-            color={torch ? DARK.ground : DARK.text}
-            onPress={() => setTorch(!torch)}
-          />
+          <IconButton icon="torch" label="Torch" selected={torch} size={58} onPress={() => setTorch(!torch)} />
         ) : null}
         {simulator ? (
           <Button
@@ -162,14 +148,7 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
             style={styles.sample}
           />
         ) : null}
-        <IconButton
-          icon="at"
-          label="Pay a UPI ID instead"
-          size={58}
-          fill={DARK.raised}
-          color={DARK.text}
-          onPress={() => navigation.replace('UpiId')}
-        />
+        <IconButton icon="at" label="Pay a UPI ID instead" size={58} onPress={() => navigation.replace('UpiId')} />
       </View>
 
       <Sheet
@@ -224,10 +203,10 @@ const styles = StyleSheet.create({
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 22, paddingHorizontal: GUTTER },
   window: { alignItems: 'center', justifyContent: 'center' },
   corner: { position: 'absolute', width: ARM, height: ARM },
-  tl: { top: 0, left: 0, borderTopWidth: LINE.wide, borderLeftWidth: LINE.wide },
-  tr: { top: 0, right: 0, borderTopWidth: LINE.wide, borderRightWidth: LINE.wide },
-  bl: { bottom: 0, left: 0, borderBottomWidth: LINE.wide, borderLeftWidth: LINE.wide },
-  br: { bottom: 0, right: 0, borderBottomWidth: LINE.wide, borderRightWidth: LINE.wide },
+  tl: { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: RADIUS.group },
+  tr: { top: 0, right: 0, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: RADIUS.group },
+  bl: { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: RADIUS.group },
+  br: { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: RADIUS.group },
   hint: {
     backgroundColor: DARK.ground,
     paddingHorizontal: 18,

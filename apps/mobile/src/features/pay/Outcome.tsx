@@ -9,10 +9,10 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
 import { Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
-import { Hang } from '@/ui/Hang';
-import { lineFor } from '@/ui/Line';
+import { Icon } from '@/ui/Icon';
 import { Money } from '@/ui/Money';
 import { Stage } from '@/ui/Page';
+import { CLEAR, Seal, sealFor } from '@/ui/Seal';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 import { Receipt, shareReceipt } from './Receipt';
@@ -23,11 +23,14 @@ const UNSENT = {
   body: 'You lost your connection before this left your phone. Nothing was taken.',
 };
 
+/** Short enough for the middle of the seal. The full words are underneath. */
+const SHORT = { sending: 'Sending', waiting: 'Checking', paid: 'Paid', failed: 'Not paid', returned: 'Returned' };
+
 export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   const { paymentId } = route.params;
   const theme = useTheme();
   const still = useReducedMotion();
-  const { short } = useFrame();
+  const { width, height, short } = useFrame();
   const { progress, send, check } = useAuthorization(paymentId);
   const intent = usePayment(paymentId).data;
   const payees = usePayees();
@@ -52,7 +55,9 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   const pending = progress.stage === 'known' && isInFlight(status);
   const failed = unsent || status === 'FAILED' || status === 'DECLINED';
   const paid = status === 'SUCCESS' && !sending && !unsent;
-  const state = sending ? 'sending' : unsent ? 'failed' : lineFor(status);
+  const state = sending ? 'sending' : unsent ? 'failed' : sealFor(status);
+  const size = Math.min(width - 24, height * (short ? 0.37 : 0.43), 372);
+  const word = sending ? 'Sending' : unsent ? 'Not sent' : SHORT[state];
 
   return (
     <Stage
@@ -93,42 +98,62 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
             : `${words.title}. ${payment ? speakPaise(payment.amount) : ''}. ${words.body}`
         }
       >
-        <Hang
-          state={state}
-          above={
-            <Animated.View
-              key={sending ? 'sending' : words.title}
-              entering={still ? undefined : FadeIn.duration(sending ? 200 : 260).delay(sending ? 0 : 180)}
+        <Seal id={payment?.counterparty.vpa ?? paymentId} size={size} state={state}>
+          <Animated.View
+            key={word}
+            entering={still ? undefined : FadeIn.duration(sending ? 200 : 260).delay(sending ? 0 : 180)}
+            style={styles.word}
+          >
+            {paid ? <Icon name="verified" filled color={theme.positive} size={20} /> : null}
+            <Text
+              variant="strong"
+              maxFontSizeMultiplier={1.15}
+              color={paid ? theme.positive : failed && !sending ? theme.negative : theme.ink}
             >
-              <Text
-                variant="title"
-                color={paid ? theme.positive : failed && !sending ? theme.negative : theme.ink}
-                style={styles.title}
-              >
-                {sending ? 'Sending' : words.title}
+              {word}
+            </Text>
+          </Animated.View>
+          {payment ? <Money amount={payment.amount} max={size * 0.165} within={size * CLEAR} align="center" /> : null}
+        </Seal>
+        <View style={styles.words}>
+          {payment ? (
+            <Text variant="heading" align="center">
+              {payment.counterparty.name}
+            </Text>
+          ) : null}
+          {sending || paid ? null : (
+            <>
+              {words.title === word ? null : (
+                <Text variant="strong" align="center">
+                  {words.title}
+                </Text>
+              )}
+              <Text align="center" muted={!pending}>
+                {words.body}
               </Text>
-            </Animated.View>
-          }
-        >
-          {payment ? <Money amount={payment.amount} max={short ? 80 : 96} /> : null}
-          {payment ? <Text variant="heading">{payment.counterparty.name}</Text> : null}
-          {sending || paid ? null : <Text style={styles.body}>{words.body}</Text>}
+            </>
+          )}
           {progress.stage === 'known' && progress.checkFailed ? (
-            <Text variant="strong" style={styles.body}>
+            <Text variant="strong" align="center">
               We couldn’t check just now. Try once you’re connected.
             </Text>
           ) : null}
-        </Hang>
+          {sending ? null : (
+            <Text variant="small" muted align="center">
+              Test payment. No real money moved.
+            </Text>
+          )}
+        </View>
       </View>
       {!sending && payment ? (
         <Animated.View entering={still ? undefined : FadeIn.duration(260).delay(320)} style={styles.facts}>
-          <Text variant="small" muted style={styles.test}>
-            Test payment. No real money moved.
-          </Text>
-          {unsent ? null : <Receipt payment={payment} />}
-          {pending || (failed && !unsent) || status === 'REVERSED' ? (
-            <Row title="See details" chevron onPress={() => navigation.replace('Payment', { paymentId })} />
-          ) : null}
+          {unsent ? null : (
+            <Receipt payment={payment}>
+              {paid ? null : (
+                <Row title="See details" chevron onPress={() => navigation.replace('Payment', { paymentId })} />
+              )}
+            </Receipt>
+          )}
         </Animated.View>
       ) : null}
     </Stage>
@@ -136,8 +161,7 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, lineHeight: 34 },
-  body: { paddingTop: 6 },
-  facts: { paddingTop: 4 },
-  test: { paddingHorizontal: GUTTER, paddingBottom: 10 },
+  word: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  words: { gap: 3, paddingHorizontal: GUTTER + 8, paddingTop: 4 },
+  facts: { paddingTop: 14 },
 });

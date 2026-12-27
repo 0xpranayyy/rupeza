@@ -9,6 +9,7 @@ import { GUTTER, RADIUS } from '@/theme/tokens';
 import { TestBadge } from './Bits';
 import { IconButton } from './Button';
 import { Icon } from './Icon';
+import { useTabSpace } from './TabBar';
 import { Text } from './Text';
 
 interface HeaderProps {
@@ -26,13 +27,11 @@ export function Header({ back = 'back', onBack, title }: HeaderProps & { title?:
           {title ?? ''}
         </Text>
       ) : (
-        <View style={styles.back}>
-          <IconButton
-            icon={back}
-            label={back === 'close' ? 'Close' : 'Back'}
-            onPress={onBack ?? (() => navigation.canGoBack() && navigation.goBack())}
-          />
-        </View>
+        <IconButton
+          icon={back}
+          label={back === 'close' ? 'Close' : 'Back'}
+          onPress={onBack ?? (() => navigation.canGoBack() && navigation.goBack())}
+        />
       )}
       <TestBadge />
     </View>
@@ -43,7 +42,10 @@ export function OfflineBar() {
   const theme = useTheme();
   if (!useIsOffline()) return null;
   return (
-    <View style={[styles.offline, { backgroundColor: theme.soft }]} accessibilityRole="alert">
+    <View
+      style={[styles.offline, { backgroundColor: theme.surface, borderColor: theme.rule }]}
+      accessibilityRole="alert"
+    >
       <Icon name="offline" color={theme.ink} size={20} />
       <Text variant="small" style={styles.offlineText}>
         You’re offline. Payments will work once you’re connected.
@@ -65,6 +67,7 @@ export function Page({ title, intro, footer, fixed, children, ...header }: Props
   const insets = useSafeAreaInsets();
   // A tab has nothing to go back to, so its title takes that place.
   const root = header.back === 'none';
+  const tabs = useTabSpace();
   const top =
     title && !root ? (
       <View style={styles.titles}>
@@ -87,7 +90,7 @@ export function Page({ title, intro, footer, fixed, children, ...header }: Props
         </View>
       ) : (
         <ScrollView
-          contentContainerStyle={[styles.scroll, { paddingBottom: footer ? 24 : insets.bottom + 32 }]}
+          contentContainerStyle={[styles.scroll, { paddingBottom: footer ? 24 : root ? tabs : insets.bottom + 32 }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -135,8 +138,6 @@ export function Stage({ footer, children, ...header }: PropsWithChildren<StagePr
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  // Lines the arrow itself up with the gutter, not its touch area.
-  back: { marginLeft: -12 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -150,6 +151,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1 },
   footer: { paddingHorizontal: GUTTER, paddingTop: 12, gap: 10 },
   offline: {
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,

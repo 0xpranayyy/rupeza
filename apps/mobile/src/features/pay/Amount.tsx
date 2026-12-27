@@ -34,12 +34,12 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER, RADIUS } from '@/theme/tokens';
 import { Group, Monogram, Row, Verified } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
-import { Hang } from '@/ui/Hang';
 import { Icon } from '@/ui/Icon';
 import { Keypad, typeAmount } from '@/ui/Keypad';
 import { Money } from '@/ui/Money';
 import { Stage } from '@/ui/Page';
 import { Press } from '@/ui/Press';
+import { Avatar, SealAhead } from '@/ui/Seal';
 import { Confirm, Sheet } from '@/ui/Sheet';
 import { FONT, Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
@@ -58,7 +58,7 @@ const lower = (day: string) => (day === 'Today' || day === 'Yesterday' ? day.toL
 export function Amount({ navigation, route }: RootScreen<'Amount'>) {
   const { payee, amount: preset, note: presetNote } = route.params;
   const theme = useTheme();
-  const { short } = useFrame();
+  const { short, width } = useFrame();
   const still = useReducedMotion();
   const offline = useIsOffline();
   const accounts = useAccounts();
@@ -145,6 +145,26 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
       <Stage
         footer={
           <>
+            <Press
+              give={0.985}
+              onPress={() => (accounts.data ? setChoosing(true) : void accounts.refetch())}
+              accessibilityLabel={
+                account
+                  ? `Paying from ${account.bankName}, ending ${account.maskedNumber.slice(-4)}. Change`
+                  : 'Choose an account'
+              }
+              style={styles.from}
+            >
+              <Icon name="accounts" color={theme.muted} size={21} />
+              <Text numberOfLines={1} style={styles.fill} maxFontSizeMultiplier={1.3}>
+                {account
+                  ? `${account.bankName} ${account.maskedNumber.slice(-4)}`
+                  : accounts.isError
+                    ? 'Accounts didn’t load. Try again'
+                    : 'Loading accounts'}
+              </Text>
+              <Icon name="chevron" color={theme.muted} size={19} />
+            </Press>
             {/* Fixed here, so no name or text size can push a key off the screen. */}
             {writing ? null : <Keypad compact={short} onKey={press} onClear={() => type('')} />}
             <Button
@@ -157,50 +177,51 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
           </>
         }
       >
-        <Hang
-          state="start"
-          above={
-            <View style={styles.ends}>
-              <Text variant="small" muted maxFontSizeMultiplier={1.3}>
-                You
-              </Text>
-              <View
-                style={styles.payee}
-                accessible
-                accessibilityLabel={`Paying ${payee.verifiedName}, bank-verified name, ${payee.vpa}`}
-              >
-                <Text variant="strong" align="right" numberOfLines={2} maxFontSizeMultiplier={1.4} style={styles.name}>
-                  {payee.verifiedName}
-                </Text>
-                <Verified align="right" />
-              </View>
-            </View>
-          }
+        <View
+          style={[styles.payee, short && styles.beside]}
+          accessible
+          accessibilityLabel={`Paying ${payee.verifiedName}, bank-verified name, ${payee.vpa}`}
         >
+          <Avatar id={payee.vpa} name={payee.verifiedName} size={short ? 52 : 74} />
+          <View style={short && styles.shrink}>
+            <Text
+              variant={short && payee.verifiedName.length > 22 ? 'strong' : 'heading'}
+              align={short ? 'left' : 'center'}
+              numberOfLines={2}
+              maxFontSizeMultiplier={1.4}
+              style={!short && styles.name}
+            >
+              {payee.verifiedName}
+            </Text>
+            <Verified align={short ? 'left' : 'center'} />
+          </View>
+        </View>
+
+        <SealAhead id={payee.vpa} />
+
+        <View style={styles.middle}>
           <Animated.View style={shaking} accessibilityLiveRegion="polite">
             <Money
               amount={amount}
               text={display(typed)}
-              max={short ? 68 : 92}
+              max={short ? 58 : 96}
+              align="center"
               color={typed ? theme.ink : theme.muted}
             />
           </Animated.View>
           <Text
             variant="small"
+            align="center"
             color={trouble ? theme.negative : theme.muted}
             numberOfLines={trouble ? 3 : 2}
             accessibilityRole={trouble ? 'alert' : 'text'}
-            style={short ? styles.asideShort : styles.aside}
           >
             {trouble ?? aside}
           </Text>
-        </Hang>
-
-        <View style={styles.fields}>
-          {/* The note takes this place once typing starts, so the keys below never move. */}
-          {!typed && usual.length > 0 ? (
-            <View style={styles.usual}>
-              {usual.map((entry) => (
+          {/* The note takes this place once typing starts, so nothing below it moves. */}
+          <View style={styles.chips}>
+            {!typed && usual.length > 0 ? (
+              usual.map((entry) => (
                 <Press
                   key={entry}
                   quiet
@@ -209,52 +230,37 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
                     haptic.tap();
                     type(typedFrom(entry));
                   }}
-                  style={[styles.chip, { backgroundColor: theme.soft }]}
+                  style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.rule }]}
                 >
                   <Text variant="strong" figures maxFontSizeMultiplier={1.3}>
                     {formatPaise(entry)}
                   </Text>
                 </Press>
-              ))}
-            </View>
-          ) : (
-            <View style={styles.field}>
-              <TextInput
-                value={note}
-                onFocus={() => setWriting(true)}
-                onBlur={() => setWriting(false)}
-                onChangeText={(text) => setNote(text.slice(0, 80))}
-                placeholder="Add a note"
-                placeholderTextColor={theme.muted}
-                accessibilityLabel="Note, optional"
-                selectionColor={theme.ink}
-                maxFontSizeMultiplier={1.4}
-                returnKeyType="done"
-                style={[styles.note, styles.noRing, { color: theme.ink }]}
-              />
-              <Icon name="edit" color={theme.muted} size={20} />
-            </View>
-          )}
-          <View style={[styles.hairline, { backgroundColor: theme.rule }]} />
-          <Press
-            give={0.985}
-            onPress={() => (accounts.data ? setChoosing(true) : void accounts.refetch())}
-            accessibilityLabel={
-              account
-                ? `Paying from ${account.bankName}, ending ${account.maskedNumber.slice(-4)}. Change`
-                : 'Choose an account'
-            }
-            style={styles.field}
-          >
-            <Text numberOfLines={1} style={styles.fill} maxFontSizeMultiplier={1.4}>
-              {account
-                ? `${account.bankName} ${account.maskedNumber.slice(-4)}`
-                : accounts.isError
-                  ? 'Accounts didn’t load. Try again'
-                  : 'Loading accounts'}
-            </Text>
-            <Icon name="chevron" color={theme.muted} size={19} />
-          </Press>
+              ))
+            ) : (
+              <View style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.rule }]}>
+                <TextInput
+                  value={note}
+                  onFocus={() => setWriting(true)}
+                  onBlur={() => setWriting(false)}
+                  onChangeText={(text) => setNote(text.slice(0, 80))}
+                  placeholder="Add a note"
+                  placeholderTextColor={theme.muted}
+                  accessibilityLabel="Note, optional"
+                  selectionColor={theme.ink}
+                  maxFontSizeMultiplier={1.3}
+                  returnKeyType="done"
+                  style={[
+                    styles.note,
+                    styles.noRing,
+                    // Grows with what is written, up to the width of the screen.
+                    { color: theme.ink, width: Math.min(width - 110, Math.max(84, note.length * 8.4 + 14)) },
+                  ]}
+                />
+                <Icon name="edit" color={theme.muted} size={18} />
+              </View>
+            )}
+          </View>
         </View>
       </Stage>
 
@@ -314,17 +320,24 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  ends: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24 },
-  payee: { flexShrink: 1 },
-  name: { fontSize: 20, lineHeight: 24 },
-  asideShort: { minHeight: 21 },
-  aside: { minHeight: 42, paddingTop: 2 },
-  fields: { paddingHorizontal: GUTTER },
-  field: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52 },
-  hairline: { height: 1 },
-  note: { flex: 1, height: 52, padding: 0, fontFamily: FONT.regular, fontSize: 17.5 },
+  payee: { alignItems: 'center', paddingHorizontal: GUTTER },
+  // Side by side on a small phone, which leaves room for the note.
+  beside: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
+  shrink: { flexShrink: 1 },
+  name: { paddingTop: 7 },
+  middle: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: GUTTER, paddingVertical: 6 },
+  chips: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingTop: 10 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    borderWidth: 1,
+    borderRadius: RADIUS.control,
+    paddingHorizontal: 15,
+  },
+  note: { height: 42, padding: 0, fontFamily: FONT.regular, fontSize: 16.5 },
   noRing: Platform.select({ web: { outlineStyle: 'none' } as object, default: {} }),
-  usual: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 52 },
-  chip: { minHeight: 42, borderRadius: RADIUS.control, paddingHorizontal: 16, justifyContent: 'center' },
+  from: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingHorizontal: 6 },
   bleed: { marginHorizontal: -GUTTER },
 });

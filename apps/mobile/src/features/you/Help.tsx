@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER } from '@/theme/tokens';
-import { Group, Row } from '@/ui/Bits';
+import { Group, Row, INSET } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
@@ -75,5 +74,5 @@ export function Help({ navigation }: RootScreen<'Help'>) {
 }
 
 const styles = StyleSheet.create({
-  answer: { paddingHorizontal: GUTTER, paddingBottom: 18 },
+  answer: { paddingHorizontal: INSET, paddingBottom: 18 },
 });

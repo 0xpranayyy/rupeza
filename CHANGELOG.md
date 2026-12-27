@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-- Rebuilt every screen in the Line design, light and dark, with a new logo and app icons.
+- Rebuilt every screen in the Mint design, light and dark: fine engraved seals like the patterns on banknotes, grouped
+  lists, a floating tab bar and new app icons. It replaces the Line design, which was never released.
+- Everyone you pay has a seal of their own, drawn from their UPI ID. It completes when a payment is paid, stays part-drawn
+  while we check, and cracks if the payment fails.
+- Home shows your account card, with your code and paying a UPI ID one tap away.
+- On small phones, the payee sits beside their seal so the note stays in view.
 - Paying takes one tap fewer: amount, verified name, note and account are on one screen.
 - The result screen is now the full receipt, with sharing one tap away. Failed payments offer Try again.
 - Receipts carry the full date instead of "Today".
@@ -14,7 +19,7 @@
 - A PIN screen opens once per payment, even with quick taps or a second phone.
 - The server limits status checks to three per payment, 90 seconds apart, and flags payments that stay open.
 - Payment history can no longer be changed or deleted in the database.
-- Chose the name Rupeza and the "Line" design direction. Added `docs/DECISIONS.md`.
+- Chose the name Rupeza and the Mint design. Added `docs/DECISIONS.md`.
 - Added `docs/COMPLIANCE.md`: the rules that apply to a UPI app, how far each was checked, and who must answer the rest.
 - Started this changelog.
 

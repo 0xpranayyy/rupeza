@@ -133,27 +133,27 @@ simulation: payments stay in test mode.
 
 ## Design
 
-One idea runs through the app, called **Line**: a line runs from you to the person you pay, and people and amounts hang
-from it, as Hindi letters hang from their headline. The same line shows what happened to the money.
+The design is called **Mint**. Everyone you pay has a seal: fine woven lines, like the engraving on a banknote, worked
+out from their UPI ID so it is always the same. The seal also shows what happened to the money.
 
-| Payment  | The line                               |
-| -------- | -------------------------------------- |
-| Sending  | Sets off towards the other side        |
-| Paid     | Reaches the other side and turns green |
-| Pending  | Stops partway                          |
-| Not paid | Breaks, in red                         |
-| Returned | Draws back to you                      |
+| Payment  | The seal                    |
+| -------- | --------------------------- |
+| Sending  | Turns, part-drawn           |
+| Paid     | Completes around the amount |
+| Pending  | Holds still, part-drawn     |
+| Not paid | Loses its colour and cracks |
+| Returned | All but goes                |
 
-**Marigold** `#FFB000` is for the main action only, with **ink** `#17150F` for text and the line. Green means paid or
-money in, red means failure or danger, and words always say the same thing. Text contrast is tested at 4.5:1 or better
-in both themes. Type is Anek and icons are Phosphor. Every colour, corner and line weight is in
-`apps/mobile/src/theme/tokens.ts`, and `design/icon/make.js` draws the app icons.
+Colour belongs to the seals. Buttons are ink on paper in light mode and paper on ink in dark. Green means paid or money
+in, red means failure or danger, and words always say the same thing. Text contrast is tested at 4.5:1 or better in both
+themes. Type is Anek and icons are Phosphor. Colours and corners are in `apps/mobile/src/theme/tokens.ts`, who gets which
+seal is in `apps/mobile/src/ui/engraving.ts`, and `design/mint/make.js` draws the seals, the account card and the app icons.
 
 ### Touch, sound and common sense
 
 Each kind of event has its own feel: a key, a choice, a detent on the slider, the point where letting go approves, and
 each result. The sounds are original (`design/sound/make.py`) and few: a code read, a payment leaving, and how it
-landed. Result sound and touch arrive when the line does. Both can be turned off under You, Look and feel.
+landed. Result sound and touch arrive when the seal does. Both can be turned off under You, Look and feel.
 
 The app also looks out for the person paying:
 

@@ -7,7 +7,7 @@ import { haptic } from '@/data/haptics';
 import { useSession } from '@/data/session';
 import { getProvider, simulator } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, RADIUS } from '@/theme/tokens';
+import { GUTTER } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
@@ -64,7 +64,12 @@ export function Device() {
               accessible
               accessibilityLabel={`${label}${done ? ', done' : active ? ', in progress' : ''}`}
             >
-              <View style={[styles.mark, { backgroundColor: done ? theme.ink : theme.soft }]}>
+              <View
+                style={[
+                  styles.mark,
+                  { backgroundColor: done ? theme.ink : theme.surface, borderColor: done ? theme.ink : theme.muted },
+                ]}
+              >
                 {done ? (
                   <Icon name="check" size={16} color={theme.background} />
                 ) : active ? (
@@ -85,6 +90,6 @@ export function Device() {
 const styles = StyleSheet.create({
   steps: { gap: 18, paddingHorizontal: GUTTER, paddingTop: 12 },
   step: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 30 },
-  mark: { width: 28, height: 28, borderRadius: RADIUS.tile, alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   stepText: { flex: 1 },
 });

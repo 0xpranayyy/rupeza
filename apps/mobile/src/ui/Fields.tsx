@@ -39,7 +39,7 @@ export function Field({
       <View
         style={[
           styles.box,
-          { backgroundColor: theme.soft, borderColor: error ? theme.negative : focused ? theme.ink : theme.soft },
+          { backgroundColor: theme.surface, borderColor: error ? theme.negative : focused ? theme.ink : theme.rule },
         ]}
       >
         {icon ? <Icon name={icon} color={theme.muted} size={22} /> : null}
@@ -66,7 +66,7 @@ export function Field({
         />
         {suffix ??
           (value && onChangeText && icon === 'search' ? (
-            <IconButton icon="close" label="Clear search" size={36} onPress={() => onChangeText('')} />
+            <IconButton icon="close" label="Clear search" size={36} plain onPress={() => onChangeText('')} />
           ) : null)}
       </View>
       {error ? (
@@ -117,7 +117,10 @@ export function Choices<T extends string>({
               onChange(option.value);
             }}
             hitSlop={{ top: 4, bottom: 4 }}
-            style={[styles.choice, { backgroundColor: on ? theme.ink : theme.soft }]}
+            style={[
+              styles.choice,
+              { backgroundColor: on ? theme.ink : theme.surface, borderColor: on ? theme.ink : theme.rule },
+            ]}
           >
             <Text
               variant="small"
@@ -143,7 +146,7 @@ const styles = StyleSheet.create({
     minHeight: 56,
     borderRadius: RADIUS.control,
     borderCurve: 'continuous',
-    borderWidth: 1.5,
+    borderWidth: 1,
     paddingHorizontal: 16,
   },
   input: { flex: 1, fontFamily: FONT.medium, fontSize: 18, paddingVertical: 12, minWidth: 0 },
@@ -151,5 +154,11 @@ const styles = StyleSheet.create({
   choices: { flexGrow: 0, flexShrink: 0 },
   choiceText: { fontFamily: FONT.medium },
   choicesInner: { gap: 8, paddingHorizontal: GUTTER, paddingVertical: 4 },
-  choice: { minHeight: 40, borderRadius: RADIUS.control, paddingHorizontal: 15, justifyContent: 'center' },
+  choice: {
+    minHeight: 42,
+    borderWidth: 1,
+    borderRadius: RADIUS.control,
+    paddingHorizontal: 15,
+    justifyContent: 'center',
+  },
 });
