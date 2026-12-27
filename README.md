@@ -116,6 +116,21 @@ To connect it, add this repository at [codemagic.io](https://codemagic.io), then
 Webhooks tab to the GitHub repository. The APK is a simulated debug build for testing, not for sharing or the Play Store.
 Running on an iPhone needs an Apple Developer account and signing, which are not set up.
 
+## Signed Android release
+
+The signing key is not in this repository and must never be. Set three environment variables, then build:
+
+- `RUPEZA_KEYSTORE`: full path to the keystore file
+- `RUPEZA_KEYSTORE_PASSWORD`: its password
+- `RUPEZA_KEY_ALIAS`: `rupeza`
+
+```bash
+cd apps/mobile/android && ./gradlew :app:assembleRelease
+```
+
+Without them the release build is left unsigned. It never falls back to the public debug key. A signed release is still a
+simulation: payments stay in test mode.
+
 ## Design
 
 The interface is graphite and paper; colour belongs to the artwork. Controls, lists and amounts use one ink, one grey
