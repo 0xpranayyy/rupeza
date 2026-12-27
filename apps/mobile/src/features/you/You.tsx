@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TabScreen } from '@/app/navigation';
 import { usePreferences } from '@/data/preferences';
 import { useSession } from '@/data/session';
@@ -8,10 +7,8 @@ import { simulator } from '@/providers';
 import { Avatar, Group, Row } from '@/ui/Bits';
 import { Page } from '@/ui/Page';
 import { Confirm } from '@/ui/Sheet';
-import { TAB_SPACE } from '@/ui/TabBar';
 
 export function You({ navigation }: TabScreen<'You'>) {
-  const insets = useSafeAreaInsets();
   const { profile, signOut } = useSession();
   const { appearance, appLock } = usePreferences();
   const [leaving, setLeaving] = useState(false);
@@ -21,7 +18,7 @@ export function You({ navigation }: TabScreen<'You'>) {
     <Page title="You" back="none">
       <Group>
         <Row
-          leading={<Avatar name={profile.name} vpa={profile.phone} size={56} />}
+          leading={<Avatar name={profile.name} />}
           title={profile.name}
           detail={`+91 ${profile.phone.slice(0, 5)} ${profile.phone.slice(5)}`}
           label={`${profile.name}. Edit your name`}
@@ -68,7 +65,6 @@ export function You({ navigation }: TabScreen<'You'>) {
           <Row icon="exit" title="Sign out" danger onPress={() => setLeaving(true)} />
         </Group>
       </View>
-      <View style={{ height: TAB_SPACE + insets.bottom - 32 }} />
       <Confirm
         visible={leaving}
         onClose={() => setLeaving(false)}

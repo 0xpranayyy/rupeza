@@ -1,33 +1,48 @@
 import { formatPaise, speakPaise, type Paise } from '@rupeza/core';
-import { StyleSheet } from 'react-native';
-import { useTheme } from '@/theme/ThemeProvider';
+import { GUTTER } from '@/theme/tokens';
 import { FONT, Text } from './Text';
+import { useFrame } from './useFrame';
 
-/** A large amount. The rupees carry the weight; the sign and the paise step back. */
-export function Money({ amount, size = 54, color }: { amount: Paise; size?: number; color?: string }) {
-  const theme = useTheme();
-  const [, sign = '', whole = '', paise = ''] = /^(\D*)([\d,]+)(.*)$/.exec(formatPaise(amount)) ?? [];
-  const quiet = color ? { color, opacity: 0.6 } : { color: theme.muted };
+/** Widths in Anek Medium as a share of the type size, so an amount is sized to fit before it is drawn. */
+const WIDTH: Record<string, number> = { ',': 0.2, '.': 0.2, '1': 0.35 };
+const TIGHT = 0.045;
+
+/** The largest size, up to `max`, at which an amount fits on one line. An amount is never cut off. */
+export function fitAmount(text: string, width: number, max: number): number {
+  const ems = [...text].reduce((sum, char) => sum + (WIDTH[char] ?? 0.58) - TIGHT, 0);
+  return Math.min(max, Math.floor(width / Math.max(ems, 1)));
+}
+
+/** An amount hanging from the line. `text` shows what is being typed; otherwise it is formatted. */
+export function Money({
+  amount,
+  text,
+  max = 96,
+  color,
+}: {
+  amount: Paise;
+  text?: string;
+  max?: number;
+  color?: string;
+}) {
+  const { width } = useFrame();
+  const shown = text ?? formatPaise(amount);
+  const size = fitAmount(shown, width - GUTTER * 2, max);
   return (
     <Text
-      variant="poster"
-      align="center"
-      figures
       numberOfLines={1}
-      adjustsFontSizeToFit
       color={color}
+      maxFontSizeMultiplier={1}
+      accessibilityRole="text"
       accessibilityLabel={speakPaise(amount)}
-      style={{ fontSize: size, lineHeight: size * 1.16, letterSpacing: -size * 0.042 }}
+      style={{
+        fontFamily: FONT.medium,
+        fontSize: size,
+        lineHeight: max * 1.08,
+        letterSpacing: -size * TIGHT,
+      }}
     >
-      <Text variant="poster" style={[quiet, styles.sign, { fontSize: size * 0.92, lineHeight: size * 1.16 }]}>
-        {sign}
-      </Text>
-      {whole}
-      <Text variant="poster" figures style={[quiet, { fontSize: size, lineHeight: size * 1.16 }]}>
-        {paise}
-      </Text>
+      {shown}
     </Text>
   );
 }
-
-const styles = StyleSheet.create({ sign: { fontFamily: FONT.medium, letterSpacing: 1 } });

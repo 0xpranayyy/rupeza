@@ -8,8 +8,8 @@ import { getProvider } from '@/providers';
 const AUTO_CHECKS = 2;
 const LATENCY = Number(process.env.EXPO_PUBLIC_SIMULATED_LATENCY_MS ?? 260);
 const CHECK_DELAY = LATENCY * 5;
-/** One full turn of the coin. A result that flashes past is harder to trust than one that lands. */
-const ONE_TURN = Math.min(LATENCY * 7, 1800);
+/** Long enough to see the line set off. A result that flashes past is harder to trust than one that lands. */
+const SETTING_OFF = Math.min(LATENCY * 4, 1100);
 
 export type Progress =
   | { stage: 'sending' }
@@ -37,7 +37,7 @@ export function useAuthorization(paymentId: string) {
     const provider = getProvider();
     setProgress({ stage: 'sending' });
     let payment: Payment;
-    const turned = new Promise((resolve) => setTimeout(resolve, ONE_TURN));
+    const underway = new Promise((resolve) => setTimeout(resolve, SETTING_OFF));
     try {
       payment = await provider.authorizePayment(paymentId);
     } catch (error) {
@@ -51,7 +51,7 @@ export function useAuthorization(paymentId: string) {
       payment = latest;
     }
     refreshPayments();
-    await turned;
+    await underway;
     for (let tries = 0; tries < AUTO_CHECKS && !isSettled(payment.status) && alive.current; tries++) {
       settle(payment, true);
       await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY));

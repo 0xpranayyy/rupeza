@@ -1,7 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { TOUCH } from '@/theme/tokens';
+import { BRAND, RADIUS, TOUCH } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
 import { Text } from './Text';
@@ -20,9 +19,9 @@ interface ButtonProps {
 export function Button({ label, onPress, kind = 'primary', icon, loading, disabled, style, hint }: ButtonProps) {
   const theme = useTheme();
   const colors = {
-    primary: { fill: theme.solid, text: theme.background, edge: 'transparent' },
-    quiet: { fill: [theme.lit, theme.surface] as const, text: theme.ink, edge: theme.edge },
-    danger: { fill: [theme.lit, theme.surface] as const, text: theme.negative, edge: theme.edge },
+    primary: { fill: BRAND.marigold, text: BRAND.ink },
+    quiet: { fill: theme.soft, text: theme.ink },
+    danger: { fill: theme.soft, text: theme.negative },
   }[kind];
   const off = disabled || loading;
   return (
@@ -32,14 +31,13 @@ export function Button({ label, onPress, kind = 'primary', icon, loading, disabl
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={{ disabled: off ?? false, busy: loading ?? false }}
-      style={[styles.button, { borderColor: colors.edge, opacity: disabled && !loading ? 0.36 : 1 }, style]}
+      style={[styles.button, { backgroundColor: colors.fill, opacity: disabled && !loading ? 0.4 : 1 }, style]}
     >
-      <LinearGradient colors={colors.fill} style={StyleSheet.absoluteFill} />
       {loading ? (
         <ActivityIndicator color={colors.text} />
       ) : (
         <View style={styles.content}>
-          {icon ? <Icon name={icon} color={colors.text} size={21} weight={2} /> : null}
+          {icon ? <Icon name={icon} color={colors.text} size={23} /> : null}
           <Text variant="strong" color={colors.text} align="center" style={styles.label}>
             {label}
           </Text>
@@ -49,17 +47,18 @@ export function Button({ label, onPress, kind = 'primary', icon, loading, disabl
   );
 }
 
-interface RoundButtonProps {
+interface IconButtonProps {
   icon: IconName;
   label: string;
   onPress: () => void;
+  /** Left out, the icon stands alone. */
   fill?: string;
   color?: string;
   size?: number;
   selected?: boolean;
 }
 
-export function RoundButton({ icon, label, onPress, fill, color, size = TOUCH, selected }: RoundButtonProps) {
+export function IconButton({ icon, label, onPress, fill, color, size = TOUCH, selected }: IconButtonProps) {
   const theme = useTheme();
   return (
     <Press
@@ -68,18 +67,9 @@ export function RoundButton({ icon, label, onPress, fill, color, size = TOUCH, s
       hitSlop={6}
       accessibilityLabel={label}
       accessibilityState={selected === undefined ? undefined : { selected }}
-      style={[
-        styles.round,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: fill ?? theme.surface,
-          borderColor: fill ? 'transparent' : theme.edge,
-        },
-      ]}
+      style={[styles.icon, { width: size, height: size, backgroundColor: fill }]}
     >
-      <Icon name={icon} color={color ?? theme.ink} size={size * 0.46} weight={2} />
+      <Icon name={icon} color={color ?? theme.ink} size={size < TOUCH ? 20 : 26} />
     </Press>
   );
 }
@@ -87,16 +77,14 @@ export function RoundButton({ icon, label, onPress, fill, color, size = TOUCH, s
 const styles = StyleSheet.create({
   button: {
     minHeight: 58,
-    borderRadius: 29,
-    overflow: 'hidden',
+    borderRadius: RADIUS.control,
     borderCurve: 'continuous',
-    borderWidth: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingVertical: 14,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  content: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   label: { flexShrink: 1 },
-  round: { borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  icon: { borderRadius: RADIUS.control, alignItems: 'center', justifyContent: 'center' },
 });

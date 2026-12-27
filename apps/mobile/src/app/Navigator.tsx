@@ -20,7 +20,6 @@ import { Welcome } from '@/features/onboarding/Welcome';
 import { Amount } from '@/features/pay/Amount';
 import { Outcome } from '@/features/pay/Outcome';
 import { Recipient } from '@/features/pay/Recipient';
-import { Review } from '@/features/pay/Review';
 import { Scan } from '@/features/pay/Scan';
 import { UpiId } from '@/features/pay/UpiId';
 import { Appearance } from '@/features/you/Appearance';
@@ -59,9 +58,9 @@ export function Navigator() {
       colors: {
         ...base.colors,
         background: theme.background,
-        card: theme.surface,
+        card: theme.background,
         text: theme.ink,
-        border: theme.line,
+        border: theme.rule,
         primary: theme.ink,
       },
     };
@@ -91,7 +90,6 @@ export function Navigator() {
             <Stack.Screen name="Recipient" component={Recipient} />
             <Stack.Screen name="UpiId" component={UpiId} />
             <Stack.Screen name="Amount" component={Amount} />
-            <Stack.Screen name="Review" component={Review} />
             <Stack.Screen name="Outcome" component={Outcome} options={{ gestureEnabled: false, animation: 'fade' }} />
             <Stack.Screen name="Payment" component={PaymentDetails} />
             <Stack.Screen name="Support" component={Support} />

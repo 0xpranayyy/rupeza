@@ -18,7 +18,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon-foreground.png",
         "monochromeImage": "./assets/icon-monochrome.png",
-        "backgroundColor": "#FA4F26"
+        "backgroundColor": "#FFB000"
       },
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -30,7 +30,7 @@
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
     "plugins": [
       "expo-font",
-      ["expo-splash-screen", { "backgroundColor": "#FA4F26", "image": "./assets/splash.png", "imageWidth": 120 }],
+      ["expo-splash-screen", { "backgroundColor": "#FFB000", "image": "./assets/splash.png", "imageWidth": 120 }],
       [
         "expo-camera",
         {

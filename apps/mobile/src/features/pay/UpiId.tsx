@@ -9,10 +9,9 @@ import { haptic } from '@/data/haptics';
 import { toast } from '@/data/toast';
 import { getProvider, simulator } from '@/providers';
 import { GUTTER } from '@/theme/tokens';
-import { Avatar, Group, Row } from '@/ui/Bits';
+import { Avatar, Group, Row, Verified } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Fields';
-import { VERIFIED, VerifiedMark } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
 import { Press } from '@/ui/Press';
 import { Text } from '@/ui/Text';
@@ -108,10 +107,10 @@ export function UpiId({ navigation, route }: RootScreen<'UpiId'>) {
         <View accessibilityLiveRegion="polite">
           <Group>
             <Row
-              leading={<Avatar name={payee.verifiedName} vpa={payee.vpa} merchant={payee.isMerchant} size={56} />}
+              leading={<Avatar name={payee.verifiedName} />}
               title={payee.verifiedName}
-              detail={payee.category ?? 'Name confirmed'}
-              trailing={<VerifiedMark size={24} color={VERIFIED} on="#FFFFFF" />}
+              detail={payee.vpa}
+              trailing={<Verified />}
             />
           </Group>
         </View>

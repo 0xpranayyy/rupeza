@@ -14,16 +14,16 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { feedback } from '@/data/feedback';
 import { haptic } from '@/data/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BRAND } from '@/theme/tokens';
+import { BRAND, RADIUS } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Text } from './Text';
 
-const HEIGHT = 68;
+const HEIGHT = 64;
 const KNOB = 56;
 const ARMED = 0.86;
 const STEPS = 5;
-const INSET = (HEIGHT - KNOB) / 2 - 1;
+const INSET = (HEIGHT - KNOB) / 2;
 
 /**
  * Money only moves when it is moved: a tap never pays. Screen-reader and
@@ -87,9 +87,7 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
   const words = useAnimatedStyle(() => ({ opacity: interpolate(x.value, [0, end * 0.5], [1, 0]) }));
 
   if (reader || still || busy)
-    return (
-      <Button label={label} loading={busy} onPress={approve} style={{ minHeight: HEIGHT, borderRadius: HEIGHT / 2 }} />
-    );
+    return <Button label={label} loading={busy} onPress={approve} style={{ minHeight: HEIGHT }} />;
 
   return (
     <GestureDetector gesture={Gesture.Exclusive(pan, tap)}>
@@ -101,16 +99,17 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
         accessibilityActions={[{ name: 'activate' }]}
         onAccessibilityAction={approve}
         onLayout={(event) => setTrack(event.nativeEvent.layout.width)}
-        style={[styles.track, { backgroundColor: theme.sunken, borderColor: theme.edge }]}
+        style={[styles.track, { backgroundColor: theme.soft }]}
       >
         <Animated.View style={[styles.words, words]}>
           <Text variant="strong" color={theme.ink} maxFontSizeMultiplier={1.3}>
-            {label.replace(/^Approve/, 'Slide to approve')}
+            {/* The amount is in the heading just above, and always in the spoken label. */}
+            Slide to approve
           </Text>
         </Animated.View>
-        <Animated.View style={[styles.fill, { backgroundColor: BRAND.vermilion }, fill]} />
-        <Animated.View style={[styles.knob, { backgroundColor: '#FFFFFF' }, knob]}>
-          <Icon name="forward" color={BRAND.ink} size={24} weight={2.2} />
+        <Animated.View style={[styles.fill, { backgroundColor: BRAND.marigold }, fill]} />
+        <Animated.View style={[styles.knob, { backgroundColor: BRAND.marigold }, knob]}>
+          <Icon name="forward" color={BRAND.ink} size={26} />
         </Animated.View>
       </View>
     </GestureDetector>
@@ -118,15 +117,15 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
 }
 
 const styles = StyleSheet.create({
-  track: { height: HEIGHT, borderRadius: HEIGHT / 2, borderWidth: 1, overflow: 'hidden', justifyContent: 'center' },
+  track: { height: HEIGHT, borderRadius: RADIUS.control, overflow: 'hidden', justifyContent: 'center' },
   words: { position: 'absolute', left: KNOB, right: 12, alignItems: 'center' },
-  fill: { position: 'absolute', left: 0, height: HEIGHT, borderRadius: HEIGHT / 2 },
+  fill: { position: 'absolute', left: 0, height: HEIGHT },
   knob: {
     position: 'absolute',
     left: INSET,
     width: KNOB,
     height: KNOB,
-    borderRadius: KNOB / 2,
+    borderRadius: RADIUS.control,
     alignItems: 'center',
     justifyContent: 'center',
   },

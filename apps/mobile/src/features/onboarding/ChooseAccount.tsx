@@ -103,7 +103,7 @@ export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>
                     },
                   ]}
                 >
-                  {selected ? <Icon name="check" size={16} color={theme.background} weight={3} /> : null}
+                  {selected ? <Icon name="check" size={16} color={theme.background} /> : null}
                 </View>
               }
             />

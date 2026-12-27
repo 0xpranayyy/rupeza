@@ -25,7 +25,7 @@ export function Appearance() {
             detail={option.detail}
             selected={appearance === option.value}
             onPress={() => setAppearance(option.value)}
-            trailing={appearance === option.value ? <Icon name="check" color={theme.ink} weight={2.4} /> : null}
+            trailing={appearance === option.value ? <Icon name="check" color={theme.ink} /> : null}
           />
         ))}
       </Group>

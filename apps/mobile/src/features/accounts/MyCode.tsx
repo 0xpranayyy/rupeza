@@ -5,7 +5,7 @@ import { useVpas } from '@/data/queries';
 import { useSession } from '@/data/session';
 import { toast } from '@/data/toast';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BRAND, GUTTER } from '@/theme/tokens';
+import { BRAND, GUTTER, RADIUS } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Stage } from '@/ui/Page';
 import { QrCode } from '@/ui/QrCode';
@@ -35,7 +35,7 @@ export function MyCode() {
     >
       <View style={styles.middle}>
         {address && profile ? (
-          <View style={[styles.plate, { borderColor: theme.edge }]}>
+          <View style={[styles.plate, { borderColor: theme.rule }]}>
             <QrCode
               value={buildUpiQr({ payeeVpa: address, name: profile.name })}
               size={size}
@@ -44,7 +44,7 @@ export function MyCode() {
             <Text variant="heading" align="center" color={BRAND.ink}>
               {profile.name}
             </Text>
-            <Text align="center" color="#6A6763">
+            <Text align="center" color="#6B675C">
               {address}
             </Text>
           </View>
@@ -68,11 +68,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderRadius: 36,
+    borderRadius: RADIUS.sheet,
     borderCurve: 'continuous',
     paddingHorizontal: 14,
     paddingTop: 12,
     paddingBottom: 26,
-    boxShadow: '0 18px 44px rgba(0,0,0,0.12)',
   },
 });

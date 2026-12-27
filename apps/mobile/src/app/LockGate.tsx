@@ -6,7 +6,6 @@ import { usePreferences } from '@/data/preferences';
 import { useSession } from '@/data/session';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
-import { Art } from '@/ui/Art';
 import { Mark } from '@/ui/Brand';
 import { Button } from '@/ui/Button';
 import { Text } from '@/ui/Text';
@@ -66,13 +65,11 @@ export function LockGate({ children }: PropsWithChildren) {
       </View>
       {barred ? (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.background }]} accessibilityViewIsModal>
-          <View style={[styles.art, { marginTop: insets.top }]}>
-            <Art name="lock" style={styles.lock} />
+          <View style={[styles.art, { paddingTop: insets.top }]}>
+            <Mark size={132} color={theme.ink} />
           </View>
           <View style={[styles.bottom, { paddingBottom: insets.bottom + 20 }]}>
-            <Text variant="title" align="center">
-              Rupeza is locked
-            </Text>
+            <Text variant="title">Rupeza is locked</Text>
             <Button label="Unlock" onPress={() => void unlock()} />
           </View>
         </View>
@@ -88,7 +85,6 @@ export function LockGate({ children }: PropsWithChildren) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   cover: { alignItems: 'center', justifyContent: 'center' },
-  art: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  lock: { width: 340, height: 392 },
-  bottom: { paddingHorizontal: GUTTER, gap: 22, paddingTop: 28 },
+  art: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: GUTTER - 14 },
+  bottom: { paddingHorizontal: GUTTER, gap: 22, paddingTop: 20 },
 });

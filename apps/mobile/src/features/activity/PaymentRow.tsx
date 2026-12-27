@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 import { STATUS_LABEL } from '@/data/copy';
 import { formatMoment, formatTime } from '@/data/time';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Avatar, Row } from '@/ui/Bits';
+import { Row } from '@/ui/Bits';
 import { Text } from '@/ui/Text';
 
 export const PaymentRow = memo(function PaymentRow({
@@ -28,13 +28,6 @@ export const PaymentRow = memo(function PaymentRow({
   const moved = settled || isInFlight(payment.status);
   return (
     <Row
-      leading={
-        <Avatar
-          name={payment.counterparty.name}
-          vpa={payment.counterparty.vpa}
-          merchant={payment.counterparty.isMerchant}
-        />
-      }
       title={payment.counterparty.name}
       detail={detail}
       even
@@ -44,15 +37,7 @@ export const PaymentRow = memo(function PaymentRow({
         <Text
           variant="strong"
           figures
-          color={
-            received && settled
-              ? theme.positive
-              : isInFlight(payment.status)
-                ? theme.waiting
-                : moved
-                  ? theme.ink
-                  : theme.muted
-          }
+          color={received && settled ? theme.positive : moved ? theme.ink : theme.muted}
           style={moved ? undefined : styles.struck}
         >
           {received && settled ? '+' : ''}

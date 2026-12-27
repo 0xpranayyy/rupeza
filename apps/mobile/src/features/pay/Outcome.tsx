@@ -1,31 +1,40 @@
-import { isInFlight, speakPaise, type PaymentStatus } from '@rupeza/core';
+import { isInFlight, speakPaise } from '@rupeza/core';
 import { useEffect } from 'react';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, useReducedMotion, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import type { RootScreen } from '@/app/navigation';
 import { describeOutcome } from '@/data/copy';
-import { usePayment } from '@/data/queries';
-import { formatMoment } from '@/data/time';
+import { usePayees, usePayment } from '@/data/queries';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BRAND, GUTTER } from '@/theme/tokens';
-import { Art, SpinningCoin } from '@/ui/Art';
+import { GUTTER } from '@/theme/tokens';
+import { Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
+import { Hang } from '@/ui/Hang';
+import { lineFor } from '@/ui/Line';
 import { Money } from '@/ui/Money';
 import { Stage } from '@/ui/Page';
-import { StatusBadge } from '@/ui/StatusCoin';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
+import { Receipt, shareReceipt } from './Receipt';
 import { useAuthorization } from './useAuthorization';
+
+const UNSENT = {
+  title: 'Not sent',
+  body: 'You lost your connection before this left your phone. Nothing was taken.',
+};
 
 export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   const { paymentId } = route.params;
   const theme = useTheme();
   const still = useReducedMotion();
-  const { width, height, short } = useFrame();
+  const { short } = useFrame();
   const { progress, send, check } = useAuthorization(paymentId);
   const intent = usePayment(paymentId).data;
+  const payees = usePayees();
   const payment = progress.stage === 'known' ? progress.payment : intent;
+  const payee = payees.data?.find((entry) => entry.vpa === payment?.counterparty.vpa);
   const sending = progress.stage === 'sending';
+  const unsent = progress.stage === 'unsent';
 
   const done = () => navigation.popToTop();
   useEffect(() => {
@@ -38,16 +47,12 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
     return () => subscription.remove();
   }, [navigation, sending]);
 
-  const status: PaymentStatus = progress.stage === 'unsent' ? 'FAILED' : (payment?.status ?? 'CREATED');
-  const words =
-    progress.stage === 'unsent'
-      ? { title: 'Not sent', body: 'You lost your connection before this left your phone. Nothing was taken.' }
-      : payment
-        ? describeOutcome(payment)
-        : { title: '', body: '' };
-  const pending = progress.stage === 'known' && isInFlight(progress.payment.status);
-  const failed = status === 'FAILED' || status === 'DECLINED';
-  const coin = short ? 118 : Math.min(196, height * 0.23);
+  const status = payment?.status ?? 'CREATED';
+  const words = unsent ? UNSENT : payment ? describeOutcome(payment) : { title: ' ', body: '' };
+  const pending = progress.stage === 'known' && isInFlight(status);
+  const failed = unsent || status === 'FAILED' || status === 'DECLINED';
+  const paid = status === 'SUCCESS' && !sending && !unsent;
+  const state = sending ? 'sending' : unsent ? 'failed' : lineFor(status);
 
   return (
     <Stage
@@ -57,52 +62,29 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
           <>
             {pending ? (
               <Button label="Check again" onPress={() => void check(progress.payment)} loading={progress.checking} />
+            ) : unsent ? (
+              <Button label="Try again" onPress={() => void send()} />
+            ) : failed && payment && payee ? (
+              <Button
+                label="Try again"
+                onPress={() =>
+                  // Back to the amount, for a new payment that needs its own approval.
+                  navigation.replace('Amount', { payee, amount: payment.amount, note: payment.note })
+                }
+              />
+            ) : paid ? (
+              <Button label="Share receipt" onPress={() => shareReceipt(progress.payment)} />
             ) : null}
-            {progress.stage === 'unsent' ? <Button label="Try again" onPress={() => void send()} /> : null}
-            {status === 'SUCCESS' || failed || status === 'REVERSED' ? (
-              progress.stage === 'unsent' ? null : (
-                <Button label="Done" onPress={done} />
-              )
-            ) : null}
-            {progress.stage === 'unsent' || pending ? (
-              <Button label="Go home" kind="quiet" onPress={done} />
-            ) : (
-              <Button label="See details" kind="quiet" onPress={() => navigation.replace('Payment', { paymentId })} />
-            )}
+            <Button
+              label="Done"
+              kind={status === 'REVERSED' || (failed && !unsent && !payee) ? 'primary' : 'quiet'}
+              onPress={done}
+            />
           </>
         )
       }
     >
-      <View style={[styles.scene, { minHeight: short ? 150 : 230 }]}>
-        {status === 'SUCCESS' && !sending ? (
-          <Animated.View
-            entering={still ? undefined : FadeIn.duration(700)}
-            style={[StyleSheet.absoluteFill, styles.center]}
-          >
-            <Art name="flow" style={{ width: width * 1.24, height: width * 0.8 }} />
-          </Animated.View>
-        ) : null}
-        {sending ? (
-          <SpinningCoin size={coin} />
-        ) : (
-          <Animated.View
-            key={status}
-            entering={still ? undefined : ZoomIn.springify().damping(16).stiffness(180).mass(1)}
-          >
-            <Art name={failed ? 'coinGrey' : 'coin'} style={{ width: coin, height: coin }} />
-            <Animated.View
-              entering={still ? undefined : ZoomIn.delay(220).springify().damping(13).stiffness(260).mass(1)}
-              style={styles.badge}
-            >
-              <StatusBadge status={status} size={coin * 0.31} />
-            </Animated.View>
-          </Animated.View>
-        )}
-      </View>
-      <Animated.View
-        key={`${status}-${sending}`}
-        entering={still ? undefined : FadeInDown.duration(260)}
-        style={[styles.words, { minHeight: short ? 190 : 236 }]}
+      <View
         accessible
         accessibilityLiveRegion="assertive"
         accessibilityLabel={
@@ -111,48 +93,51 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
             : `${words.title}. ${payment ? speakPaise(payment.amount) : ''}. ${words.body}`
         }
       >
-        <Text variant="heading" align="center">
-          {sending ? 'Sending' : words.title}
-        </Text>
-        {payment ? <Money amount={payment.amount} size={60} /> : <Text variant="poster"> </Text>}
-        <Text muted align="center">
-          {sending ? (payment ? `To ${payment.counterparty.name}` : ' ') : words.body}
-        </Text>
-        {!sending && payment && progress.stage === 'known' ? (
-          <Text variant="small" muted align="center">
-            {[formatMoment(payment.updatedAt), payment.bankReference].filter(Boolean).join('  ')}
+        <Hang
+          state={state}
+          above={
+            <Animated.View
+              key={sending ? 'sending' : words.title}
+              entering={still ? undefined : FadeIn.duration(sending ? 200 : 260).delay(sending ? 0 : 180)}
+            >
+              <Text
+                variant="title"
+                color={paid ? theme.positive : failed && !sending ? theme.negative : theme.ink}
+                style={styles.title}
+              >
+                {sending ? 'Sending' : words.title}
+              </Text>
+            </Animated.View>
+          }
+        >
+          {payment ? <Money amount={payment.amount} max={short ? 80 : 96} /> : null}
+          {payment ? <Text variant="heading">{payment.counterparty.name}</Text> : null}
+          {sending || paid ? null : <Text style={styles.body}>{words.body}</Text>}
+          {progress.stage === 'known' && progress.checkFailed ? (
+            <Text variant="strong" style={styles.body}>
+              We couldn’t check just now. Try once you’re connected.
+            </Text>
+          ) : null}
+        </Hang>
+      </View>
+      {!sending && payment ? (
+        <Animated.View entering={still ? undefined : FadeIn.duration(260).delay(320)} style={styles.facts}>
+          <Text variant="small" muted style={styles.test}>
+            Test payment. No real money moved.
           </Text>
-        ) : null}
-        {progress.stage === 'known' && progress.checkFailed ? (
-          <Text variant="small" align="center">
-            We couldn’t check just now. Try once you’re connected.
-          </Text>
-        ) : null}
-        {sending ? null : (
-          <View style={[styles.stamp, { backgroundColor: theme.sunken }]}>
-            <View style={styles.dot} />
-            <Text variant="small">Test payment. No real money moved.</Text>
-          </View>
-        )}
-      </Animated.View>
+          {unsent ? null : <Receipt payment={payment} />}
+          {pending || (failed && !unsent) || status === 'REVERSED' ? (
+            <Row title="See details" chevron onPress={() => navigation.replace('Payment', { paymentId })} />
+          ) : null}
+        </Animated.View>
+      ) : null}
     </Stage>
   );
 }
 
 const styles = StyleSheet.create({
-  scene: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
-  center: { alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', right: -4, bottom: 0 },
-  words: { alignItems: 'center', paddingHorizontal: GUTTER, gap: 4, paddingTop: 8, paddingBottom: 16 },
-  stamp: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-    borderRadius: 20,
-    minHeight: 38,
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    marginTop: 14,
-  },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: BRAND.marigold },
+  title: { fontSize: 28, lineHeight: 34 },
+  body: { paddingTop: 6 },
+  facts: { paddingTop: 4 },
+  test: { paddingHorizontal: GUTTER, paddingBottom: 10 },
 });

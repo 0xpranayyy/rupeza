@@ -22,3 +22,9 @@ export function formatDay(at: number, now = Date.now()): string {
 export function formatMoment(at: number, now = Date.now()): string {
   return `${formatDay(at, now)}, ${formatTime(at)}`;
 }
+
+/** For receipts, which are read later and by other people: a full date, never "Today". */
+export function formatStamp(at: number): string {
+  const date = new Date(at);
+  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}, ${formatTime(at)}`;
+}

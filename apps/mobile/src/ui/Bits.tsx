@@ -1,40 +1,28 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Children, type PropsWithChildren, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { simulator } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
-import { BRAND, GUTTER, toneForVpa, TONES } from '@/theme/tokens';
+import { GUTTER, LINE, RADIUS, TOUCH } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
-import { Text } from './Text';
+import { FONT, Text } from './Text';
 
-/**
- * One slice of a grouped surface. Lists that recycle rows use it directly and
- * say which end they are; everything else uses Group.
- */
-export function Cell({ first, last, children }: PropsWithChildren<{ first?: boolean; last?: boolean }>) {
+/** One row's worth of a list, ruled off from the row above. */
+export function Cell({ first, children }: PropsWithChildren<{ first?: boolean }>) {
   const theme = useTheme();
   return (
-    <View
-      style={[
-        styles.cell,
-        { backgroundColor: theme.surface, borderColor: theme.edge },
-        first && [styles.first, { borderTopColor: theme.name === 'dark' ? 'rgba(255,255,255,0.13)' : theme.edge }],
-        last && styles.last,
-      ]}
-    >
-      {first ? null : <View style={[styles.hairline, { backgroundColor: theme.edge }]} />}
+    <View>
+      {first ? null : <View style={[styles.hairline, { backgroundColor: theme.rule }]} />}
       {children}
     </View>
   );
 }
 
 export function Group({ children }: PropsWithChildren) {
-  const items = Children.toArray(children);
   return (
     <View>
-      {items.map((item, index) => (
-        <Cell key={index} first={index === 0} last={index === items.length - 1}>
+      {Children.toArray(children).map((item, index) => (
+        <Cell key={index} first={index === 0}>
           {item}
         </Cell>
       ))}
@@ -42,72 +30,48 @@ export function Group({ children }: PropsWithChildren) {
   );
 }
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0] ?? '')
-    .join('')
-    .toUpperCase();
+const initial = (name: string) => [...name.trim()][0]?.toUpperCase() ?? '';
 
-/** People are round, shops are square, so the two never read alike in a list. */
-export function Avatar({
-  name,
-  vpa,
-  merchant,
-  size = 44,
-}: {
-  name: string;
-  vpa: string;
-  merchant?: boolean;
-  size?: number;
-}) {
-  const { top, base, text } = TONES[toneForVpa(vpa)];
+/** A person or shop: their first letter, hanging from a line. */
+export function Avatar({ name, size = 44, bare }: { name: string; size?: number; bare?: boolean }) {
+  const theme = useTheme();
+  const letter = size * 0.72;
   return (
-    <LinearGradient
-      colors={[top, base]}
-      style={[
-        styles.center,
-        { width: size, height: size, borderRadius: merchant ? size * 0.32 : size / 2, borderCurve: 'continuous' },
-      ]}
+    <View
+      style={[styles.tile, { width: size, height: size, backgroundColor: theme.soft }]}
       accessible={false}
+      importantForAccessibility="no-hide-descendants"
     >
+      {bare ? null : <View style={[styles.bar, { backgroundColor: theme.ink }]} />}
       <Text
-        variant="strong"
-        color={text}
         maxFontSizeMultiplier={1}
-        style={{ fontSize: size * 0.35, lineHeight: size * 0.46, letterSpacing: 0 }}
+        style={{ fontFamily: FONT.medium, fontSize: letter, lineHeight: size, marginLeft: size * 0.16 }}
       >
-        {initials(name)}
+        {initial(name)}
       </Text>
-    </LinearGradient>
+    </View>
   );
 }
 
-export function Monogram({ text, size = 44, raised }: { text: string; size?: number; raised?: boolean }) {
+export function Monogram({ text }: { text: string }) {
   const theme = useTheme();
   return (
-    <View
-      style={[
-        styles.center,
-        {
-          width: size,
-          height: size,
-          borderRadius: size * 0.32,
-          borderCurve: 'continuous',
-          borderWidth: 1,
-          borderColor: theme.edge,
-          backgroundColor: raised ? theme.surface : theme.sunken,
-        },
-      ]}
-      accessible={false}
-    >
-      <Text
-        variant="strong"
-        maxFontSizeMultiplier={1}
-        style={{ fontSize: size * 0.33, lineHeight: size * 0.44, letterSpacing: 0 }}
-      >
+    <View style={[styles.monogram, { backgroundColor: theme.soft }]} accessible={false}>
+      <Text variant="strong" maxFontSizeMultiplier={1} style={styles.monogramText}>
         {text}
+      </Text>
+    </View>
+  );
+}
+
+/** Plain ink rather than green: a checked name is not a payment that went through. */
+export function Verified({ align = 'left' }: { align?: 'left' | 'right' }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.verified, align === 'right' && styles.right]}>
+      <Icon name="verified" filled color={theme.muted} size={17} />
+      <Text variant="small" muted maxFontSizeMultiplier={1.4}>
+        Bank-verified name
       </Text>
     </View>
   );
@@ -115,16 +79,10 @@ export function Monogram({ text, size = 44, raised }: { text: string; size?: num
 
 /** On every screen while the simulator is in charge, so no picture of the app can pass for a real payment. */
 export function TestBadge() {
-  const theme = useTheme();
   if (!simulator) return null;
   return (
-    <View
-      style={[styles.badge, { backgroundColor: theme.surface, borderColor: theme.edge }]}
-      accessible
-      accessibilityLabel="Test mode. No real money moves."
-    >
-      <View style={styles.badgeDot} />
-      <Text variant="small" maxFontSizeMultiplier={1.3} style={styles.badgeText}>
+    <View accessible accessibilityLabel="Test mode. No real money moves.">
+      <Text variant="small" muted maxFontSizeMultiplier={1.3}>
         Test mode
       </Text>
     </View>
@@ -166,7 +124,7 @@ export function Row({
       {leading ??
         (icon ? (
           <View style={styles.icon}>
-            <Icon name={icon} color={danger ? color : theme.muted} />
+            <Icon name={icon} color={color} />
           </View>
         ) : null)}
       <View style={styles.rowText}>
@@ -180,7 +138,7 @@ export function Row({
         ) : null}
       </View>
       {trailing}
-      {chevron ? <Icon name="chevron" color={theme.muted} size={20} /> : null}
+      {chevron ? <Icon name="chevron" color={theme.muted} size={19} /> : null}
     </>
   );
   if (!onPress) return <View style={styles.row}>{content}</View>;
@@ -208,10 +166,9 @@ export function Heading({
   onAction?: () => void;
   aside?: string;
 }) {
-  const theme = useTheme();
   return (
     <View style={styles.heading}>
-      <Text variant="small" accessibilityRole="header" muted style={styles.rowText}>
+      <Text variant="strong" accessibilityRole="header" style={styles.rowText}>
         {children}
       </Text>
       {aside ? (
@@ -221,7 +178,7 @@ export function Heading({
       ) : null}
       {action && onAction ? (
         <Press onPress={onAction} hitSlop={12} accessibilityLabel={`${action}, ${children}`}>
-          <Text variant="small" color={theme.ink}>
+          <Text variant="small" muted>
             {action}
           </Text>
         </Press>
@@ -230,37 +187,28 @@ export function Heading({
   );
 }
 
-/** A fact in a receipt: what it is, then the value. */
-export function Fact({
-  label,
-  value,
-  trailing,
-  onPress,
-}: {
-  label: string;
-  value: string;
-  trailing?: ReactNode;
-  onPress?: () => void;
-}) {
+/** A fact in a receipt: what it is on the left, the value on the right. */
+export function Fact({ label, value, onCopy }: { label: string; value: string; onCopy?: () => void }) {
+  const theme = useTheme();
   const content = (
     <>
-      <View style={styles.rowText}>
-        <Text variant="small" muted>
-          {label}
-        </Text>
-        <Text variant="strong">{value}</Text>
-      </View>
-      {trailing}
+      <Text variant="small" muted style={styles.factLabel}>
+        {label}
+      </Text>
+      <Text variant="small" align="right" style={styles.factValue}>
+        {value}
+      </Text>
+      {onCopy ? <Icon name="copy" color={theme.muted} size={19} /> : null}
     </>
   );
-  if (!onPress)
+  if (!onCopy)
     return (
-      <View style={styles.row} accessible>
+      <View style={styles.fact} accessible>
         {content}
       </View>
     );
   return (
-    <Press give={0.985} onPress={onPress} accessibilityLabel={`${label}: ${value}. Copy`} style={styles.row}>
+    <Press give={0.985} onPress={onCopy} accessibilityLabel={`${label}: ${value}. Copy`} style={styles.fact}>
       {content}
     </Press>
   );
@@ -283,7 +231,7 @@ export function Notice({
   const color = tone === 'bad' ? theme.negative : theme.ink;
   return (
     <View
-      style={[styles.notice, { backgroundColor: theme.sunken }]}
+      style={[styles.notice, { backgroundColor: theme.soft }]}
       accessibilityRole={tone === 'bad' ? 'alert' : undefined}
       accessibilityLiveRegion={tone === 'bad' ? 'polite' : 'none'}
     >
@@ -304,42 +252,41 @@ export function Notice({
 }
 
 const styles = StyleSheet.create({
-  center: { alignItems: 'center', justifyContent: 'center' },
-  cell: { marginHorizontal: GUTTER, borderLeftWidth: 1, borderRightWidth: 1 },
-  first: { borderTopWidth: 1, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderCurve: 'continuous' },
-  last: { borderBottomWidth: 1, borderBottomLeftRadius: 26, borderBottomRightRadius: 26, borderCurve: 'continuous' },
-  hairline: { height: StyleSheet.hairlineWidth * 2, marginLeft: 18, marginRight: 18 },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: 16,
-    minHeight: 30,
-    paddingLeft: 10,
-    paddingRight: 12,
-    paddingVertical: 4,
-  },
-  badgeText: { fontSize: 13, lineHeight: 18 },
-  badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: BRAND.marigold },
+  hairline: { height: 1, marginHorizontal: GUTTER },
+  tile: { overflow: 'hidden' },
+  bar: { position: 'absolute', top: 0, left: 0, right: 0, height: LINE.small },
+  monogram: { width: 44, height: 44, borderRadius: RADIUS.tile, alignItems: 'center', justifyContent: 'center' },
+  monogramText: { fontSize: 15, lineHeight: 20 },
+  verified: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  right: { justifyContent: 'flex-end' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 13,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    minHeight: 68,
+    gap: 14,
+    paddingHorizontal: GUTTER,
+    paddingVertical: 10,
+    minHeight: 64,
   },
-  icon: { width: 28, alignItems: 'center' },
-  rowText: { flex: 1, gap: 1 },
+  icon: { width: 26, alignItems: 'center' },
+  rowText: { flex: 1 },
+  fact: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: GUTTER,
+    paddingVertical: 11,
+    minHeight: TOUCH,
+  },
+  factLabel: { flexShrink: 0 },
+  factValue: { flex: 1, fontFamily: FONT.medium },
   heading: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: GUTTER + 6,
-    paddingTop: 30,
-    paddingBottom: 10,
+    paddingHorizontal: GUTTER,
+    paddingTop: 28,
+    paddingBottom: 6,
     gap: 12,
   },
-  notice: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: 24, borderCurve: 'continuous' },
+  notice: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: RADIUS.control, borderCurve: 'continuous' },
   noticeText: { flex: 1, gap: 3 },
 });

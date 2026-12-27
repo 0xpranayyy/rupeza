@@ -11,7 +11,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER } from '@/theme/tokens';
+import { GUTTER, RADIUS } from '@/theme/tokens';
 import { Button } from './Button';
 import { Text } from './Text';
 
@@ -68,13 +68,13 @@ export function Sheet({ visible, onClose, title, body, children }: PropsWithChil
               styles.panel,
               {
                 backgroundColor: theme.background,
-                borderColor: theme.edge,
+                borderColor: theme.name === 'dark' ? theme.rule : theme.background,
                 paddingBottom: Math.max(insets.bottom, 18) + 6,
               },
               panel,
             ]}
           >
-            <View style={[styles.grip, { backgroundColor: theme.line }]} />
+            <View style={[styles.grip, { backgroundColor: theme.rule }]} />
             <Text variant="heading">{title}</Text>
             {body ? <Text muted>{body}</Text> : null}
             <View style={styles.content}>{children}</View>
@@ -106,13 +106,13 @@ export function Confirm({ action, onConfirm, danger, loading, cancel = 'Not now'
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  veil: { backgroundColor: 'rgba(8,8,8,0.62)' },
+  veil: { backgroundColor: 'rgba(10,9,6,0.6)' },
   holder: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   panel: {
     width: '100%',
     maxWidth: 430,
-    borderTopLeftRadius: 36,
-    borderTopRightRadius: 36,
+    borderTopLeftRadius: RADIUS.sheet,
+    borderTopRightRadius: RADIUS.sheet,
     borderCurve: 'continuous',
     borderWidth: 1,
     borderBottomWidth: 0,

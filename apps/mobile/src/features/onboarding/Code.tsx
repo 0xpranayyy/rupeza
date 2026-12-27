@@ -6,6 +6,7 @@ import { describeError } from '@/data/copy';
 import { haptic } from '@/data/haptics';
 import { useSession } from '@/data/session';
 import { getProvider } from '@/providers';
+import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
 import { Notice } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
@@ -14,6 +15,7 @@ import { Page } from '@/ui/Page';
 
 export function Code({ route }: RootScreen<'Code'>) {
   const { phone, challengeId, simulatedCode } = route.params;
+  const theme = useTheme();
   const [code, setCode] = useState('');
   const sync = useSession((state) => state.sync);
   const verify = useMutation({
@@ -69,7 +71,12 @@ export function Code({ route }: RootScreen<'Code'>) {
             title={`Your test code is ${simulatedCode}`}
             body="No SMS is sent in test mode. Never type a real bank OTP here."
             action={
-              <Button label="Fill it in" kind="quiet" onPress={() => change(simulatedCode)} style={styles.fillIn} />
+              <Button
+                label="Fill it in"
+                kind="quiet"
+                onPress={() => change(simulatedCode)}
+                style={[styles.fillIn, { backgroundColor: theme.background }]}
+              />
             }
           />
         ) : null}

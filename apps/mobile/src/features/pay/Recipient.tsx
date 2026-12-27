@@ -78,9 +78,9 @@ export function Recipient({ navigation }: RootScreen<'Recipient'>) {
             )
           }
           renderItem={({ item, index }) => (
-            <Cell first={index === 0} last={index === shown.length - 1}>
+            <Cell first={index === 0}>
               <Row
-                leading={<Avatar name={item.verifiedName} vpa={item.vpa} merchant={item.isMerchant} />}
+                leading={<Avatar name={item.verifiedName} />}
                 title={item.verifiedName}
                 detail={item.vpa}
                 onPress={() => open(item)}

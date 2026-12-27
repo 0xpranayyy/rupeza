@@ -2,7 +2,6 @@ import { useScrollToTop } from '@react-navigation/native';
 import { formatPaise, paise, type Payment, type TransactionQuery } from '@rupeza/core';
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View, type FlatListInstance } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TabScreen } from '@/app/navigation';
 import { useTransactions } from '@/data/queries';
 import { formatDay } from '@/data/time';
@@ -24,12 +23,10 @@ const FILTERS = [
   { value: 'FAILED', label: 'Didn’t go through' },
 ] as const;
 
-type Item =
-  { key: string; day: string; spent?: string } | { key: string; payment: Payment; first: boolean; last: boolean };
+type Item = { key: string; day: string; spent?: string } | { key: string; payment: Payment; first: boolean };
 
 export function Activity({ navigation }: TabScreen<'Activity'>) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('ALL');
   const deferred = useDeferredValue(search.trim());
@@ -45,13 +42,9 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
     for (const payment of payments) {
       const day = formatDay(payment.createdAt);
       const first = day !== last;
-      const previous = flat.at(-1);
-      if (first) {
-        if (previous && 'payment' in previous) previous.last = true;
-        flat.push({ key: `day-${day}`, day });
-      }
+      if (first) flat.push({ key: `day-${day}`, day });
       last = day;
-      flat.push({ key: payment.id, payment, first, last: false });
+      flat.push({ key: payment.id, payment, first });
     }
     // A day still loading would show too little, so the last one waits until everything is here.
     const days = flat.filter((item) => 'day' in item);
@@ -63,8 +56,6 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
         .reduce((sum, payment) => sum + payment.amount, 0);
       if (total > 0) heading.spent = `${formatPaise(paise(total))} paid`;
     }
-    const end = flat.at(-1);
-    if (end && 'payment' in end) end.last = true;
     return flat;
   }, [query.data, query.hasNextPage, plain]);
   const open = useCallback((paymentId: string) => navigation.navigate('Payment', { paymentId }), [navigation]);
@@ -96,12 +87,12 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
             'day' in item ? (
               <Heading aside={item.spent}>{item.day}</Heading>
             ) : (
-              <Cell first={item.first} last={item.last}>
+              <Cell first={item.first}>
                 <PaymentRow payment={item.payment} onOpen={open} grouped />
               </Cell>
             )
           }
-          contentContainerStyle={{ paddingBottom: TAB_SPACE + insets.bottom }}
+          contentContainerStyle={{ paddingBottom: TAB_SPACE }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           onEndReached={() => query.hasNextPage && !query.isFetchingNextPage && void query.fetchNextPage()}

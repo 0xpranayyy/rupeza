@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what we chose and why, in a few lines.
 
+## 27 December 2026: amount and review are one screen
+
+Payee, verified name, amount, note and account now sit together, and the next step is approval. That removes one tap from
+every payment. The name and amount are repeated on the approval sheet, with any warning, so there is still a moment to
+check. In the real app the bank's PIN screen takes that sheet's place, so where the warnings go must be settled with Juspay.
+
 ## 27 December 2026: the brand is Rupeza, in the "Line" direction
 
 One line runs from you to them. People and amounts hang from it, as Hindi letters hang from their headline. The line

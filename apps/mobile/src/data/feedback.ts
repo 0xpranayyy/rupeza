@@ -39,7 +39,7 @@ function sound(name: Sound) {
     .catch(() => undefined);
 }
 
-/** When the status badge lands on the coin. Sound and touch arrive with it, not before. */
+/** When the line reaches the other side, or breaks. Sound and touch arrive with it, not before. */
 export const LANDING = 240;
 
 const RESULT: Record<PaymentStatus, [Sound, () => void]> = {

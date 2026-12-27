@@ -5,9 +5,9 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsOffline } from '@/data/network';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER } from '@/theme/tokens';
+import { GUTTER, RADIUS } from '@/theme/tokens';
 import { TestBadge } from './Bits';
-import { RoundButton } from './Button';
+import { IconButton } from './Button';
 import { Icon } from './Icon';
 import { Text } from './Text';
 
@@ -26,11 +26,13 @@ export function Header({ back = 'back', onBack, title }: HeaderProps & { title?:
           {title ?? ''}
         </Text>
       ) : (
-        <RoundButton
-          icon={back}
-          label={back === 'close' ? 'Close' : 'Back'}
-          onPress={onBack ?? (() => navigation.canGoBack() && navigation.goBack())}
-        />
+        <View style={styles.back}>
+          <IconButton
+            icon={back}
+            label={back === 'close' ? 'Close' : 'Back'}
+            onPress={onBack ?? (() => navigation.canGoBack() && navigation.goBack())}
+          />
+        </View>
       )}
       <TestBadge />
     </View>
@@ -41,8 +43,8 @@ export function OfflineBar() {
   const theme = useTheme();
   if (!useIsOffline()) return null;
   return (
-    <View style={[styles.offline, { backgroundColor: theme.sunken }]} accessibilityRole="alert">
-      <Icon name="offline" color={theme.waiting} size={20} />
+    <View style={[styles.offline, { backgroundColor: theme.soft }]} accessibilityRole="alert">
+      <Icon name="offline" color={theme.ink} size={20} />
       <Text variant="small" style={styles.offlineText}>
         You’re offline. Payments will work once you’re connected.
       </Text>
@@ -133,6 +135,8 @@ export function Stage({ footer, children, ...header }: PropsWithChildren<StagePr
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  // Lines the arrow itself up with the gutter, not its touch area.
+  back: { marginLeft: -12 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -141,10 +145,10 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     minHeight: 60,
   },
-  titles: { paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 22, gap: 6 },
+  titles: { paddingHorizontal: GUTTER, paddingTop: 10, paddingBottom: 20, gap: 6 },
   gap: { height: 14 },
   scroll: { flexGrow: 1 },
-  footer: { paddingHorizontal: GUTTER, paddingTop: 10, gap: 10 },
+  footer: { paddingHorizontal: GUTTER, paddingTop: 12, gap: 10 },
   offline: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -153,7 +157,7 @@ const styles = StyleSheet.create({
     marginVertical: 6,
     paddingHorizontal: 16,
     paddingVertical: 11,
-    borderRadius: 20,
+    borderRadius: RADIUS.control,
   },
   offlineText: { flex: 1 },
 });

@@ -7,7 +7,7 @@ import {
   type QrError,
   type UpiErrorCode,
 } from '@rupeza/core';
-import { formatMoment } from './time';
+import { formatStamp } from './time';
 
 export interface Message {
   title: string;
@@ -102,8 +102,8 @@ export function describeOutcome(payment: Payment): Message {
     case 'AWAITING_PIN':
     case 'PENDING':
       return {
-        title: 'Still going through',
-        body: 'We’re waiting for the bank. Please don’t pay again: if it fails, any money taken comes back.',
+        title: 'Checking with your bank',
+        body: 'Don’t pay again yet. If it fails, any money taken comes back.',
       };
     case 'REVERSED':
       return {
@@ -114,7 +114,7 @@ export function describeOutcome(payment: Payment): Message {
       return { title: 'Not approved yet', body: 'Nothing has been taken.' };
     default:
       return {
-        title: payment.status === 'DECLINED' ? 'Payment declined' : 'Payment failed',
+        title: 'Not paid',
         body: payment.reason ? REASONS[payment.reason] : 'Nothing was taken.',
       };
   }
@@ -128,7 +128,7 @@ export function receiptText(payment: Payment): string {
     '',
     `${formatPaise(payment.amount)} ${received ? 'from' : 'to'} ${payment.counterparty.name}`,
     payment.counterparty.vpa,
-    `${STATUS_LABEL[payment.status]}, ${formatMoment(payment.updatedAt)}`,
+    `${STATUS_LABEL[payment.status]}, ${formatStamp(payment.updatedAt)}`,
     payment.note ? `Note: ${payment.note}` : null,
     payment.bankReference ? `Test reference: ${payment.bankReference}` : null,
     '',

@@ -1,6 +1,6 @@
-import { Geist_400Regular } from '@expo-google-fonts/geist/400Regular';
-import { Geist_500Medium } from '@expo-google-fonts/geist/500Medium';
-import { Geist_600SemiBold } from '@expo-google-fonts/geist/600SemiBold';
+import { AnekLatin_400Regular } from '@expo-google-fonts/anek-latin/400Regular';
+import { AnekLatin_500Medium } from '@expo-google-fonts/anek-latin/500Medium';
+import { AnekLatin_600SemiBold } from '@expo-google-fonts/anek-latin/600SemiBold';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -26,9 +26,9 @@ void SplashScreen.preventAutoHideAsync();
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
-    Geist_400Regular,
-    Geist_500Medium,
-    Geist_600SemiBold,
+    AnekLatin_400Regular,
+    AnekLatin_500Medium,
+    AnekLatin_600SemiBold,
   });
   const [booted, setBooted] = useState(false);
 

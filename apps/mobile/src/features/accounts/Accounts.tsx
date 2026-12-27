@@ -1,5 +1,4 @@
 import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TabScreen } from '@/app/navigation';
 import { useAccounts, useVpas } from '@/data/queries';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -7,11 +6,9 @@ import { Group, Heading, Monogram, Row } from '@/ui/Bits';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
 import { Failure, Skeleton } from '@/ui/States';
-import { TAB_SPACE } from '@/ui/TabBar';
 
 export function Accounts({ navigation }: TabScreen<'Accounts'>) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const accounts = useAccounts();
   const vpas = useVpas();
   const primary = vpas.data?.find((vpa) => vpa.isPrimary);
@@ -36,7 +33,7 @@ export function Accounts({ navigation }: TabScreen<'Accounts'>) {
         <Row
           leading={
             <View style={styles.add}>
-              <Icon name="plus" color={theme.muted} />
+              <Icon name="plus" color={theme.ink} />
             </View>
           }
           title="Link another account"
@@ -61,7 +58,6 @@ export function Accounts({ navigation }: TabScreen<'Accounts'>) {
           onPress={() => navigation.navigate('UpiIds')}
         />
       </Group>
-      <View style={{ height: TAB_SPACE + insets.bottom - 32 }} />
     </Page>
   );
 }

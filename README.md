@@ -133,24 +133,27 @@ simulation: payments stay in test mode.
 
 ## Design
 
-The interface is graphite and paper; colour belongs to the artwork. Controls, lists and amounts use one ink, one grey
-and a hairline, so the amount is always the loudest thing on the screen. Raised surfaces are lit softly from above. The
-only coloured control is the slider that sends money.
+One idea runs through the app, called **Line**: a line runs from you to the person you pay, and people and amounts hang
+from it, as Hindi letters hang from their headline. The same line shows what happened to the money.
 
-The artwork is one rendered 3D set: a milled rupee coin, satin ribbons for the “in motion” idea, a payment code, a
-padlock and a phone with its SIM. The same coin turns while a payment is on its way and lands with its result. Colour
-carries meaning there: green means confirmed (a checked name, or a payment that went through), waiting is marigold,
-returned money is blue, and a failure drains to grey rather than shouting in red. The pictures live in
-`apps/mobile/assets/art`; the Blender scripts that make them are in `design/art`.
+| Payment  | The line                               |
+| -------- | -------------------------------------- |
+| Sending  | Sets off towards the other side        |
+| Paid     | Reaches the other side and turns green |
+| Pending  | Stops partway                          |
+| Not paid | Breaks, in red                         |
+| Returned | Draws back to you                      |
 
-The brand colours are **paper** `#FBF9F6`, **marigold** `#FFB21E`, **vermilion** `#FA4F26`, **rani** `#FF8CCB` and
-**ink** `#141210`. Text contrast is tested at 4.5:1 or better in both themes. Type is Geist.
+**Marigold** `#FFB000` is for the main action only, with **ink** `#17150F` for text and the line. Green means paid or
+money in, red means failure or danger, and words always say the same thing. Text contrast is tested at 4.5:1 or better
+in both themes. Type is Anek and icons are Phosphor. Every colour, corner and line weight is in
+`apps/mobile/src/theme/tokens.ts`, and `design/icon/make.js` draws the app icons.
 
 ### Touch, sound and common sense
 
 Each kind of event has its own feel: a key, a choice, a detent on the slider, the point where letting go approves, and
 each result. The sounds are original (`design/sound/make.py`) and few: a code read, a payment leaving, and how it
-landed. Result sound and touch arrive with the badge on the coin. Both can be turned off under You, Look and feel.
+landed. Result sound and touch arrive when the line does. Both can be turned off under You, Look and feel.
 
 The app also looks out for the person paying:
 

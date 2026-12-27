@@ -26,11 +26,10 @@ async function setUp(person: RegExp, bank: RegExp, account: RegExp) {
 }
 
 async function pay(payee: RegExp, keys: string) {
-  await press('Send');
+  await press('Pay someone new');
   await act(async () => void fireEvent.changeText(await screen.findByPlaceholderText('Name or UPI ID'), payee.source));
   await press(payee);
   for (const key of keys) await press(key);
-  await press('Review');
   await press(/^Pay ₹/);
   const slider = await screen.findByTestId('slide-to-approve');
   await act(async () => void fireEvent(slider, 'accessibilityAction', { nativeEvent: { actionName: 'activate' } }));
@@ -50,15 +49,15 @@ it('goes from first launch to a labelled test receipt', async () => {
   await pay(/Tara Kulkarni/, '250');
   await see('Paid');
   await see('Test payment. No real money moved.');
-  await press('See details');
-  await see('Test reference, not a real bank reference');
+  await see('Test reference');
+  await see('tara@rupezatest');
   expect((await simulator!.checkBalance('acc-saffron-4821')).available).toBe(48_000_00);
 });
 
 it('never shows success while a payment is unresolved', async () => {
   await setUp(...AAROHI);
   await pay(/Night Owl/, '180');
-  await see('Still going through');
+  await see('Checking with your bank');
   expect(screen.queryByText('Paid')).toBeNull();
   await waitFor(() => expect(screen.getAllByRole('button', { name: 'Check again' })[0]).toBeEnabled());
 });
@@ -66,10 +65,10 @@ it('never shows success while a payment is unresolved', async () => {
 it('settles a timeout as not charged once the bank answers', async () => {
   await setUp(...AAROHI);
   await pay(/Hilltop/, '500');
-  await see('Still going through');
+  await see('Checking with your bank');
   await waitFor(() => expect(screen.getAllByRole('button', { name: 'Check again' })[0]).toBeEnabled());
   await press('Check again');
-  await see('Payment failed');
+  await see('Not paid');
   await see('The bank never received it. Nothing was taken.');
 });
 
@@ -77,7 +76,7 @@ it('explains when there is not enough money', async () => {
   await setUp(/55500 00002/, /Neem/, /2214/);
   await see('Nothing here yet');
   await pay(/Tara Kulkarni/, '41');
-  await see('Payment failed');
+  await see('Not paid');
   await see(/isn’t enough money/);
 });
 
@@ -86,10 +85,9 @@ it('asks before paying the same person the same amount twice', async () => {
   await pay(/Tara Kulkarni/, '9');
   await see('Paid');
   await press('Done');
-  await press('Send');
+  await press('Pay someone new');
   await press(/Tara Kulkarni/);
   await press('9');
-  await press('Review');
   await press(/^Pay ₹9/);
   await see('Pay Tara Kulkarni again?');
 });

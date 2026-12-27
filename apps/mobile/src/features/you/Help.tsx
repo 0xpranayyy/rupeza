@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
 import { useTheme } from '@/theme/ThemeProvider';
+import { GUTTER } from '@/theme/tokens';
 import { Group, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
@@ -56,7 +57,7 @@ export function Help({ navigation }: RootScreen<'Help'>) {
                 onPress={() => setOpen(shown ? null : question)}
                 trailing={
                   <View style={{ transform: [{ rotate: shown ? '45deg' : '0deg' }] }}>
-                    <Icon name="plus" color={theme.ink} size={22} />
+                    <Icon name="plus" color={theme.ink} />
                   </View>
                 }
               />
@@ -74,5 +75,5 @@ export function Help({ navigation }: RootScreen<'Help'>) {
 }
 
 const styles = StyleSheet.create({
-  answer: { paddingHorizontal: 18, paddingBottom: 18 },
+  answer: { paddingHorizontal: GUTTER, paddingBottom: 18 },
 });

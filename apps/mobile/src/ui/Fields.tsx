@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER } from '@/theme/tokens';
+import { GUTTER, RADIUS } from '@/theme/tokens';
 import { haptic } from '@/data/haptics';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
-import { RoundButton } from './Button';
+import { IconButton } from './Button';
 import { FONT, Text } from './Text';
 
 interface FieldProps extends TextInputProps {
@@ -39,7 +39,7 @@ export function Field({
       <View
         style={[
           styles.box,
-          { backgroundColor: theme.surface, borderColor: error ? theme.negative : focused ? theme.muted : theme.edge },
+          { backgroundColor: theme.soft, borderColor: error ? theme.negative : focused ? theme.ink : theme.soft },
         ]}
       >
         {icon ? <Icon name={icon} color={theme.muted} size={22} /> : null}
@@ -66,13 +66,7 @@ export function Field({
         />
         {suffix ??
           (value && onChangeText && icon === 'search' ? (
-            <RoundButton
-              icon="close"
-              label="Clear search"
-              size={32}
-              fill={theme.sunken}
-              onPress={() => onChangeText('')}
-            />
+            <IconButton icon="close" label="Clear search" size={36} onPress={() => onChangeText('')} />
           ) : null)}
       </View>
       {error ? (
@@ -123,10 +117,7 @@ export function Choices<T extends string>({
               onChange(option.value);
             }}
             hitSlop={{ top: 4, bottom: 4 }}
-            style={[
-              styles.choice,
-              { backgroundColor: on ? theme.ink : theme.surface, borderColor: on ? theme.ink : theme.edge },
-            ]}
+            style={[styles.choice, { backgroundColor: on ? theme.ink : theme.soft }]}
           >
             <Text
               variant="small"
@@ -149,16 +140,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    minHeight: 54,
-    borderRadius: 27,
+    minHeight: 56,
+    borderRadius: RADIUS.control,
     borderCurve: 'continuous',
-    borderWidth: 1,
-    paddingHorizontal: 20,
+    borderWidth: 1.5,
+    paddingHorizontal: 16,
   },
-  input: { flex: 1, fontFamily: FONT.medium, fontSize: 16.5, letterSpacing: -0.2, paddingVertical: 12, minWidth: 0 },
+  input: { flex: 1, fontFamily: FONT.medium, fontSize: 18, paddingVertical: 12, minWidth: 0 },
   noRing: Platform.select({ web: { outlineStyle: 'none' } as object, default: {} }),
   choices: { flexGrow: 0, flexShrink: 0 },
   choiceText: { fontFamily: FONT.medium },
   choicesInner: { gap: 8, paddingHorizontal: GUTTER, paddingVertical: 4 },
-  choice: { minHeight: 40, borderRadius: 20, borderWidth: 1, paddingHorizontal: 15, justifyContent: 'center' },
+  choice: { minHeight: 40, borderRadius: RADIUS.control, paddingHorizontal: 15, justifyContent: 'center' },
 });

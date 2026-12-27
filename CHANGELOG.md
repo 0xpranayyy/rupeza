@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Rebuilt every screen in the Line design, light and dark, with a new logo and app icons.
+- Paying takes one tap fewer: amount, verified name, note and account are on one screen.
+- The result screen is now the full receipt, with sharing one tap away. Failed payments offer Try again.
+- Receipts carry the full date instead of "Today".
+- Pending payments now say "Checking with your bank" and ask people not to pay again yet.
+- Long names, long amounts and small phones no longer push keypad keys off the screen.
 - Fixed a payment approved on the bank's PIN screen being recorded as failed. This path is not in use yet, so no real
   payment was affected.
 - Fixed the same path saying "not sent" when the network dropped after the PIN. It now says the payment is pending.

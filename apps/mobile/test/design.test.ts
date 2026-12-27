@@ -1,42 +1,40 @@
-import { TEST_PAYEES } from '@rupeza/core';
+import { formatPaise, paise, type PaymentStatus } from '@rupeza/core';
 import { contrast } from '@/theme/color';
-import { themes, toneForVpa, TONES } from '@/theme/tokens';
-import { STATUS_BADGE } from '@/ui/StatusCoin';
+import { BRAND, themes } from '@/theme/tokens';
+import { lineFor, statusColor } from '@/ui/Line';
+import { fitAmount } from '@/ui/Money';
 import { typeAmount } from '@/ui/Keypad';
-import { formatDay, formatTime } from '@/data/time';
+import { formatDay, formatStamp, formatTime } from '@/data/time';
 
 describe.each(Object.values(themes))('$name theme', (theme) => {
-  it('keeps every text colour readable on its ground', () => {
-    const pairs: [string, string, string][] = [
-      ['ink', theme.ink, theme.background],
-      ['muted', theme.muted, theme.background],
-      ['muted on sunken', theme.muted, theme.sunken],
-      ['muted on surface', theme.muted, theme.surface],
-      ['positive', theme.positive, theme.background],
-      ['waiting', theme.waiting, theme.background],
-      ['negative on sunken', theme.negative, theme.sunken],
-    ];
-    for (const [name, tone] of Object.entries(TONES)) pairs.push([`${name} initials`, tone.text, tone.base]);
-    pairs.push(['ink on lit', theme.ink, theme.lit], ['negative on lit', theme.negative, theme.lit]);
-    pairs.push(
-      ['main button', theme.background, theme.solid[0]],
-      ['main button foot', theme.background, theme.solid[1]],
+  it('keeps every text colour readable on every ground', () => {
+    const { ink, muted, positive, negative } = theme;
+    const weak = Object.entries({ ink, muted, positive, negative }).flatMap(([name, color]) =>
+      [theme.background, theme.soft].filter((ground) => contrast(color, ground) < 4.5).map((ground) => [name, ground]),
     );
-    pairs.push(['ink on sunken', theme.ink, theme.sunken]);
-    pairs.push(['negative on surface', theme.negative, theme.surface]);
-    pairs.push(['negative on background', theme.negative, theme.background]);
-    pairs.push(['waiting on sunken', theme.waiting, theme.sunken]);
-    pairs.push(['positive on surface', theme.positive, theme.surface]);
-    pairs.push(['waiting on surface', theme.waiting, theme.surface]);
-    const weak = pairs.filter(([, text, ground]) => contrast(text, ground) < 4.5).map(([label]) => label);
     expect(weak).toEqual([]);
+    expect(contrast(BRAND.ink, BRAND.marigold)).toBeGreaterThan(7);
+  });
+  it('uses green only for paid and red only for failed', () => {
+    const all: PaymentStatus[] = ['CREATED', 'AWAITING_PIN', 'PENDING', 'SUCCESS', 'FAILED', 'DECLINED', 'REVERSED'];
+    const colored = (color: string) => all.filter((status) => statusColor(theme, status) === color);
+    expect(colored(theme.positive)).toEqual(['SUCCESS']);
+    expect(colored(theme.negative)).toEqual(['FAILED', 'DECLINED']);
   });
 });
 
-it('reserves green for things that are confirmed', () => {
-  const green = STATUS_BADGE.SUCCESS.fill;
-  expect(Object.entries(STATUS_BADGE).filter(([, badge]) => badge.fill === green)).toHaveLength(1);
-  expect(TEST_PAYEES.map((payee) => TONES[toneForVpa(payee.vpa)].base)).not.toContain(green);
+it('completes the line only when money has arrived', () => {
+  expect(lineFor('SUCCESS')).toBe('paid');
+  for (const status of ['CREATED', 'AWAITING_PIN', 'PENDING', 'FAILED', 'DECLINED', 'REVERSED'] as const)
+    expect(lineFor(status)).not.toBe('paid');
+});
+
+it('shrinks long amounts until they fit', () => {
+  expect(fitAmount('₹40', 350, 96)).toBe(96);
+  // ₹99,99,999.99 on the narrowest phone we support.
+  const size = fitAmount(formatPaise(paise(99_99_999_99)), 280, 96);
+  expect(size).toBeGreaterThan(40);
+  expect(size).toBeLessThan(62);
 });
 
 it('types only valid rupee amounts', () => {
@@ -57,4 +55,8 @@ it('names days the way people do', () => {
   expect(formatDay(new Date(2026, 0, 11).getTime(), now)).toBe('Sunday');
   expect(formatDay(new Date(2025, 11, 25).getTime(), now)).toBe('25 Dec 2025');
   expect([formatTime(now), formatTime(new Date(2026, 0, 1, 0, 0).getTime())]).toEqual(['9:05 am', '12:00 am']);
+});
+
+it('dates receipts in full, so they still make sense tomorrow', () => {
+  expect(formatStamp(new Date(2026, 11, 27, 18, 42).getTime())).toBe('27 Dec 2026, 6:42 pm');
 });

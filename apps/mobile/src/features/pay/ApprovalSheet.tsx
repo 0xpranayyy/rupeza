@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
+import { RADIUS } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Sheet } from '@/ui/Sheet';
@@ -27,8 +28,8 @@ export function ApprovalSheet({ visible, onClose, title, summary, approveLabel, 
   return (
     <Sheet visible={visible} onClose={busy ? () => undefined : onClose} title={title}>
       {summary}
-      <View style={[styles.note, { backgroundColor: theme.sunken }]}>
-        <Icon name="lock" color={theme.muted} />
+      <View style={[styles.note, { backgroundColor: theme.soft }]}>
+        <Icon name="lock" color={theme.ink} />
         <Text variant="small" style={styles.text}>
           This is a test approval. In the live app your bank’s own secure screen opens here for your UPI PIN. Don’t type
           your PIN anywhere in this build.
@@ -45,6 +46,6 @@ export function ApprovalSheet({ visible, onClose, title, summary, approveLabel, 
 }
 
 const styles = StyleSheet.create({
-  note: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: 24 },
+  note: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: RADIUS.control },
   text: { flex: 1 },
 });

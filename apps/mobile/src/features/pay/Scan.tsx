@@ -6,22 +6,21 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootScreen } from '@/app/navigation';
-import { Art } from '@/ui/Art';
 import { describeError, QR_ERRORS, type Message } from '@/data/copy';
 import { feedback } from '@/data/feedback';
 import { haptic } from '@/data/haptics';
 import { getProvider, simulator } from '@/providers';
 import { AlwaysDark } from '@/theme/ThemeProvider';
-import { GUTTER, themes } from '@/theme/tokens';
+import { BRAND, GUTTER, LINE, RADIUS, themes } from '@/theme/tokens';
 import { Row, TestBadge } from '@/ui/Bits';
-import { Button, RoundButton } from '@/ui/Button';
+import { Button, IconButton } from '@/ui/Button';
 import { Confirm, Sheet } from '@/ui/Sheet';
 import { OfflineBar } from '@/ui/Page';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 
 /** The camera ground stays dark in both themes so the code is the brightest thing on screen. */
-const DARK = { ground: themes.dark.background, raised: themes.dark.surface, text: themes.dark.ink };
+const DARK = { ground: themes.dark.background, raised: themes.dark.soft, text: themes.dark.ink };
 
 function Scanner({ navigation }: RootScreen<'Scan'>) {
   const insets = useSafeAreaInsets();
@@ -82,7 +81,7 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
         />
       ) : null}
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        <RoundButton
+        <IconButton
           icon="close"
           label="Close scanner"
           fill={DARK.raised}
@@ -100,7 +99,7 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
               {(['tl', 'tr', 'bl', 'br'] as const).map((corner) => (
                 <View
                   key={corner}
-                  style={[styles.corner, styles[corner], { borderColor: checking ? themes.dark.positive : DARK.text }]}
+                  style={[styles.corner, styles[corner], { borderColor: checking ? BRAND.marigold : DARK.text }]}
                 />
               ))}
               {checking ? <ActivityIndicator color={DARK.text} size="large" /> : null}
@@ -117,11 +116,10 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
           </>
         ) : permission ? (
           <View style={styles.ask}>
-            <Art name="payee" style={{ width, height: Math.min(width, height * 0.44) }} cover />
-            <Text variant="title" color={DARK.text} align="center">
+            <Text variant="title" color={DARK.text}>
               {broken ? 'The camera won’t open' : 'Let Rupeza see the code'}
             </Text>
-            <Text color={themes.dark.muted} align="center">
+            <Text color={themes.dark.muted}>
               {broken
                 ? 'Close other apps that use it, or pay with a UPI ID.'
                 : blocked
@@ -132,17 +130,9 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
               {broken ? (
                 <Button label="Try again" onPress={() => setBroken(false)} />
               ) : blocked && Platform.OS !== 'web' ? (
-                <Button
-                  label="Open Settings"
-
-                  onPress={() => void Linking.openSettings()}
-                />
+                <Button label="Open Settings" onPress={() => void Linking.openSettings()} />
               ) : (
-                <Button
-                  label="Allow camera"
-
-                  onPress={() => void requestPermission().catch(() => setBroken(true))}
-                />
+                <Button label="Allow camera" onPress={() => void requestPermission().catch(() => setBroken(true))} />
               )}
             </View>
           </View>
@@ -153,11 +143,11 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
 
       <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
         {granted ? (
-          <RoundButton
+          <IconButton
             icon="torch"
             label="Torch"
             selected={torch}
-            size={60}
+            size={58}
             fill={torch ? DARK.text : DARK.raised}
             color={torch ? DARK.ground : DARK.text}
             onPress={() => setTorch(!torch)}
@@ -172,10 +162,10 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
             style={styles.sample}
           />
         ) : null}
-        <RoundButton
+        <IconButton
           icon="at"
           label="Pay a UPI ID instead"
-          size={60}
+          size={58}
           fill={DARK.raised}
           color={DARK.text}
           onPress={() => navigation.replace('UpiId')}
@@ -230,27 +220,27 @@ export function Scan(props: RootScreen<'Scan'>) {
 const ARM = 38;
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: GUTTER - 4 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: GUTTER },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 22, paddingHorizontal: GUTTER },
   window: { alignItems: 'center', justifyContent: 'center' },
   corner: { position: 'absolute', width: ARM, height: ARM },
-  tl: { top: 0, left: 0, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 26 },
-  tr: { top: 0, right: 0, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 26 },
-  bl: { bottom: 0, left: 0, borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: 26 },
-  br: { bottom: 0, right: 0, borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: 26 },
+  tl: { top: 0, left: 0, borderTopWidth: LINE.wide, borderLeftWidth: LINE.wide },
+  tr: { top: 0, right: 0, borderTopWidth: LINE.wide, borderRightWidth: LINE.wide },
+  bl: { bottom: 0, left: 0, borderBottomWidth: LINE.wide, borderLeftWidth: LINE.wide },
+  br: { bottom: 0, right: 0, borderBottomWidth: LINE.wide, borderRightWidth: LINE.wide },
   hint: {
     backgroundColor: DARK.ground,
     paddingHorizontal: 18,
     paddingVertical: 9,
-    borderRadius: 22,
+    borderRadius: RADIUS.control,
     overflow: 'hidden',
   },
-  ask: { alignItems: 'center', gap: 8 },
-  askButton: { alignSelf: 'center', width: '100%', paddingHorizontal: GUTTER, paddingTop: 14 },
+  ask: { gap: 8, alignSelf: 'stretch' },
+  askButton: { paddingTop: 14 },
   bottom: {
     flexDirection: 'row',
     gap: 10,
-    paddingHorizontal: GUTTER - 4,
+    paddingHorizontal: GUTTER,
     alignItems: 'center',
     justifyContent: 'center',
   },

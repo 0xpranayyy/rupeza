@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { haptic } from '@/data/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
+import { RADIUS } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { Press } from './Press';
 import { FONT, Text } from './Text';
@@ -48,7 +49,7 @@ export function Keypad({
           style={[styles.key, compact && styles.compact]}
         >
           {key === 'back' ? (
-            <Icon name="backspace" color={theme.ink} size={25} />
+            <Icon name="backspace" color={theme.ink} size={27} />
           ) : (
             <Text variant="heading" color={theme.ink} maxFontSizeMultiplier={1.15} style={styles.digit}>
               {key}
@@ -62,7 +63,7 @@ export function Keypad({
 
 const styles = StyleSheet.create({
   pad: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 2 },
-  key: { width: '32%', height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center' },
-  compact: { height: 50 },
-  digit: { fontFamily: FONT.medium, fontSize: 28, lineHeight: 36, letterSpacing: 0 },
+  key: { width: '32%', height: 58, borderRadius: RADIUS.control, alignItems: 'center', justifyContent: 'center' },
+  compact: { height: 47 },
+  digit: { fontFamily: FONT.medium, fontSize: 29, lineHeight: 38, letterSpacing: 0 },
 });
