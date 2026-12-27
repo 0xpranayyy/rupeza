@@ -44,6 +44,7 @@ export const LANDING = 240;
 
 const RESULT: Record<PaymentStatus, [Sound, () => void]> = {
   CREATED: ['waiting', haptic.tap],
+  AWAITING_PIN: ['waiting', haptic.tap],
   PENDING: ['waiting', haptic.tap],
   SUCCESS: ['paid', haptic.success],
   FAILED: ['failed', haptic.error],

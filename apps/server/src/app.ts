@@ -29,6 +29,7 @@ const createBody = z.strictObject({
   note: z.string().max(80).optional(),
   allowDuplicate: z.boolean().optional(),
 });
+const beginBody = z.strictObject({ attempt: z.uuid() });
 const idParam = z.object({ id: z.uuid() });
 const keyHeader = z.string().regex(/^[\w-]{8,64}$/);
 const listQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(20), cursor: z.uuid().optional() });
@@ -131,6 +132,9 @@ export function buildApp(options: AppOptions) {
   });
   app.post('/v1/payments/:id/authorize', async (request) =>
     view(await payments.authorize(user(request).id, idParam.parse(request.params).id)),
+  );
+  app.post('/v1/payments/:id/begin', async (request) =>
+    view(payments.begin(user(request).id, idParam.parse(request.params).id, beginBody.parse(request.body).attempt)),
   );
   app.post('/v1/payments/:id/refresh', async (request) =>
     view(await payments.refresh(user(request).id, idParam.parse(request.params).id)),

@@ -54,6 +54,13 @@ with Juspay. Some pages are two to three years old.
 | `Z9`          | Insufficient funds               | `FAILED`                                 |
 | Anything else | Failed                           | `FAILED`                                 |
 
+### Order of a live payment
+
+1. `POST /v1/payments` creates it. Nothing has been sent.
+2. `POST /v1/payments/:id/begin` marks it `AWAITING_PIN`. The app may open the PIN screen only after this succeeds.
+3. The SDK collects the PIN and sends the payment.
+4. `POST /v1/payments/:id/refresh` asks the bank. A webhook does the same if the app never comes back.
+
 ## Things that will affect the product
 
 - **iOS 17 or later** for new users, with Apple's UPI Device Validation entitlement and NPCI whitelisting. Start early.
@@ -84,4 +91,7 @@ Questions to send Juspay:
 3. Can you send the install, initiate and process code samples? The React Native pages answer “Failed to fetch snippet”.
 4. How are webhooks authenticated, and is there a sandbox webhook simulator?
 5. Which test bank accounts, SIMs and phone numbers does the sandbox accept, and does it use real SMS binding?
-6. What do the sandbox, integration support, QA and production cost, and how long does each usually take?
+6. When someone cancels on the PIN screen, what does the status API answer, and how soon is it final? We show the payment
+   as pending until then.
+7. Do status checks made in reply to your webhooks count towards NPCI's limits?
+8. What do the sandbox, integration support, QA and production cost, and how long does each usually take?

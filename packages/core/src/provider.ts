@@ -112,6 +112,10 @@ export interface UpiProvider {
   listFrequentPayees(): Promise<VerifiedPayee[]>;
 
   initiatePayment(request: PaymentRequest): Promise<Payment>;
+  /**
+   * Rejects only when nothing can have been sent, or with NETWORK_TIMEOUT when that is unknown and
+   * `getTransaction` has the latest. Once a PIN screen has opened it must resolve, as PENDING if need be.
+   */
   authorizePayment(paymentId: string): Promise<Payment>;
   /** Asks the authority. Never answers from what the app last believed. */
   refreshPayment(paymentId: string): Promise<Payment>;

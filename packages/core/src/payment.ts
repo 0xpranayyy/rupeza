@@ -1,6 +1,10 @@
 import type { Paise } from './money';
 
-export type PaymentStatus = 'CREATED' | 'PENDING' | 'SUCCESS' | 'FAILED' | 'DECLINED' | 'REVERSED';
+/**
+ * AWAITING_PIN is written before the bank's PIN screen opens. From that moment only the bank can say
+ * how the payment ended: Rupeza may no longer decide by itself that it failed.
+ */
+export type PaymentStatus = 'CREATED' | 'AWAITING_PIN' | 'PENDING' | 'SUCCESS' | 'FAILED' | 'DECLINED' | 'REVERSED';
 
 export type FailureReason =
   | 'INSUFFICIENT_FUNDS'
@@ -37,7 +41,8 @@ export interface Payment {
  * failure into a success, or reopen a settled payment.
  */
 const NEXT: Record<PaymentStatus, readonly PaymentStatus[]> = {
-  CREATED: ['PENDING', 'SUCCESS', 'FAILED', 'DECLINED'],
+  CREATED: ['AWAITING_PIN', 'PENDING', 'SUCCESS', 'FAILED', 'DECLINED'],
+  AWAITING_PIN: ['PENDING', 'SUCCESS', 'FAILED', 'DECLINED', 'REVERSED'],
   PENDING: ['SUCCESS', 'FAILED', 'DECLINED', 'REVERSED'],
   SUCCESS: ['REVERSED'],
   FAILED: [],
@@ -51,7 +56,12 @@ export function canTransition(from: PaymentStatus, to: PaymentStatus): boolean {
 
 /** Settled means the app may stop asking. SUCCESS can still be reversed later by the bank. */
 export function isSettled(status: PaymentStatus): boolean {
-  return status !== 'CREATED' && status !== 'PENDING';
+  return status !== 'CREATED' && !isInFlight(status);
+}
+
+/** Money may have moved and the outcome is not known yet. */
+export function isInFlight(status: PaymentStatus): boolean {
+  return status === 'AWAITING_PIN' || status === 'PENDING';
 }
 
 /** Applies a status, or returns the same payment untouched when the move is illegal or a repeat. */

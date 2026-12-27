@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fixed a payment approved on the bank's PIN screen being recorded as failed. This path is not in use yet, so no real
+  payment was affected.
+- Fixed the same path saying "not sent" when the network dropped after the PIN. It now says the payment is pending.
+- A PIN screen opens once per payment, even with quick taps or a second phone.
+- The server limits status checks to three per payment, 90 seconds apart, and flags payments that stay open.
+- Payment history can no longer be changed or deleted in the database.
+- Chose the name Rupeza and the "Line" design direction. Added `docs/DECISIONS.md`.
 - Added `docs/COMPLIANCE.md`: the rules that apply to a UPI app, how far each was checked, and who must answer the rest.
 - Started this changelog.
 

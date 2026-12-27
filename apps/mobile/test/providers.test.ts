@@ -6,24 +6,57 @@ import type { PaymentsApi } from '@/providers/juspay/PaymentsApi';
 const payment = (status: string) => ({ id: 'p1', status }) as Payment;
 
 describe('live adapter boundary', () => {
-  it('reports what the backend says, whatever the SDK did', async () => {
+  const setup = (overrides: object, collect: () => Promise<void> = async () => undefined) => {
     const api = {
-      get: async () => payment('CREATED'),
+      get: jest.fn(async () => payment('CREATED')),
+      begin: jest.fn(async () => payment('AWAITING_PIN')),
       refresh: jest.fn(async () => payment('PENDING')),
-    } as unknown as PaymentsApi;
-    const crashed = {
-      collectAuthorization: async () => Promise.reject(new Error('dismissed')),
-    } as unknown as TpapBridge;
-    const finished = { collectAuthorization: async () => undefined } as unknown as TpapBridge;
-    expect((await new JuspayUpiProvider(crashed, api).authorizePayment('p1')).status).toBe('PENDING');
-    expect((await new JuspayUpiProvider(finished, api).authorizePayment('p1')).status).toBe('PENDING');
-    expect(api.refresh).toHaveBeenCalledTimes(2);
-  });
-  it('never opens the PIN screen again for a payment already on its way', async () => {
-    const collectAuthorization = jest.fn();
-    const api = { get: async () => payment('PENDING') } as unknown as PaymentsApi;
-    const provider = new JuspayUpiProvider({ collectAuthorization } as unknown as TpapBridge, api);
+      ...overrides,
+    };
+    const collectAuthorization = jest.fn(collect);
+    const provider = new JuspayUpiProvider(
+      { collectAuthorization } as unknown as TpapBridge,
+      api as unknown as PaymentsApi,
+      () => 'attempt-1',
+    );
+    return { api, collectAuthorization, provider };
+  };
+  it.each([
+    ['finishes', async () => undefined],
+    ['crashes', async () => Promise.reject(new Error('dismissed'))],
+  ])('reports what the backend says when the PIN screen %s', async (_name, collect) => {
+    const { api, provider } = setup({}, collect);
     expect((await provider.authorizePayment('p1')).status).toBe('PENDING');
+    expect(api.refresh).toHaveBeenCalledTimes(1);
+  });
+  it('keeps the PIN screen shut unless the backend has recorded the start', async () => {
+    const { collectAuthorization, provider } = setup({
+      begin: async () => Promise.reject(new UpiError('OFFLINE')),
+    });
+    await expect(provider.authorizePayment('p1')).rejects.toMatchObject({ code: 'OFFLINE' });
+    expect(collectAuthorization).not.toHaveBeenCalled();
+  });
+  it('says pending, never not sent, when the network dies after the PIN', async () => {
+    const { provider } = setup({ refresh: async () => Promise.reject(new UpiError('OFFLINE')) });
+    expect((await provider.authorizePayment('p1')).status).toBe('PENDING');
+  });
+  it('opens the PIN screen once, however often approval is tapped', async () => {
+    const { collectAuthorization, provider } = setup({ get: async () => payment('AWAITING_PIN') });
+    await Promise.all([provider.authorizePayment('p1'), provider.authorizePayment('p1')]);
+    await provider.authorizePayment('p1');
+    expect(collectAuthorization).toHaveBeenCalledTimes(1);
+  });
+  it.each(['PENDING', 'SUCCESS'])('does not open it for a payment that is already %s', async (status) => {
+    const { collectAuthorization, provider } = setup({ get: async () => payment(status) });
+    expect((await provider.authorizePayment('p1')).status).toBe(status);
+    expect(collectAuthorization).not.toHaveBeenCalled();
+  });
+  it('asks for the outcome when another phone started the payment', async () => {
+    const { api, collectAuthorization, provider } = setup({
+      begin: async () => Promise.reject(new UpiError('ALREADY_STARTED')),
+    });
+    expect((await provider.authorizePayment('p1')).status).toBe('PENDING');
+    expect(api.refresh).toHaveBeenCalled();
     expect(collectAuthorization).not.toHaveBeenCalled();
   });
 });

@@ -1,9 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TEST_CODE } from '@rupeza/core';
 import { buildApp } from '../src/app';
 import { loadConfig } from '../src/config';
 import { openDb } from '../src/db';
 import { SimulatedGateway } from '../src/gateway';
+import type { PaymentRow } from '../src/payments';
 import { signWebhook } from '../src/webhook';
 
 const SECRET = 'test-secret-that-is-long-enough-for-hmac';
@@ -12,6 +14,7 @@ const MINUTE = 60_000;
 describe('server', () => {
   let time: number;
   let gateway: SimulatedGateway;
+  let db: ReturnType<typeof openDb>;
   let built: ReturnType<typeof buildApp>;
   let access: string;
   let refresh: string;
@@ -67,11 +70,14 @@ describe('server', () => {
     });
   };
 
+  const rowOf = (id: string) => (built.payments as unknown as { row(id: string): PaymentRow }).row(id);
+
   beforeEach(async () => {
     time = Date.UTC(2026, 0, 15);
     gateway = new SimulatedGateway();
+    db = openDb(':memory:');
     built = buildApp({
-      db: openDb(':memory:'),
+      db,
       gateway,
       webhookSecret: SECRET,
       now: () => time,
@@ -193,15 +199,24 @@ describe('server', () => {
       };
       expect((await call('POST', `/v1/payments/${payment.id}/refresh`)).body.status).toBe('PENDING');
     });
-    it('backs off, then flags a payment that never settles', async () => {
-      await pay('nightowl.meds', 18000);
-      expect((await built.payments.reconcile()).checked).toBe(0);
-      for (let i = 0; i < 12; i++) {
-        time += 61 * MINUTE;
-        expect((await built.payments.reconcile()).checked).toBe(1);
+    it('asks three times at most, 90 seconds apart, then flags the payment for a person', async () => {
+      const { id } = await pay('nightowl.meds', 18000);
+      let asked = 0;
+      const status = gateway.status.bind(gateway);
+      gateway.status = async (paymentId) => (asked++, status(paymentId));
+      const refresh = () => call('POST', `/v1/payments/${id}/refresh`);
+      await Promise.all([refresh(), refresh(), built.payments.reconcile()]);
+      expect(asked).toBe(0);
+      for (const expected of [1, 2, 3, 3, 3]) {
+        time += 90_000;
+        await Promise.all([refresh(), refresh(), built.payments.reconcile()]);
+        expect(asked).toBe(expected);
       }
-      const [row] = built.payments.list(await lookupUser(), 1).items;
-      expect(row).toMatchObject({ status: 'PENDING', needs_attention: 1 });
+      expect(rowOf(id)).toMatchObject({ status: 'PENDING', needs_attention: 1, next_check_at: null });
+      // The bank's own message still settles it.
+      gateway.status = async () => ({ status: 'SUCCESS' });
+      await webhook({ eventId: 'late', paymentId: id });
+      expect(rowOf(id).status).toBe('SUCCESS');
     });
     it('expires intents nobody approved', async () => {
       const { body } = await create('tara', 5000);
@@ -214,11 +229,64 @@ describe('server', () => {
       });
       expect(gateway.submissions).toBe(0);
     });
-    const lookupUser = async () => {
-      access = (await signIn('5550000001')).accessToken;
-      const row = (await call('GET', '/v1/payments?limit=1')).body.items[0];
-      return (built.payments as unknown as { row(id: string): { user_id: string } }).row(row.id).user_id;
+  });
+
+  describe('when the bank’s own PIN screen takes the payment', () => {
+    const begin = (id: string, attempt = randomUUID()) => call('POST', `/v1/payments/${id}/begin`, { attempt });
+    const answer = (status: 'SUCCESS' | 'PENDING' | 'FAILED') => {
+      gateway.status = async () => ({ status });
     };
+    it('shows paid as soon as the bank says so', async () => {
+      const { id } = (await create('tara', 5000)).body;
+      expect((await begin(id)).body.status).toBe('AWAITING_PIN');
+      answer('SUCCESS');
+      expect((await call('POST', `/v1/payments/${id}/refresh`)).body.status).toBe('SUCCESS');
+    });
+    it('never expires a payment whose PIN screen opened, even if the app was killed', async () => {
+      const { id } = (await create('tara', 5000)).body;
+      await begin(id);
+      answer('PENDING');
+      for (let i = 0; i < 20; i++) {
+        time += 10 * MINUTE;
+        await built.payments.reconcile();
+      }
+      expect(rowOf(id)).toMatchObject({ status: 'PENDING', needs_attention: 1 });
+      answer('SUCCESS');
+      await webhook({ eventId: 'e9', paymentId: id });
+      expect(rowOf(id).status).toBe('SUCCESS');
+    });
+    it('starts once: a repeat from the same attempt is fine, a second phone is refused', async () => {
+      const { id } = (await create('tara', 5000)).body;
+      const attempt = randomUUID();
+      const results = await Promise.all([begin(id, attempt), begin(id, attempt), begin(id)]);
+      expect(results.map((result) => result.status)).toEqual([200, 200, 409]);
+      expect(results[2]!.body.error.code).toBe('ALREADY_STARTED');
+    });
+    it('does not open for an intent that has expired', async () => {
+      const { id } = (await create('tara', 5000)).body;
+      time += 11 * MINUTE;
+      expect((await begin(id)).body).toMatchObject({ status: 'FAILED', reason: 'EXPIRED' });
+    });
+    it('believes the bank over the record when a payment was never started here', async () => {
+      const { id } = (await create('tara', 5000)).body;
+      answer('SUCCESS');
+      await webhook({ eventId: 'e10', paymentId: id });
+      expect(rowOf(id).status).toBe('SUCCESS');
+    });
+    it('flags a closed payment the bank contradicts', async () => {
+      const { id } = await pay('copper.kettle', 3000);
+      expect(rowOf(id)).toMatchObject({ status: 'FAILED', needs_attention: 0 });
+      answer('SUCCESS');
+      await webhook({ eventId: 'e11', paymentId: id });
+      expect(rowOf(id)).toMatchObject({ status: 'FAILED', needs_attention: 1 });
+    });
+  });
+
+  it('refuses to change or delete payment history', async () => {
+    await pay('tara', 5000);
+    expect(() => db.exec("UPDATE payment_events SET status = 'FAILED'")).toThrow(/cannot be changed/);
+    expect(() => db.exec('DELETE FROM payment_events')).toThrow(/cannot be deleted/);
+    expect(() => db.exec('DELETE FROM payments')).toThrow(/cannot be deleted/);
   });
 
   describe('webhooks', () => {

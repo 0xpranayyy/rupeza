@@ -18,6 +18,7 @@ const KNOWN: ReadonlySet<string> = new Set<UpiErrorCode>([
   'LIMIT_EXCEEDED',
   'DUPLICATE_SUSPECTED',
   'IDEMPOTENCY_CONFLICT',
+  'ALREADY_STARTED',
   'PAYMENT_NOT_FOUND',
   'SESSION_EXPIRED',
 ]);
@@ -39,6 +40,9 @@ export class PaymentsApi {
   }
   authorize(id: string): Promise<Payment> {
     return this.send('POST', `/v1/payments/${encodeURIComponent(id)}/authorize`);
+  }
+  begin(id: string, attempt: string): Promise<Payment> {
+    return this.send('POST', `/v1/payments/${encodeURIComponent(id)}/begin`, { attempt });
   }
   refresh(id: string): Promise<Payment> {
     return this.send('POST', `/v1/payments/${encodeURIComponent(id)}/refresh`);

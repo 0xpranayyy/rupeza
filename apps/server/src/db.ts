@@ -35,7 +35,7 @@ export function openDb(path: string): Db {
       payee_vpa TEXT NOT NULL, payee_name TEXT NOT NULL, amount INTEGER NOT NULL CHECK (amount > 0),
       account_id TEXT NOT NULL, note TEXT,
       status TEXT NOT NULL, reason TEXT, bank_reference TEXT,
-      created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL,
+      attempt TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL,
       checks INTEGER NOT NULL DEFAULT 0, next_check_at INTEGER, needs_attention INTEGER NOT NULL DEFAULT 0,
       UNIQUE (user_id, idempotency_key)
     ) STRICT;
@@ -45,6 +45,14 @@ export function openDb(path: string): Db {
     CREATE TABLE IF NOT EXISTS payment_events (
       payment_id TEXT NOT NULL REFERENCES payments (id), status TEXT NOT NULL, source TEXT NOT NULL, at INTEGER NOT NULL
     ) STRICT;
+
+    -- What happened to a payment is only ever added to.
+    CREATE TRIGGER IF NOT EXISTS payment_events_fixed BEFORE UPDATE ON payment_events
+      BEGIN SELECT RAISE(ABORT, 'payment history cannot be changed'); END;
+    CREATE TRIGGER IF NOT EXISTS payment_events_kept BEFORE DELETE ON payment_events
+      BEGIN SELECT RAISE(ABORT, 'payment history cannot be deleted'); END;
+    CREATE TRIGGER IF NOT EXISTS payments_kept BEFORE DELETE ON payments
+      BEGIN SELECT RAISE(ABORT, 'payments cannot be deleted'); END;
 
     CREATE TABLE IF NOT EXISTS webhook_events (
       id TEXT PRIMARY KEY, payment_id TEXT NOT NULL, received_at INTEGER NOT NULL

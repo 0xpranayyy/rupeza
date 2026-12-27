@@ -1,4 +1,4 @@
-import { formatPaise, speakPaise, type Payment } from '@rupeza/core';
+import { formatPaise, isInFlight, speakPaise, type Payment } from '@rupeza/core';
 import { memo } from 'react';
 import { StyleSheet } from 'react-native';
 import { STATUS_LABEL } from '@/data/copy';
@@ -25,7 +25,7 @@ export const PaymentRow = memo(function PaymentRow({
       ? `${when}, ${payment.note}`
       : when
     : `${STATUS_LABEL[payment.status]}, ${when}`;
-  const moved = settled || payment.status === 'PENDING';
+  const moved = settled || isInFlight(payment.status);
   return (
     <Row
       leading={
@@ -47,7 +47,7 @@ export const PaymentRow = memo(function PaymentRow({
           color={
             received && settled
               ? theme.positive
-              : payment.status === 'PENDING'
+              : isInFlight(payment.status)
                 ? theme.waiting
                 : moved
                   ? theme.ink

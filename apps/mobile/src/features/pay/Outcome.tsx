@@ -1,4 +1,4 @@
-import { speakPaise, type PaymentStatus } from '@rupeza/core';
+import { isInFlight, speakPaise, type PaymentStatus } from '@rupeza/core';
 import { useEffect } from 'react';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, useReducedMotion, ZoomIn } from 'react-native-reanimated';
@@ -45,7 +45,7 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
       : payment
         ? describeOutcome(payment)
         : { title: '', body: '' };
-  const pending = progress.stage === 'known' && progress.payment.status === 'PENDING';
+  const pending = progress.stage === 'known' && isInFlight(progress.payment.status);
   const failed = status === 'FAILED' || status === 'DECLINED';
   const coin = short ? 118 : Math.min(196, height * 0.23);
 

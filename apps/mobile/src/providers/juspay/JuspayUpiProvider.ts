@@ -1,17 +1,18 @@
-import type {
-  Balance,
-  Bank,
-  BindingStep,
-  DiscoveredAccount,
-  IssueCategory,
-  LinkedAccount,
-  Payment,
-  PaymentRequest,
-  SupportTicket,
-  TransactionQuery,
-  UpiProvider,
-  VerifiedPayee,
-  Vpa,
+import {
+  toUpiError,
+  type Balance,
+  type Bank,
+  type BindingStep,
+  type DiscoveredAccount,
+  type IssueCategory,
+  type LinkedAccount,
+  type Payment,
+  type PaymentRequest,
+  type SupportTicket,
+  type TransactionQuery,
+  type UpiProvider,
+  type VerifiedPayee,
+  type Vpa,
 } from '@rupeza/core';
 import type { PaymentsApi } from './PaymentsApi';
 
@@ -53,9 +54,15 @@ export interface TpapBridge {
 export class JuspayUpiProvider implements UpiProvider {
   readonly mode = 'live' as const;
 
+  private readonly attempts = new Map<string, string>();
+  private readonly running = new Map<string, Promise<Payment>>();
+  private readonly opened = new Set<string>();
+
   constructor(
     private readonly sdk: TpapBridge,
     private readonly payments: PaymentsApi,
+    /** Makes a random UUID. Passed in so this file needs no native module. */
+    private readonly newAttempt: () => string,
   ) {}
 
   isDeviceBound = () => this.sdk.isDeviceBound();
@@ -83,15 +90,46 @@ export class JuspayUpiProvider implements UpiProvider {
    * be tampered with or cut short, so the backend asks the bank side and its
    * answer is the only one shown.
    */
-  async authorizePayment(paymentId: string) {
-    const payment = await this.payments.get(paymentId);
-    if (payment.status !== 'CREATED') return payment;
-    try {
-      await this.sdk.collectAuthorization(payment);
-    } catch {
-      // A crash or dismissal in the secure component does not prove the payment stopped.
+  authorizePayment(paymentId: string): Promise<Payment> {
+    // A second tap joins the first. It must not open another PIN screen, or ask the bank while one is open.
+    let running = this.running.get(paymentId);
+    if (!running) {
+      running = this.authorize(paymentId).finally(() => this.running.delete(paymentId));
+      this.running.set(paymentId, running);
     }
-    return this.payments.refresh(paymentId);
+    return running;
+  }
+
+  private async authorize(paymentId: string): Promise<Payment> {
+    const payment = await this.payments.get(paymentId);
+    if (payment.status !== 'CREATED' && payment.status !== 'AWAITING_PIN') return payment;
+
+    const attempt = this.attempts.get(paymentId) ?? this.newAttempt();
+    this.attempts.set(paymentId, attempt);
+    if (!this.opened.has(paymentId)) {
+      let begun: Payment;
+      try {
+        // The backend must know before the PIN screen opens. If this fails, it stays shut and nothing is sent.
+        begun = await this.payments.begin(paymentId, attempt);
+      } catch (error) {
+        if (toUpiError(error).code !== 'ALREADY_STARTED') throw error;
+        // Another phone, or this one before a restart, got further. It may have paid.
+        return this.outcome(payment);
+      }
+      if (begun.status !== 'AWAITING_PIN') return begun;
+      this.opened.add(paymentId);
+      try {
+        await this.sdk.collectAuthorization(begun);
+      } catch {
+        // A crash or dismissal in the secure component does not prove the payment stopped.
+      }
+    }
+    return this.outcome(payment);
+  }
+
+  /** After a PIN screen may have opened, losing the network means "unknown", never "not sent". */
+  private outcome(payment: Payment): Promise<Payment> {
+    return this.payments.refresh(payment.id).catch(() => ({ ...payment, status: 'PENDING' as const }));
   }
 
   refreshPayment = (paymentId: string) => this.payments.refresh(paymentId);

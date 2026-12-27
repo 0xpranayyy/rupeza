@@ -41,6 +41,7 @@ const ERRORS: Record<UpiErrorCode, Message> = {
   SELF_PAYMENT: { title: 'That’s your own UPI ID', body: 'Choose someone else to pay.' },
   INVALID_AMOUNT: { title: 'Enter at least ₹1', body: 'Payments start at ₹1.' },
   LIMIT_EXCEEDED: { title: 'Above the limit', body: 'One payment can be at most ₹1,00,000.' },
+  ALREADY_STARTED: { title: 'Already started', body: 'Check its status before paying again.' },
   DUPLICATE_SUSPECTED: { title: 'Pay again?', body: 'You just paid them the same amount.' },
   IDEMPOTENCY_CONFLICT: { title: 'This payment changed', body: 'Go back and start it again. Nothing was sent.' },
   PAYMENT_NOT_FOUND: { title: 'Payment not found', body: 'It isn’t on this phone any more.' },
@@ -73,6 +74,7 @@ export const QR_ERRORS: Record<QrError, Message> = {
 
 export const STATUS_LABEL: Record<PaymentStatus, string> = {
   CREATED: 'Not approved',
+  AWAITING_PIN: 'Pending',
   PENDING: 'Pending',
   SUCCESS: 'Paid',
   FAILED: 'Failed',
@@ -97,6 +99,7 @@ export function describeOutcome(payment: Payment): Message {
       return payment.direction === 'RECEIVED'
         ? { title: 'Received', body: `From ${name}` }
         : { title: 'Paid', body: `${name} has the money.` };
+    case 'AWAITING_PIN':
     case 'PENDING':
       return {
         title: 'Still going through',

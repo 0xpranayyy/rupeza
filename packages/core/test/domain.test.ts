@@ -121,7 +121,7 @@ describe('payment state machine', () => {
   const settled: PaymentStatus[] = ['FAILED', 'DECLINED', 'REVERSED'];
   it('never leaves a closed state', () => {
     for (const from of settled)
-      for (const to of ['CREATED', 'PENDING', 'SUCCESS', ...settled] as PaymentStatus[])
+      for (const to of ['CREATED', 'AWAITING_PIN', 'PENDING', 'SUCCESS', ...settled] as PaymentStatus[])
         expect(canTransition(from, to)).toBe(false);
     expect(canTransition('SUCCESS', 'FAILED')).toBe(false);
     expect(canTransition('SUCCESS', 'REVERSED')).toBe(true);

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   canTransition,
   cleanText,
+  isInFlight,
   isSettled,
   MAX_PAYMENT,
   MIN_PAYMENT,
@@ -15,9 +16,13 @@ import type { GatewayReply, PspGateway } from './gateway';
 
 const DUPLICATE_WINDOW = 2 * 60_000;
 const INTENT_LIFETIME = 10 * 60_000;
-const FIRST_CHECK_DELAY = 5_000;
-const MAX_CHECK_DELAY = 60 * 60_000;
-const ATTENTION_AFTER_CHECKS = 12;
+/** How long someone may take over their PIN before we ask the bank what happened. */
+const PIN_WAIT = 5 * 60_000;
+/**
+ * NPCI's reported limits on asking about one payment. Seen in news reports only, so the sponsor bank
+ * must confirm them: docs/COMPLIANCE.md. Answers the bank sends by itself do not count.
+ */
+export const STATUS_CHECKS = { max: 3, gap: 90_000 } as const;
 
 export interface PaymentRow {
   id: string;
@@ -29,6 +34,7 @@ export interface PaymentRow {
   amount: Paise;
   account_id: string;
   note: string | null;
+  attempt: string | null;
   status: PaymentStatus;
   reason: string | null;
   bank_reference: string | null;
@@ -79,7 +85,7 @@ export class PaymentService {
         const twin = this.db
           .prepare(
             `SELECT id FROM payments WHERE user_id = ? AND payee_vpa = ? AND amount = ? AND created_at > ?
-             AND status IN ('PENDING', 'SUCCESS') LIMIT 1`,
+             AND status IN ('AWAITING_PIN', 'PENDING', 'SUCCESS') LIMIT 1`,
           )
           .get(userId, vpa, input.amount, now - DUPLICATE_WINDOW);
         if (twin) throw new ApiError(409, 'DUPLICATE_SUSPECTED', 'You just paid this person the same amount.');
@@ -104,13 +110,7 @@ export class PaymentService {
 
     // PENDING is written before the gateway hears anything, so a crash here leaves a
     // payment for the reconciler and never one that looks unsent. Only one caller wins.
-    const claimed = this.db
-      .prepare(
-        "UPDATE payments SET status = 'PENDING', updated_at = ?, next_check_at = ? WHERE id = ? AND status = 'CREATED'",
-      )
-      .run(now, now + FIRST_CHECK_DELAY, id);
-    if (claimed.changes !== 1) return this.row(id)!;
-    this.record(id, 'PENDING', 'client', now);
+    if (!this.move(id, 'CREATED', 'PENDING', now + STATUS_CHECKS.gap)) return this.row(id)!;
 
     const reply = await this.ask((signal) =>
       this.gateway.submit({ id, payeeVpa: payment.payee_vpa, amount: payment.amount }, signal),
@@ -118,14 +118,30 @@ export class PaymentService {
     return reply ? this.apply(id, reply, 'gateway') : this.row(id)!;
   }
 
+  /**
+   * Records that the bank's PIN screen is about to open. The app may open it only if this succeeds, so
+   * no payment can leave a phone without a trace here. `attempt` lets one phone repeat a lost request;
+   * any other attempt is refused, because the first may already have paid.
+   */
+  begin(userId: string, id: string, attempt: string): PaymentRow {
+    const payment = this.owned(userId, id);
+    const now = this.now();
+    if (payment.status === 'AWAITING_PIN' && payment.attempt === attempt) return payment;
+    if (payment.status === 'CREATED' && now - payment.created_at > INTENT_LIFETIME)
+      return this.apply(id, { status: 'FAILED', reason: 'EXPIRED' }, 'client');
+    if (!this.move(id, 'CREATED', 'AWAITING_PIN', now + PIN_WAIT, attempt))
+      throw new ApiError(409, 'ALREADY_STARTED', 'This payment has already been started. Check its status.');
+    return this.row(id)!;
+  }
+
   get(userId: string, id: string): PaymentRow {
     return this.owned(userId, id);
   }
 
-  /** Asks the gateway whenever the outcome is still open. */
+  /** Asks the gateway while the outcome is open, as often as the limits allow. Otherwise answers from the record. */
   async refresh(userId: string, id: string): Promise<PaymentRow> {
-    const payment = this.owned(userId, id);
-    return payment.status === 'PENDING' ? this.check(id, 'gateway') : payment;
+    this.owned(userId, id);
+    return this.check(id, 'gateway');
   }
 
   list(userId: string, limit: number, cursor?: string): { items: PaymentRow[]; nextCursor?: string } {
@@ -155,7 +171,10 @@ export class PaymentService {
     if (!payment) return 'unknown';
     const seen = this.db.prepare('SELECT 1 FROM webhook_events WHERE id = ?').get(eventId);
     if (seen) return 'duplicate';
-    if (payment.status === 'PENDING' || payment.status === 'SUCCESS') await this.check(paymentId, 'webhook', true);
+    // Whatever we believed, the bank has something to say about this payment.
+    const reply = await this.ask((signal) => this.gateway.status(paymentId, signal));
+    if (!reply) throw new ApiError(503, 'GATEWAY_UNAVAILABLE', 'Status is unavailable. Redeliver later.', true);
+    this.apply(paymentId, reply, 'webhook');
     // Recorded last, so a failed check is retried when the sender redelivers.
     this.db
       .prepare('INSERT INTO webhook_events (id, payment_id, received_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING')
@@ -171,25 +190,51 @@ export class PaymentService {
       .all(now - INTENT_LIFETIME, batch) as { id: string }[];
     for (const { id } of stale) this.apply(id, { status: 'FAILED', reason: 'EXPIRED' }, 'reconciler');
     const due = this.db
-      .prepare("SELECT id FROM payments WHERE status = 'PENDING' AND next_check_at <= ? ORDER BY next_check_at LIMIT ?")
+      .prepare(
+        "SELECT id FROM payments WHERE status IN ('AWAITING_PIN', 'PENDING') AND next_check_at <= ? ORDER BY next_check_at LIMIT ?",
+      )
       .all(now, batch) as { id: string }[];
     let settled = 0;
     for (const { id } of due) if (isSettled((await this.check(id, 'reconciler')).status)) settled++;
     return { checked: due.length, settled, expired: stale.length };
   }
 
-  private async check(id: string, source: Source, mustAnswer = false): Promise<PaymentRow> {
+  private async check(id: string, source: Source): Promise<PaymentRow> {
+    const now = this.now();
+    // Asking about a payment whose PIN screen was open means that screen has closed, or never will.
+    this.move(id, 'AWAITING_PIN', 'PENDING', now);
+    // Counted before asking, so parallel requests cannot share one check or exceed the limit.
+    const allowed = this.db
+      .prepare(
+        `UPDATE payments SET checks = checks + 1, next_check_at = CASE WHEN checks + 1 < ? THEN ? END
+         WHERE id = ? AND status = 'PENDING' AND checks < ? AND next_check_at <= ?`,
+      )
+      .run(STATUS_CHECKS.max, now + STATUS_CHECKS.gap, id, STATUS_CHECKS.max, now);
+    if (allowed.changes !== 1) return this.row(id)!;
     const reply = await this.ask((signal) => this.gateway.status(id, signal));
-    if (!reply && mustAnswer)
-      throw new ApiError(503, 'GATEWAY_UNAVAILABLE', 'Status is unavailable. Redeliver later.', true);
     const updated = reply ? this.apply(id, reply, source) : this.row(id)!;
-    if (updated.status !== 'PENDING') return updated;
-    const checks = updated.checks + 1;
-    const delay = Math.min(FIRST_CHECK_DELAY * 2 ** checks, MAX_CHECK_DELAY);
-    this.db
-      .prepare('UPDATE payments SET checks = ?, next_check_at = ?, needs_attention = ? WHERE id = ?')
-      .run(checks, this.now() + delay, checks >= ATTENTION_AFTER_CHECKS ? 1 : 0, id);
+    // Out of checks and still open: from here it waits for the bank's own message, and a person looks at it.
+    if (updated.status === 'PENDING' && updated.checks >= STATUS_CHECKS.max) this.flag(id);
     return this.row(id)!;
+  }
+
+  /** Changes status and writes history together, or does neither. Only one caller can win a move. */
+  private move(id: string, from: PaymentStatus, to: PaymentStatus, nextCheck: number, attempt?: string): boolean {
+    return atomically(this.db, () => {
+      const now = this.now();
+      const moved = this.db
+        .prepare(
+          `UPDATE payments SET status = ?, updated_at = ?, next_check_at = ?, attempt = coalesce(?, attempt)
+           WHERE id = ? AND status = ?`,
+        )
+        .run(to, now, nextCheck, attempt ?? null, id, from);
+      if (moved.changes === 1) this.record(id, to, 'client', now);
+      return moved.changes === 1;
+    });
+  }
+
+  private flag(id: string) {
+    this.db.prepare('UPDATE payments SET needs_attention = 1 WHERE id = ?').run(id);
   }
 
   /** Resolves to null when the gateway fails or misses its deadline: the outcome is then unknown. */
@@ -212,7 +257,12 @@ export class PaymentService {
   private apply(id: string, reply: GatewayReply, source: Source): PaymentRow {
     return atomically(this.db, () => {
       const current = this.row(id)!;
-      if (!canTransition(current.status, reply.status)) return current;
+      if (!canTransition(current.status, reply.status)) {
+        // The bank contradicts a closed payment. Never rewrite it quietly, and never ignore it.
+        if (!isInFlight(reply.status) && reply.status !== current.status && current.status !== 'REVERSED')
+          this.flag(id);
+        return this.row(id)!;
+      }
       const now = this.now();
       this.db
         .prepare(

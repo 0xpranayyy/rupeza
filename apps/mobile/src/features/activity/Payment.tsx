@@ -1,3 +1,4 @@
+import { isInFlight } from '@rupeza/core';
 import { useMutation } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import { Share, StyleSheet, View } from 'react-native';
@@ -41,7 +42,7 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
     mutationFn: () => getProvider().refreshPayment(paymentId),
     onSuccess: (payment) => {
       refreshPayments();
-      if (payment.status === 'PENDING') toast('Still pending');
+      if (isInFlight(payment.status)) toast('Still pending');
       else feedback.result(payment.status);
     },
   });
@@ -69,7 +70,7 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
   return (
     <Page
       footer={
-        payment.status === 'PENDING' ? (
+        isInFlight(payment.status) ? (
           <Button label="Check status" onPress={() => check.mutate()} loading={check.isPending} />
         ) : payee ? (
           <Button
@@ -139,11 +140,13 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
                 <Text variant="strong">
                   {event.status === 'CREATED'
                     ? 'Started'
-                    : event.status === 'PENDING'
-                      ? 'Sent to the bank'
-                      : received && event.status === 'SUCCESS'
-                        ? 'Received'
-                        : STATUS_LABEL[event.status]}
+                    : event.status === 'AWAITING_PIN'
+                      ? 'Bank’s PIN screen opened'
+                      : event.status === 'PENDING'
+                        ? 'Sent to the bank'
+                        : received && event.status === 'SUCCESS'
+                          ? 'Received'
+                          : STATUS_LABEL[event.status]}
                 </Text>
                 <Text variant="small" muted>
                   {index === 0 ? formatMoment(event.at) : formatTime(event.at)}

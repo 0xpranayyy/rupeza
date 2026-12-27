@@ -6,6 +6,7 @@ import { Icon, type IconName } from './Icon';
 /** Among statuses, green is only for payments that went through. A failure is quiet grey rather than alarming. */
 export const STATUS_BADGE: Record<PaymentStatus, { icon: IconName; fill: string; mark: string }> = {
   CREATED: { icon: 'activity', fill: '#FFC24A', mark: '#3D2600' },
+  AWAITING_PIN: { icon: 'activity', fill: '#FFC24A', mark: '#3D2600' },
   PENDING: { icon: 'activity', fill: '#FFC24A', mark: '#3D2600' },
   SUCCESS: { icon: 'check', fill: '#1FA757', mark: '#FFFFFF' },
   FAILED: { icon: 'close', fill: '#D6D3CE', mark: '#2B2927' },
