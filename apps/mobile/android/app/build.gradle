@@ -106,14 +106,23 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // The key lives outside the repository. Without these variables the release build stays unsigned.
+        if (System.getenv('RUPEZA_KEYSTORE')) {
+            release {
+                storeFile file(System.getenv('RUPEZA_KEYSTORE'))
+                storePassword System.getenv('RUPEZA_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('RUPEZA_KEY_ALIAS')
+                keyPassword System.getenv('RUPEZA_KEYSTORE_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Left unsigned on purpose: a payments app must never ship with the public debug key.
-            // Add the release signing config in CI from a secret store.
+            // Never falls back to the public debug key: no private key means no signature.
+            signingConfig signingConfigs.findByName('release')
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds
