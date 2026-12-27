@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (27 December 2026)
 
 - Rebuilt every screen in the Mint design, light and dark: fine engraved seals like the patterns on banknotes, grouped
   lists, a floating tab bar and new app icons. It replaces the Line design, which was never released.
