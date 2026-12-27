@@ -5,12 +5,11 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Icon, type IconName } from './Icon';
+import { TabIcon, type TabName } from './Icon';
 import { Press } from './Press';
-import { Text } from './Text';
+import { FONT, Text } from './Text';
 import { useFrame } from './useFrame';
 
-const ICONS: Record<string, IconName> = { Home: 'home', Activity: 'activity', Accounts: 'accounts', You: 'you' };
 const SIDE = 16;
 const INSET = 5;
 export const TAB_SPACE = 104;
@@ -42,7 +41,13 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         style={[styles.items, { backgroundColor: theme.surface, borderColor: theme.edge }]}
         accessibilityRole="tablist"
       >
-        <Animated.View style={[styles.pill, { width: slot, backgroundColor: theme.sunken }, pill]} />
+        <Animated.View
+          style={[
+            styles.pill,
+            { width: slot, backgroundColor: theme.name === 'dark' ? '#373735' : theme.sunken },
+            pill,
+          ]}
+        />
         {state.routes.map((route, index) => {
           const on = index === state.index;
           return (
@@ -57,7 +62,12 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               }}
               style={[styles.item, { width: slot }]}
             >
-              <Icon name={ICONS[route.name] ?? 'home'} color={on ? theme.ink : theme.muted} weight={on ? 2.2 : 1.8} />
+              <TabIcon
+                name={route.name as TabName}
+                on={on}
+                color={on ? theme.ink : theme.muted}
+                ground={theme.name === 'dark' ? '#373735' : theme.sunken}
+              />
               <Text
                 variant="small"
                 color={on ? theme.ink : theme.muted}
@@ -79,6 +89,7 @@ const styles = StyleSheet.create({
   items: {
     flexDirection: 'row',
     padding: INSET - 1,
+    boxShadow: '0 10px 30px rgba(0,0,0,0.16)',
     borderWidth: 1,
     borderRadius: 36,
     borderCurve: 'continuous',
@@ -91,6 +102,6 @@ const styles = StyleSheet.create({
     borderRadius: 31,
     borderCurve: 'continuous',
   },
-  item: { height: 60, alignItems: 'center', justifyContent: 'center', gap: 1 },
-  label: { fontSize: 13.5, lineHeight: 17 },
+  item: { height: 56, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  label: { fontSize: 12, lineHeight: 15, fontFamily: FONT.medium, letterSpacing: 0 },
 });

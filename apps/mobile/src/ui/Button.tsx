@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { TOUCH } from '@/theme/tokens';
@@ -19,9 +20,9 @@ interface ButtonProps {
 export function Button({ label, onPress, kind = 'primary', icon, loading, disabled, style, hint }: ButtonProps) {
   const theme = useTheme();
   const colors = {
-    primary: { fill: theme.ink, text: theme.background, edge: 'transparent' },
-    quiet: { fill: theme.surface, text: theme.ink, edge: theme.edge },
-    danger: { fill: theme.surface, text: theme.negative, edge: theme.edge },
+    primary: { fill: theme.solid, text: theme.background, edge: 'transparent' },
+    quiet: { fill: [theme.lit, theme.surface] as const, text: theme.ink, edge: theme.edge },
+    danger: { fill: [theme.lit, theme.surface] as const, text: theme.negative, edge: theme.edge },
   }[kind];
   const off = disabled || loading;
   return (
@@ -31,17 +32,14 @@ export function Button({ label, onPress, kind = 'primary', icon, loading, disabl
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={{ disabled: off ?? false, busy: loading ?? false }}
-      style={[
-        styles.button,
-        { backgroundColor: colors.fill, borderColor: colors.edge, opacity: disabled && !loading ? 0.42 : 1 },
-        style,
-      ]}
+      style={[styles.button, { borderColor: colors.edge, opacity: disabled && !loading ? 0.36 : 1 }, style]}
     >
+      <LinearGradient colors={colors.fill} style={StyleSheet.absoluteFill} />
       {loading ? (
         <ActivityIndicator color={colors.text} />
       ) : (
         <View style={styles.content}>
-          {icon ? <Icon name={icon} color={colors.text} size={22} weight={2.1} /> : null}
+          {icon ? <Icon name={icon} color={colors.text} size={21} weight={2} /> : null}
           <Text variant="strong" color={colors.text} align="center" style={styles.label}>
             {label}
           </Text>
@@ -81,15 +79,16 @@ export function RoundButton({ icon, label, onPress, fill, color, size = TOUCH, s
         },
       ]}
     >
-      <Icon name={icon} color={color ?? theme.ink} size={size * 0.46} weight={2.1} />
+      <Icon name={icon} color={color ?? theme.ink} size={size * 0.46} weight={2} />
     </Press>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 60,
-    borderRadius: 30,
+    minHeight: 58,
+    borderRadius: 29,
+    overflow: 'hidden',
     borderCurve: 'continuous',
     borderWidth: 1,
     paddingHorizontal: 24,
@@ -97,7 +96,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  content: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: { flexShrink: 1 },
   round: { borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

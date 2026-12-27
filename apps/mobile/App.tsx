@@ -1,6 +1,6 @@
-import { AnekLatin_400Regular } from '@expo-google-fonts/anek-latin/400Regular';
-import { AnekLatin_500Medium } from '@expo-google-fonts/anek-latin/500Medium';
-import { AnekLatin_600SemiBold } from '@expo-google-fonts/anek-latin/600SemiBold';
+import { Geist_400Regular } from '@expo-google-fonts/geist/400Regular';
+import { Geist_500Medium } from '@expo-google-fonts/geist/500Medium';
+import { Geist_600SemiBold } from '@expo-google-fonts/geist/600SemiBold';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LockGate } from '@/app/LockGate';
 import { Navigator } from '@/app/Navigator';
+import { loadSounds } from '@/data/feedback';
 import { watchNetwork } from '@/data/network';
 import { usePreferences } from '@/data/preferences';
 import { queryClient } from '@/data/queries';
@@ -25,14 +26,15 @@ void SplashScreen.preventAutoHideAsync();
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
-    AnekLatin_400Regular,
-    AnekLatin_500Medium,
-    AnekLatin_600SemiBold,
+    Geist_400Regular,
+    Geist_500Medium,
+    Geist_600SemiBold,
   });
   const [booted, setBooted] = useState(false);
 
   useEffect(() => {
     const stop = watchNetwork();
+    loadSounds();
     void (async () => {
       await usePreferences.getState().load();
       // A start-up fault lands on the first screen rather than a frozen splash.
@@ -60,7 +62,6 @@ export default function App() {
             {providerProblem ? (
               <View style={styles.stopped}>
                 <Empty
-                  picture="unplugged"
                   title="Payments aren’t set up"
                   body="This build asks for a payment provider it doesn’t have, so Rupeza has stopped here. Nothing can be sent."
                 />

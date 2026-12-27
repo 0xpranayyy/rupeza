@@ -1,4 +1,4 @@
-import type { VerifiedPayee } from '@rupeza/core';
+import { isValidVpa, normalizeVpa, type VerifiedPayee } from '@rupeza/core';
 import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
@@ -26,6 +26,8 @@ export function Recipient({ navigation }: RootScreen<'Recipient'>) {
       (kind === 'ALL' || payee.isMerchant === (kind === 'SHOPS')) &&
       (!term || payee.verifiedName.toLowerCase().includes(term) || payee.vpa.includes(term)),
   );
+  const listed = payees.data?.some((payee) => payee.vpa === term);
+  const address = isValidVpa(term) && !listed ? normalizeVpa(term) : undefined;
   const open = (payee: VerifiedPayee) => navigation.navigate('Amount', { payee });
 
   return (
@@ -57,21 +59,23 @@ export function Recipient({ navigation }: RootScreen<'Recipient'>) {
               <Group>
                 <Row
                   leading={<Monogram text="@" />}
-                  title="Enter a UPI ID"
-                  detail="For someone who isn’t listed"
+                  title={address ? `Pay ${address}` : 'Enter a UPI ID'}
+                  detail={address ? 'We’ll check whose it is first' : 'For someone who isn’t listed'}
                   chevron
-                  onPress={() => navigation.navigate('UpiId')}
+                  onPress={() => navigation.navigate('UpiId', address ? { vpa: address } : undefined)}
                 />
               </Group>
             </View>
           }
           ListEmptyComponent={
-            <Empty
-              title="No one by that name"
-              body="Check the spelling, or enter their UPI ID."
-              action="Enter a UPI ID"
-              onAction={() => navigation.navigate('UpiId')}
-            />
+            address ? undefined : (
+              <Empty
+                title="No one by that name"
+                body="Check the spelling, or enter their UPI ID."
+                action="Enter a UPI ID"
+                onAction={() => navigation.navigate('UpiId')}
+              />
+            )
           }
           renderItem={({ item, index }) => (
             <Cell first={index === 0} last={index === shown.length - 1}>

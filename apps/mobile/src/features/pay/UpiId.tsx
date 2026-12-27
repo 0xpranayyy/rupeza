@@ -1,23 +1,32 @@
-import { isValidVpa, normalizeVpa, TEST_HANDLE } from '@rupeza/core';
+import { isValidVpa, normalizeVpa, parseUpiQr, TEST_HANDLE } from '@rupeza/core';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import * as Clipboard from 'expo-clipboard';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
 import { describeError } from '@/data/copy';
 import { haptic } from '@/data/haptics';
+import { toast } from '@/data/toast';
 import { getProvider, simulator } from '@/providers';
-import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
 import { Avatar, Group, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Fields';
-import { VerifiedMark } from '@/ui/Icon';
+import { VERIFIED, VerifiedMark } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
+import { Press } from '@/ui/Press';
 import { Text } from '@/ui/Text';
 
-export function UpiId({ navigation }: RootScreen<'UpiId'>) {
-  const theme = useTheme();
-  const [vpa, setVpa] = useState('');
+/** Finds an address in copied text, whether it is bare, in a sentence or in a payment link. */
+export function addressIn(text: string): string | null {
+  const link = parseUpiQr(text.trim());
+  if (link.ok) return link.value.payeeVpa;
+  const found = text.match(/[\w.-]{2,}@[a-z][a-z\d]+/i)?.[0].replace(/^\.+/, '');
+  return found && isValidVpa(found) ? normalizeVpa(found) : null;
+}
+
+export function UpiId({ navigation, route }: RootScreen<'UpiId'>) {
+  const [vpa, setVpa] = useState(route.params?.vpa ?? '');
   const find = useMutation({
     mutationFn: (address: string) => getProvider().resolvePayee(address),
     onSuccess: haptic.success,
@@ -27,6 +36,21 @@ export function UpiId({ navigation }: RootScreen<'UpiId'>) {
   const failure = find.error ? describeError(find.error) : null;
   const complete = isValidVpa(vpa);
   const needsHandle = simulator && vpa.length > 1 && !vpa.includes('@');
+
+  // Arriving with an address means it was already typed once; look it up without asking again.
+  const { mutate } = find;
+  const given = route.params?.vpa;
+  useEffect(() => {
+    if (given) mutate(given);
+  }, [given, mutate]);
+
+  const paste = async () => {
+    const text = await Clipboard.getStringAsync().catch(() => '');
+    const address = addressIn(text);
+    if (!address) return toast('No UPI ID on the clipboard');
+    setVpa(address);
+    mutate(address);
+  };
 
   const submit = () => {
     if (payee) navigation.navigate('Amount', { payee });
@@ -61,7 +85,14 @@ export function UpiId({ navigation }: RootScreen<'UpiId'>) {
           keyboardType="email-address"
           returnKeyType="go"
           onSubmitEditing={submit}
-          autoFocus
+          autoFocus={!given}
+          suffix={
+            vpa ? undefined : (
+              <Press onPress={() => void paste()} hitSlop={12} accessibilityLabel="Paste a UPI ID">
+                <Text variant="strong">Paste</Text>
+              </Press>
+            )
+          }
           error={failure ? `${failure.title}. ${failure.body}` : undefined}
         />
         {needsHandle ? (
@@ -80,7 +111,7 @@ export function UpiId({ navigation }: RootScreen<'UpiId'>) {
               leading={<Avatar name={payee.verifiedName} vpa={payee.vpa} merchant={payee.isMerchant} size={56} />}
               title={payee.verifiedName}
               detail={payee.category ?? 'Name confirmed'}
-              trailing={<VerifiedMark size={24} color={theme.positive} on={theme.surface} />}
+              trailing={<VerifiedMark size={24} color={VERIFIED} on="#FFFFFF" />}
             />
           </Group>
         </View>

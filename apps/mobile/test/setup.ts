@@ -28,4 +28,8 @@ jest.mock('expo-camera', () => ({
   CameraView: () => null,
   useCameraPermissions: () => [{ granted: false, canAskAgain: true }, async () => ({ granted: false })],
 }));
+jest.mock('expo-audio', () => ({
+  setAudioModeAsync: async () => undefined,
+  createAudioPlayer: () => ({ seekTo: async () => undefined, play: () => undefined }),
+}));
 jest.mock('expo-crypto', () => ({ randomUUID: () => jest.requireActual('node:crypto').randomUUID() }));

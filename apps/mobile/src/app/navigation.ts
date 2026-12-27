@@ -21,7 +21,7 @@ export type RootParams = {
   Tabs: NavigatorScreenParams<TabParams> | undefined;
   Scan: undefined;
   Recipient: undefined;
-  UpiId: undefined;
+  UpiId: { vpa: string } | undefined;
   Amount: { payee: VerifiedPayee; amount?: Paise; note?: string };
   Review: { payee: VerifiedPayee; amount: Paise; note?: string; idempotencyKey: string };
   Outcome: { paymentId: string };

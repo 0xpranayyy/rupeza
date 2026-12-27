@@ -3,7 +3,7 @@ import { haptic } from '@/data/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Icon } from './Icon';
 import { Press } from './Press';
-import { Text } from './Text';
+import { FONT, Text } from './Text';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back'] as const;
 type Key = (typeof KEYS)[number];
@@ -32,15 +32,23 @@ export function Keypad({
         <Press
           key={key}
           give={0.93}
-          onPressIn={haptic.tap}
+          quiet
+          onPressIn={haptic.key}
           onPress={() => onKey(key)}
-          onLongPress={key === 'back' ? onClear : undefined}
+          onLongPress={
+            key === 'back'
+              ? () => {
+                  haptic.armed();
+                  onClear();
+                }
+              : undefined
+          }
           accessibilityLabel={key === 'back' ? 'Delete' : key === '.' ? 'Decimal point' : key}
           accessibilityRole="button"
           style={[styles.key, compact && styles.compact]}
         >
           {key === 'back' ? (
-            <Icon name="backspace" color={theme.ink} size={27} />
+            <Icon name="backspace" color={theme.ink} size={25} />
           ) : (
             <Text variant="heading" color={theme.ink} maxFontSizeMultiplier={1.15} style={styles.digit}>
               {key}
@@ -56,5 +64,5 @@ const styles = StyleSheet.create({
   pad: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 2 },
   key: { width: '32%', height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center' },
   compact: { height: 50 },
-  digit: { fontSize: 29, lineHeight: 36 },
+  digit: { fontFamily: FONT.medium, fontSize: 28, lineHeight: 36, letterSpacing: 0 },
 });

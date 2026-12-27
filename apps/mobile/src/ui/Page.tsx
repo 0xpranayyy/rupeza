@@ -16,13 +16,15 @@ interface HeaderProps {
   onBack?: () => void;
 }
 
-export function Header({ back = 'back', onBack }: HeaderProps) {
+export function Header({ back = 'back', onBack, title }: HeaderProps & { title?: string }) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
       {back === 'none' ? (
-        <View />
+        <Text variant="title" style={styles.fill}>
+          {title ?? ''}
+        </Text>
       ) : (
         <RoundButton
           icon={back}
@@ -59,23 +61,26 @@ interface PageProps extends HeaderProps {
 export function Page({ title, intro, footer, fixed, children, ...header }: PropsWithChildren<PageProps>) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const top = title ? (
-    <View style={styles.titles}>
-      <Text variant="title">{title}</Text>
-      {intro ? <Text muted>{intro}</Text> : null}
-    </View>
-  ) : null;
+  // A tab has nothing to go back to, so its title takes that place.
+  const root = header.back === 'none';
+  const top =
+    title && !root ? (
+      <View style={styles.titles}>
+        <Text variant="title">{title}</Text>
+        {intro ? <Text muted>{intro}</Text> : null}
+      </View>
+    ) : null;
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.fill, { backgroundColor: theme.background }]}
     >
       <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
-      <Header {...header} />
+      <Header {...header} title={root ? title : undefined} />
       <OfflineBar />
       {fixed ? (
         <View style={styles.fill}>
-          {top}
+          {top ?? <View style={styles.gap} />}
           {children}
         </View>
       ) : (
@@ -84,7 +89,7 @@ export function Page({ title, intro, footer, fixed, children, ...header }: Props
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {top}
+          {top ?? <View style={styles.gap} />}
           {children}
         </ScrollView>
       )}
@@ -136,7 +141,8 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     minHeight: 60,
   },
-  titles: { paddingHorizontal: GUTTER, paddingTop: 18, paddingBottom: 22, gap: 6 },
+  titles: { paddingHorizontal: GUTTER, paddingTop: 14, paddingBottom: 22, gap: 6 },
+  gap: { height: 14 },
   scroll: { flexGrow: 1 },
   footer: { paddingHorizontal: GUTTER, paddingTop: 10, gap: 10 },
   offline: {

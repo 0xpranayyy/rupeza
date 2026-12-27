@@ -8,7 +8,7 @@ import { useSession } from '@/data/session';
 import { getProvider, simulator } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
-import { Artwork } from '@/ui/Artwork';
+import { Art } from '@/ui/Art';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Stage } from '@/ui/Page';
@@ -24,7 +24,8 @@ const ORDER: readonly BindingStep[] = ['CHECKING_SIM', 'SENDING_SMS', 'CONFIRMIN
 
 export function Device() {
   const theme = useTheme();
-  const { width, short } = useFrame();
+  const { width, height, short } = useFrame();
+  const art = Math.max(width * 0.72, height * (short ? 0.32 : 0.42));
   const [current, setCurrent] = useState<BindingStep | null>(null);
   const { sync, signOut } = useSession();
   const bind = useMutation({
@@ -50,7 +51,9 @@ export function Device() {
         />
       }
     >
-      <Artwork picture="device" tone="lime" width={short ? width * 0.56 : width * 0.78} style={styles.picture} />
+      <View style={styles.scene}>
+        <Art name="device" style={{ width, height: art }} cover />
+      </View>
       <View style={styles.words}>
         <Text variant="title">{failure ? failure.title : 'Tie Rupeza to this phone'}</Text>
         <Text muted accessibilityLiveRegion="polite">
@@ -73,7 +76,7 @@ export function Device() {
                   style={[styles.mark, { backgroundColor: done ? theme.ink : theme.surface, borderColor: theme.edge }]}
                 >
                   {done ? (
-                    <Icon name="check" size={18} color={theme.background} weight={2.6} />
+                    <Icon name="check" size={16} color={theme.background} weight={2.6} />
                   ) : active ? (
                     <ActivityIndicator size="small" color={theme.ink} />
                   ) : null}
@@ -91,10 +94,10 @@ export function Device() {
 }
 
 const styles = StyleSheet.create({
-  picture: { flexGrow: 1, minHeight: 200, marginHorizontal: GUTTER, marginTop: 6 },
-  words: { paddingHorizontal: GUTTER, gap: 6, paddingTop: 24, paddingBottom: 14 },
-  steps: { gap: 12, paddingTop: 16 },
+  scene: { flexGrow: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  words: { paddingHorizontal: GUTTER, gap: 6, paddingTop: 4, paddingBottom: 10 },
+  steps: { gap: 10, paddingTop: 12 },
   step: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  mark: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   stepText: { flex: 1 },
 });

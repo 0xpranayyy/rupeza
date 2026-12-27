@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { useVpas } from '@/data/queries';
 import { useSession } from '@/data/session';
 import { toast } from '@/data/toast';
-import { GUTTER } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeProvider';
+import { BRAND, GUTTER } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Stage } from '@/ui/Page';
 import { QrCode } from '@/ui/QrCode';
@@ -13,11 +14,12 @@ import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 
 export function MyCode() {
+  const theme = useTheme();
   const { width, height } = useFrame();
   const profile = useSession((state) => state.profile);
   const vpas = useVpas();
   const address = vpas.data?.find((vpa) => vpa.isPrimary)?.address;
-  const size = Math.min(width - GUTTER * 4, height * 0.42);
+  const size = Math.min(width - GUTTER * 2 - 30, height * 0.42);
 
   return (
     <Stage
@@ -33,24 +35,24 @@ export function MyCode() {
     >
       <View style={styles.middle}>
         {address && profile ? (
-          <QrCode
-            value={buildUpiQr({ payeeVpa: address, name: profile.name })}
-            size={size}
-            label={`Your payment code for ${address}`}
-          />
+          <View style={[styles.plate, { borderColor: theme.edge }]}>
+            <QrCode
+              value={buildUpiQr({ payeeVpa: address, name: profile.name })}
+              size={size}
+              label={`Your payment code for ${address}`}
+            />
+            <Text variant="heading" align="center" color={BRAND.ink}>
+              {profile.name}
+            </Text>
+            <Text align="center" color="#6A6763">
+              {address}
+            </Text>
+          </View>
         ) : vpas.isError ? (
           <Failure error={vpas.error} onRetry={() => void vpas.refetch()} />
         ) : (
           <Skeleton rows={2} />
         )}
-      </View>
-      <View style={styles.words}>
-        <Text variant="title" align="center">
-          {profile?.name}
-        </Text>
-        <Text muted align="center">
-          {address}
-        </Text>
         <Text variant="small" muted align="center">
           This is a test code. Real UPI apps can’t pay it.
         </Text>
@@ -60,6 +62,17 @@ export function MyCode() {
 }
 
 const styles = StyleSheet.create({
-  middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 },
-  words: { gap: 4, paddingHorizontal: GUTTER, paddingBottom: 14 },
+  middle: { flexGrow: 1, justifyContent: 'center', paddingVertical: 20, gap: 20 },
+  plate: {
+    alignSelf: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderRadius: 36,
+    borderCurve: 'continuous',
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 26,
+    boxShadow: '0 18px 44px rgba(0,0,0,0.12)',
+  },
 });

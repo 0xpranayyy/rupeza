@@ -40,15 +40,15 @@ export function You({ navigation }: TabScreen<'You'>) {
           />
           <Row
             icon="contrast"
-            title="Appearance"
-            detail={{ system: 'Matches your phone', light: 'Light', dark: 'Dark' }[appearance]}
+            title="Look and feel"
+            detail={{ system: 'Theme, sounds and vibration', light: 'Light theme', dark: 'Dark theme' }[appearance]}
             chevron
             onPress={() => navigation.navigate('Appearance')}
           />
           <Row
             icon="help"
             title="Help"
-            detail="Pending payments, refunds and safety"
+            detail="Pending payments and refunds"
             chevron
             onPress={() => navigation.navigate('Help')}
           />
@@ -56,7 +56,7 @@ export function You({ navigation }: TabScreen<'You'>) {
             <Row
               icon="flask"
               title="Test bench"
-              detail="Sample codes, offline mode and reset"
+              detail="Sample codes and offline mode"
               chevron
               onPress={() => navigation.navigate('TestBench')}
             />

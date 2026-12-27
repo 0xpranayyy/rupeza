@@ -67,7 +67,7 @@ export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>
       {found.isPending ? <Skeleton rows={2} /> : null}
       {none ? (
         <Empty
-          picture="bank"
+          icon="accounts"
           title="No account here"
           body={`${bank.name} has no account on your number.`}
           action="Try another bank"

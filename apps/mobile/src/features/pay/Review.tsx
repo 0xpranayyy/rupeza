@@ -1,18 +1,21 @@
-import { formatPaise, speakPaise, toUpiError, type LinkedAccount } from '@rupeza/core';
+import { formatPaise, spellPaise, toUpiError, type LinkedAccount } from '@rupeza/core';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
 import { describeError } from '@/data/copy';
+import { secondLook, usePast } from '@/data/habits';
 import { haptic } from '@/data/haptics';
 import { useIsOffline } from '@/data/network';
-import { useAccounts } from '@/data/queries';
+import { queryClient, useAccounts } from '@/data/queries';
 import { getProvider } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
+import { WarmCoin } from '@/ui/Art';
 import { Avatar, Group, Monogram, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
-import { Icon, VerifiedMark } from '@/ui/Icon';
+import { Icon, VERIFIED, VerifiedMark } from '@/ui/Icon';
+import { Money } from '@/ui/Money';
 import { Stage } from '@/ui/Page';
 import { Confirm, Sheet } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
@@ -30,6 +33,9 @@ export function Review({ navigation, route }: RootScreen<'Review'>) {
     chosenId ? entry.id === chosenId : entry.isDefault,
   );
 
+  const past = usePast(payee.vpa);
+  const look = past ? secondLook(amount, past) : null;
+
   const start = useMutation({
     mutationFn: ({ from, allowDuplicate }: { from: LinkedAccount; allowDuplicate: boolean }) =>
       // The account is part of the intent, so choosing another one makes a different payment.
@@ -41,7 +47,11 @@ export function Review({ navigation, route }: RootScreen<'Review'>) {
         accountId: from.id,
         allowDuplicate,
       }),
-    onSuccess: (payment) => setPaymentId(payment.id),
+    onSuccess: (payment) => {
+      // Ready before the next screen asks, so it opens with the amount already on it.
+      queryClient.setQueryData(['payment', payment.id], payment);
+      setPaymentId(payment.id);
+    },
     onError: haptic.warning,
   });
   const duplicate = start.error !== null && toUpiError(start.error).code === 'DUPLICATE_SUSPECTED';
@@ -67,41 +77,38 @@ export function Review({ navigation, route }: RootScreen<'Review'>) {
         </>
       }
     >
-      <View style={styles.payee}>
-        <Avatar name={payee.verifiedName} vpa={payee.vpa} merchant={payee.isMerchant} size={80} />
-        <Text
-          variant="poster"
-          align="center"
-          figures
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          accessibilityLabel={speakPaise(amount)}
-          style={styles.amount}
-        >
-          {formatPaise(amount)}
+      <View style={styles.amount}>
+        <Text variant="small" muted>
+          You’re paying
         </Text>
-        <View style={styles.name}>
-          <Text variant="heading" align="center" style={styles.shrink}>
-            to {payee.verifiedName}
+        <Money amount={amount} size={64} />
+        {amount >= 1_000_00 ? (
+          <Text muted align="center">
+            {spellPaise(amount)}
           </Text>
-          <VerifiedMark size={21} color={theme.ink} on={theme.background} />
-        </View>
-        <Text muted align="center">
-          {payee.vpa}
-        </Text>
+        ) : null}
+        {look ? (
+          <View style={[styles.look, { backgroundColor: theme.sunken }]} accessibilityLiveRegion="polite">
+            <Text variant="small" align="center">
+              {look}
+            </Text>
+          </View>
+        ) : null}
       </View>
 
       <Group>
         <Row
+          leading={<Avatar name={payee.verifiedName} vpa={payee.vpa} merchant={payee.isMerchant} />}
+          title={payee.verifiedName}
+          detail={payee.vpa}
+          label={`To ${payee.verifiedName}, name confirmed, ${payee.vpa}`}
+          trailing={<VerifiedMark size={22} color={VERIFIED} on="#FFFFFF" />}
+        />
+        <Row
+          leading={account ? <Monogram text={account.bankShort} /> : undefined}
           icon="accounts"
-          title={
-            account
-              ? `${account.bankName} ${account.maskedNumber}`
-              : accounts.isError
-                ? 'Accounts didn’t load'
-                : 'Loading accounts'
-          }
-          detail="Paying from"
+          title={account ? account.bankName : accounts.isError ? 'Accounts didn’t load' : 'Loading accounts'}
+          detail={account ? `From ${account.maskedNumber}` : 'Paying from'}
           label={
             account
               ? `Paying from ${account.bankName}, ending ${account.maskedNumber.slice(-4)}. Change`
@@ -110,9 +117,20 @@ export function Review({ navigation, route }: RootScreen<'Review'>) {
           chevron
           onPress={() => (accounts.data ? setChoosing(true) : void accounts.refetch())}
         />
-        {note ? <Row icon="edit" title={note} detail="Note" /> : null}
+        {note ? (
+          <Row
+            title="Note"
+            trailing={
+              <Text muted numberOfLines={2} style={styles.note}>
+                {note}
+              </Text>
+            }
+            label={`Note, ${note}`}
+          />
+        ) : null}
       </Group>
       <View style={styles.space} />
+      <WarmCoin />
 
       <Sheet visible={choosing} onClose={() => setChoosing(false)} title="Pay from">
         <View style={styles.bleed}>
@@ -168,16 +186,15 @@ export function Review({ navigation, route }: RootScreen<'Review'>) {
 }
 
 const styles = StyleSheet.create({
-  payee: {
+  amount: {
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: GUTTER,
-    paddingVertical: 20,
+    paddingVertical: 28,
   },
-  amount: { paddingTop: 18 },
-  name: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  shrink: { flexShrink: 1 },
+  look: { borderRadius: 20, paddingHorizontal: 16, paddingVertical: 9, marginTop: 14, maxWidth: 320 },
+  note: { flexShrink: 1, maxWidth: '64%' },
   space: { height: 14 },
   bleed: { marginHorizontal: -GUTTER },
 });

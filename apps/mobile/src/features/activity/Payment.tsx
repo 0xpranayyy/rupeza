@@ -1,34 +1,32 @@
-import { formatPaise, speakPaise } from '@rupeza/core';
 import { useMutation } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
-import { StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
-import { describeError, describeOutcome, STATUS_LABEL } from '@/data/copy';
-import { haptic } from '@/data/haptics';
+import { describeError, describeOutcome, receiptText, STATUS_LABEL } from '@/data/copy';
+import { feedback } from '@/data/feedback';
 import { refreshPayments, useAccounts, usePayees, usePayment } from '@/data/queries';
 import { formatMoment, formatTime } from '@/data/time';
 import { toast } from '@/data/toast';
-import { STATUS_PICTURE } from '@/features/pay/Outcome';
 import { getProvider } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, STATUS_TONE } from '@/theme/tokens';
-import { Group, Heading, Notice, Row } from '@/ui/Bits';
-import { Artwork } from '@/ui/Artwork';
+import { GUTTER } from '@/theme/tokens';
+import { Avatar, Fact, Group, Heading, Notice, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
+import { Money } from '@/ui/Money';
 import { Page } from '@/ui/Page';
 import { Failure, Skeleton } from '@/ui/States';
+import { STATUS_BADGE, StatusBadge } from '@/ui/StatusCoin';
 import { Text } from '@/ui/Text';
 
 function Line({ label, value, onCopy }: { label: string; value: string; onCopy?: () => void }) {
   const theme = useTheme();
   return (
-    <Row
-      title={value}
-      detail={label}
-      label={`${label}: ${value}${onCopy ? '. Copy' : ''}`}
+    <Fact
+      label={label}
+      value={value}
       onPress={onCopy}
-      trailing={onCopy ? <Icon name="copy" color={theme.muted} size={22} /> : undefined}
+      trailing={onCopy ? <Icon name="copy" color={theme.muted} size={20} /> : undefined}
     />
   );
 }
@@ -44,7 +42,7 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
     onSuccess: (payment) => {
       refreshPayments();
       if (payment.status === 'PENDING') toast('Still pending');
-      else haptic.success();
+      else feedback.result(payment.status);
     },
   });
 
@@ -66,6 +64,8 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
     toast(`${what} copied`);
   };
 
+  const share = () => Share.share({ message: receiptText(payment) }).catch(() => toast('Sharing isn’t available here'));
+
   return (
     <Page
       footer={
@@ -80,19 +80,22 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
       }
     >
       <View style={styles.pad}>
-        <Artwork
-          picture={STATUS_PICTURE[payment.status]}
-          tone={STATUS_TONE[payment.status]}
-          width={180}
-          style={styles.picture}
-        />
         <View style={styles.summary}>
-          <Text muted align="center">
+          <View>
+            <Avatar
+              name={payment.counterparty.name}
+              vpa={payment.counterparty.vpa}
+              merchant={payment.counterparty.isMerchant}
+              size={76}
+            />
+            <View style={styles.badge}>
+              <StatusBadge status={payment.status} size={32} />
+            </View>
+          </View>
+          <Text variant="heading" align="center" style={styles.title}>
             {words.title}
           </Text>
-          <Text variant="poster" align="center" figures accessibilityLabel={speakPaise(payment.amount)}>
-            {formatPaise(payment.amount)}
-          </Text>
+          <Money amount={payment.amount} size={54} />
           <Text muted align="center">
             {words.body}
           </Text>
@@ -127,7 +130,7 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
           {payment.timeline.map((event, index) => (
             <View key={`${event.status}-${event.at}`} style={styles.event} accessible>
               <View style={styles.rail}>
-                <View style={[styles.node, { backgroundColor: theme.tones[STATUS_TONE[event.status]].wash }]} />
+                <View style={[styles.node, { backgroundColor: STATUS_BADGE[event.status].fill }]} />
                 {index < payment.timeline.length - 1 ? (
                   <View style={[styles.wire, { backgroundColor: theme.line }]} />
                 ) : null}
@@ -149,6 +152,7 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
             </View>
           ))}
         </View>
+        <Row icon="share" title="Share receipt" onPress={() => void share()} />
         <Row
           icon="help"
           title="Get help with this payment"
@@ -162,7 +166,8 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
 
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: GUTTER, gap: 12 },
-  picture: { height: 190 },
+  badge: { position: 'absolute', right: -8, bottom: -6 },
+  title: { paddingTop: 18 },
   summary: { alignItems: 'center', gap: 2, paddingTop: 14, paddingHorizontal: 8 },
   timeline: { paddingHorizontal: 20, paddingTop: 20 },
   event: { flexDirection: 'row', gap: 16 },

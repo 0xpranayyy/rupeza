@@ -51,3 +51,31 @@ export function speakPaise(value: Paise): string {
   const rupees = groupIndian(String((Math.abs(value) - fraction) / 100));
   return fraction === 0 ? `${rupees} rupees` : `${rupees} rupees and ${fraction} paise`;
 }
+
+const ONES =
+  'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(
+    ' ',
+  );
+const TENS = '_ _ twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const SCALES = [
+  [1_00_00_000, 'crore'],
+  [1_00_000, 'lakh'],
+  [1_000, 'thousand'],
+  [100, 'hundred'],
+] as const;
+
+function words(value: number): string {
+  if (value < 20) return ONES[value]!;
+  if (value < 100) return TENS[Math.floor(value / 10)]! + (value % 10 ? `-${ONES[value % 10]}` : '');
+  const [size, name] = SCALES.find(([scale]) => value >= scale)!;
+  const rest = value % size;
+  return `${words(Math.floor(value / size))} ${name}${rest ? ` ${words(rest)}` : ''}`;
+}
+
+/** The amount as it is said in India, so a slipped zero is easy to notice: "One lakh rupees". */
+export function spellPaise(value: Paise): string {
+  const fraction = Math.abs(value) % 100;
+  const rupees = (Math.abs(value) - fraction) / 100;
+  const text = `${words(rupees)} ${rupees === 1 ? 'rupee' : 'rupees'}${fraction ? ` ${words(fraction)} paise` : ''}`;
+  return text[0]!.toUpperCase() + text.slice(1);
+}

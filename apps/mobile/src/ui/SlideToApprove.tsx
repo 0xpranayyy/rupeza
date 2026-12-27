@@ -11,15 +11,18 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { feedback } from '@/data/feedback';
 import { haptic } from '@/data/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
 import { BRAND } from '@/theme/tokens';
-import { Mark } from './Brand';
+import { Icon } from './Icon';
 import { Button } from './Button';
 import { Text } from './Text';
 
 const HEIGHT = 68;
 const KNOB = 56;
+const ARMED = 0.86;
+const STEPS = 5;
 const INSET = (HEIGHT - KNOB) / 2 - 1;
 
 /**
@@ -32,6 +35,7 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
   const [reader, setReader] = useState(false);
   const [track, setTrack] = useState(0);
   const x = useSharedValue(0);
+  const step = useSharedValue(0);
   const end = Math.max(track - KNOB - INSET * 2, 1);
 
   useEffect(() => {
@@ -43,20 +47,28 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
   }, []);
 
   const approve = () => {
-    haptic.commit();
+    feedback.sent();
     onApprove();
   };
 
   const pan = Gesture.Pan()
     .enabled(!busy)
     .onUpdate((event) => {
-      x.value = Math.min(Math.max(event.translationX, 0), end);
+      const next = Math.min(Math.max(event.translationX, 0), end);
+      x.set(next);
+      // Four light detents on the way, then a firmer one where letting go approves.
+      const reached = next > end * ARMED ? STEPS : Math.floor((next / (end * ARMED)) * STEPS);
+      if (reached === step.get()) return;
+      if (reached > step.get()) scheduleOnRN(reached === STEPS ? haptic.armed : haptic.tick);
+      step.set(reached);
     })
-    .onEnd(() => {
-      if (x.value > end * 0.86) {
+    .onEnd((event) => {
+      // Where the finger lifted, which a quick slide can reach before the last update does.
+      if (Math.max(event.translationX, x.get()) > end * ARMED) {
         x.value = withTiming(end, { duration: 90 });
         scheduleOnRN(approve);
       } else {
+        step.set(0);
         x.value = withSpring(0, { damping: 24, stiffness: 260, mass: 1 });
       }
     });
@@ -89,7 +101,7 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
         accessibilityActions={[{ name: 'activate' }]}
         onAccessibilityAction={approve}
         onLayout={(event) => setTrack(event.nativeEvent.layout.width)}
-        style={[styles.track, { backgroundColor: theme.surface, borderColor: theme.edge }]}
+        style={[styles.track, { backgroundColor: theme.sunken, borderColor: theme.edge }]}
       >
         <Animated.View style={[styles.words, words]}>
           <Text variant="strong" color={theme.ink} maxFontSizeMultiplier={1.3}>
@@ -97,8 +109,8 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
           </Text>
         </Animated.View>
         <Animated.View style={[styles.fill, { backgroundColor: BRAND.vermilion }, fill]} />
-        <Animated.View style={[styles.knob, { backgroundColor: BRAND.ink }, knob]}>
-          <Mark size={26} color={BRAND.paper} />
+        <Animated.View style={[styles.knob, { backgroundColor: '#FFFFFF' }, knob]}>
+          <Icon name="forward" color={BRAND.ink} size={24} weight={2.2} />
         </Animated.View>
       </View>
     </GestureDetector>

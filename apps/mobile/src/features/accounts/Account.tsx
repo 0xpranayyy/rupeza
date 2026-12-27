@@ -1,4 +1,3 @@
-import { formatPaise } from '@rupeza/core';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -10,12 +9,12 @@ import { toast } from '@/data/toast';
 import { ApprovalSheet } from '@/features/pay/ApprovalSheet';
 import { getProvider } from '@/providers';
 import { GUTTER } from '@/theme/tokens';
-import { Group, Monogram, Notice, Row } from '@/ui/Bits';
-import { Button } from '@/ui/Button';
+import { Group, Notice, Row } from '@/ui/Bits';
 import { Page } from '@/ui/Page';
 import { Confirm } from '@/ui/Sheet';
 import { Failure, Skeleton } from '@/ui/States';
 import { Text } from '@/ui/Text';
+import { AccountCard } from './AccountCard';
 import { useBalance } from './useBalance';
 
 export function Account({ navigation, route }: RootScreen<'Account'>) {
@@ -59,35 +58,17 @@ export function Account({ navigation, route }: RootScreen<'Account'>) {
 
   return (
     <Page>
-      <View style={styles.pad}>
-        <View style={styles.summary}>
-          <Monogram text={account.bankShort} size={64} raised />
-          <Text muted align="center" style={styles.name}>
-            {account.bankName} {account.maskedNumber}
-          </Text>
-          <Text
-            variant={balance.balance ? 'poster' : 'display'}
-            align="center"
-            figures
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            accessibilityLiveRegion="polite"
-          >
-            {balance.balance ? formatPaise(balance.balance.available) : 'Balance hidden'}
-          </Text>
+      <AccountCard account={account} balance={balance} />
+      {failure ? (
+        <View style={styles.failure}>
+          <Notice icon="help" tone="bad" title={failure.title} body={failure.body} />
         </View>
-        <Button
-          label={balance.balance ? 'Hide balance' : 'Check balance'}
-          icon={balance.balance ? 'eyeOff' : 'eye'}
-          onPress={balance.balance ? balance.hide : balance.ask}
-        />
-        {failure ? <Notice icon="help" tone="bad" title={failure.title} body={failure.body} /> : null}
-      </View>
+      ) : null}
       <View style={styles.rows}>
         <Group>
-          <Row title={account.holderName} detail="Account holder" />
+          <Row title={account.holderName} detail="Account holder" icon="person" />
           {account.isDefault ? (
-            <Row icon="star" title="Default account" detail="Payments come from here unless you change it" />
+            <Row icon="star" title="Default account" detail="Payments come from here first" />
           ) : (
             <Row
               icon="star"
@@ -124,8 +105,6 @@ export function Account({ navigation, route }: RootScreen<'Account'>) {
 }
 
 const styles = StyleSheet.create({
-  pad: { paddingHorizontal: GUTTER, gap: 12 },
-  summary: { alignItems: 'center', gap: 2, paddingTop: 22, paddingBottom: 18 },
-  name: { paddingTop: 14 },
-  rows: { paddingTop: 22 },
+  failure: { paddingHorizontal: GUTTER, paddingTop: 14 },
+  rows: { paddingTop: 18 },
 });

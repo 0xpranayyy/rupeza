@@ -1,4 +1,5 @@
 import {
+  formatPaise,
   toUpiError,
   type FailureReason,
   type Payment,
@@ -6,6 +7,7 @@ import {
   type QrError,
   type UpiErrorCode,
 } from '@rupeza/core';
+import { formatMoment } from './time';
 
 export interface Message {
   title: string;
@@ -113,4 +115,22 @@ export function describeOutcome(payment: Payment): Message {
         body: payment.reason ? REASONS[payment.reason] : 'Nothing was taken.',
       };
   }
+}
+
+/** Leads with the test notice, so a shared receipt can't be passed off as proof of payment. */
+export function receiptText(payment: Payment): string {
+  const received = payment.direction === 'RECEIVED';
+  return [
+    'TEST PAYMENT. No real money moved.',
+    '',
+    `${formatPaise(payment.amount)} ${received ? 'from' : 'to'} ${payment.counterparty.name}`,
+    payment.counterparty.vpa,
+    `${STATUS_LABEL[payment.status]}, ${formatMoment(payment.updatedAt)}`,
+    payment.note ? `Note: ${payment.note}` : null,
+    payment.bankReference ? `Test reference: ${payment.bankReference}` : null,
+    '',
+    'Sent from Rupeza',
+  ]
+    .filter((line) => line !== null)
+    .join('\n');
 }

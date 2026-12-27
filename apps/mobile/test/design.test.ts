@@ -1,6 +1,7 @@
 import { TEST_PAYEES } from '@rupeza/core';
 import { contrast } from '@/theme/color';
-import { avatarColors, STATUS_TONE, themes, toneForVpa, type ToneName } from '@/theme/tokens';
+import { themes, toneForVpa, TONES } from '@/theme/tokens';
+import { STATUS_BADGE } from '@/ui/StatusCoin';
 import { typeAmount } from '@/ui/Keypad';
 import { formatDay, formatTime } from '@/data/time';
 
@@ -15,10 +16,12 @@ describe.each(Object.values(themes))('$name theme', (theme) => {
       ['waiting', theme.waiting, theme.background],
       ['negative on sunken', theme.negative, theme.sunken],
     ];
-    for (const name of Object.keys(theme.tones) as ToneName[]) {
-      const { fill, text } = avatarColors(theme, name);
-      pairs.push([`${name} initials`, text, fill]);
-    }
+    for (const [name, tone] of Object.entries(TONES)) pairs.push([`${name} initials`, tone.text, tone.base]);
+    pairs.push(['ink on lit', theme.ink, theme.lit], ['negative on lit', theme.negative, theme.lit]);
+    pairs.push(
+      ['main button', theme.background, theme.solid[0]],
+      ['main button foot', theme.background, theme.solid[1]],
+    );
     pairs.push(['ink on sunken', theme.ink, theme.sunken]);
     pairs.push(['negative on surface', theme.negative, theme.surface]);
     pairs.push(['negative on background', theme.negative, theme.background]);
@@ -30,9 +33,10 @@ describe.each(Object.values(themes))('$name theme', (theme) => {
   });
 });
 
-it('reserves green for payments that went through', () => {
-  expect(TEST_PAYEES.map((payee) => toneForVpa(payee.vpa))).not.toContain('leaf');
-  expect(Object.entries(STATUS_TONE).filter(([, tone]) => tone === 'leaf')).toEqual([['SUCCESS', 'leaf']]);
+it('reserves green for things that are confirmed', () => {
+  const green = STATUS_BADGE.SUCCESS.fill;
+  expect(Object.entries(STATUS_BADGE).filter(([, badge]) => badge.fill === green)).toHaveLength(1);
+  expect(TEST_PAYEES.map((payee) => TONES[toneForVpa(payee.vpa)].base)).not.toContain(green);
 });
 
 it('types only valid rupee amounts', () => {

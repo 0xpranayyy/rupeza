@@ -33,7 +33,7 @@ export function Support({ navigation, route }: RootScreen<'Support'>) {
     return (
       <Page footer={<Button label="Back to payment" onPress={() => navigation.goBack()} />}>
         <Empty
-          picture="paid"
+          icon="check"
           title="Test request saved"
           body={`Its number is ${raise.data.id}. No one is contacted in test mode. In the live app this goes to the bank.`}
         />

@@ -3,27 +3,24 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootScreen } from '@/app/navigation';
-import type { PictureName } from '@/art/Scenes';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, type ToneName } from '@/theme/tokens';
-import { Artwork } from '@/ui/Artwork';
+import { GUTTER } from '@/theme/tokens';
+import { Art, type ART } from '@/ui/Art';
 import { TestBadge } from '@/ui/Bits';
 import { Wordmark } from '@/ui/Brand';
 import { Button } from '@/ui/Button';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 
-const SLIDES: readonly { picture: PictureName; tone: ToneName; title: string; body: string }[] = [
-  { picture: 'rickshaw', tone: 'vermilion', title: 'Money in motion', body: 'Scan, pay and get on with your day.' },
+const SLIDES: readonly { art: keyof typeof ART; title: string; body: string }[] = [
+  { art: 'hero', title: 'Money in motion', body: 'Scan, pay and get on with your day.' },
   {
-    picture: 'standee',
-    tone: 'rani',
+    art: 'payee',
     title: 'Know who you’re paying',
     body: 'You see the name on their account before you pay, not just the name on the sticker.',
   },
   {
-    picture: 'padlock',
-    tone: 'sky',
+    art: 'lock',
     title: 'Your PIN stays with your bank',
     body: 'Rupeza never sees it, stores it or asks you for it.',
   },
@@ -39,7 +36,7 @@ export function Welcome({ navigation }: RootScreen<'Welcome'>) {
     <View style={[styles.fill, { backgroundColor: theme.background }]}>
       <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
       <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
-        <Wordmark height={23} color={theme.ink} />
+        <Wordmark height={21} color={theme.ink} />
         <TestBadge />
       </View>
       <ScrollView
@@ -55,16 +52,16 @@ export function Welcome({ navigation }: RootScreen<'Welcome'>) {
       >
         {SLIDES.map((slide) => (
           <View key={slide.title} style={[styles.slide, { width }]}>
-            <Artwork
-              picture={slide.picture}
-              tone={slide.tone}
-              brand={slide.tone === 'vermilion'}
-              width={Math.min(width - 72, height * 0.44)}
-              style={styles.picture}
-            />
-            <View style={[styles.words, { minHeight: short ? 152 : 178 }]}>
-              <Text variant="display">{slide.title}</Text>
-              <Text muted>{slide.body}</Text>
+            <View style={styles.scene}>
+              <Art name={slide.art} style={{ width, height: Math.min(width * 1.15, height * 0.52) }} cover />
+            </View>
+            <View style={[styles.words, { minHeight: short ? 140 : 164 }]}>
+              <Text variant="display" align="center">
+                {slide.title}
+              </Text>
+              <Text muted align="center">
+                {slide.body}
+              </Text>
             </View>
           </View>
         ))}
@@ -97,9 +94,9 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   slide: { flex: 1 },
-  picture: { flex: 1, marginHorizontal: GUTTER, marginTop: 10 },
-  words: { paddingHorizontal: GUTTER + 4, paddingTop: 26, gap: 8 },
+  scene: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  words: { paddingHorizontal: GUTTER + 14, paddingTop: 12, gap: 10 },
   bottom: { paddingHorizontal: GUTTER, gap: 22, paddingTop: 8 },
-  dots: { flexDirection: 'row', gap: 6, paddingHorizontal: 4 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, paddingHorizontal: 4 },
   dot: { height: 7, borderRadius: 4 },
 });

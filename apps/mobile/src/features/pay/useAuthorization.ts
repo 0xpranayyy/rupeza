@@ -1,11 +1,15 @@
 import { isSettled, toUpiError, type Payment } from '@rupeza/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { feedback } from '@/data/feedback';
 import { haptic } from '@/data/haptics';
 import { refreshPayments } from '@/data/queries';
 import { getProvider } from '@/providers';
 
 const AUTO_CHECKS = 2;
-const CHECK_DELAY = Number(process.env.EXPO_PUBLIC_SIMULATED_LATENCY_MS ?? 260) * 5;
+const LATENCY = Number(process.env.EXPO_PUBLIC_SIMULATED_LATENCY_MS ?? 260);
+const CHECK_DELAY = LATENCY * 5;
+/** One full turn of the coin. A result that flashes past is harder to trust than one that lands. */
+const ONE_TURN = Math.min(LATENCY * 7, 1800);
 
 export type Progress =
   | { stage: 'sending' }
@@ -26,16 +30,14 @@ export function useAuthorization(paymentId: string) {
   const settle = useCallback((payment: Payment, checking: boolean, checkFailed = false) => {
     if (!alive.current) return;
     setProgress({ stage: 'known', payment, checking, checkFailed });
-    if (isSettled(payment.status)) {
-      if (payment.status === 'SUCCESS') haptic.success();
-      else haptic.error();
-    }
+    if (!checking && !checkFailed) feedback.result(payment.status);
   }, []);
 
   const send = useCallback(async () => {
     const provider = getProvider();
     setProgress({ stage: 'sending' });
     let payment: Payment;
+    const turned = new Promise((resolve) => setTimeout(resolve, ONE_TURN));
     try {
       payment = await provider.authorizePayment(paymentId);
     } catch (error) {
@@ -49,6 +51,7 @@ export function useAuthorization(paymentId: string) {
       payment = latest;
     }
     refreshPayments();
+    await turned;
     for (let tries = 0; tries < AUTO_CHECKS && !isSettled(payment.status) && alive.current; tries++) {
       settle(payment, true);
       await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY));

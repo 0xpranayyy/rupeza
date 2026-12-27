@@ -10,11 +10,14 @@ interface PressProps extends Omit<PressableProps, 'style' | 'children'> {
   style?: StyleProp<ViewStyle>;
   /** How far it gives under the finger. Wide things should give less. */
   give?: number;
+  /** For controls that bring their own touch feedback. */
+  quiet?: boolean;
 }
 
 export function Press({
   style,
   give = 0.97,
+  quiet,
   onPressIn,
   onPressOut,
   onPress,
@@ -40,7 +43,7 @@ export function Press({
         onPressOut?.(event);
       }}
       onPress={(event) => {
-        haptic.press();
+        if (!quiet) haptic.press();
         onPress?.(event);
       }}
       style={[style, animated]}

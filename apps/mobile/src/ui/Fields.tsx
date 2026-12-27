@@ -114,6 +114,7 @@ export function Choices<T extends string>({
         return (
           <Press
             key={option.value}
+            quiet
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ checked: on }}
@@ -121,12 +122,18 @@ export function Choices<T extends string>({
               haptic.tap();
               onChange(option.value);
             }}
+            hitSlop={{ top: 4, bottom: 4 }}
             style={[
               styles.choice,
               { backgroundColor: on ? theme.ink : theme.surface, borderColor: on ? theme.ink : theme.edge },
             ]}
           >
-            <Text variant="strong" color={on ? theme.background : theme.ink} maxFontSizeMultiplier={1.4}>
+            <Text
+              variant="small"
+              color={on ? theme.background : theme.ink}
+              style={styles.choiceText}
+              maxFontSizeMultiplier={1.4}
+            >
               {option.label}
             </Text>
           </Press>
@@ -142,15 +149,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    minHeight: 58,
-    borderRadius: 29,
+    minHeight: 54,
+    borderRadius: 27,
     borderCurve: 'continuous',
     borderWidth: 1,
     paddingHorizontal: 20,
   },
-  input: { flex: 1, fontFamily: FONT.medium, fontSize: 18, paddingVertical: 12, minWidth: 0 },
+  input: { flex: 1, fontFamily: FONT.medium, fontSize: 16.5, letterSpacing: -0.2, paddingVertical: 12, minWidth: 0 },
   noRing: Platform.select({ web: { outlineStyle: 'none' } as object, default: {} }),
   choices: { flexGrow: 0, flexShrink: 0 },
+  choiceText: { fontFamily: FONT.medium },
   choicesInner: { gap: 8, paddingHorizontal: GUTTER, paddingVertical: 4 },
-  choice: { minHeight: 44, borderRadius: 22, borderWidth: 1, paddingHorizontal: 17, justifyContent: 'center' },
+  choice: { minHeight: 40, borderRadius: 20, borderWidth: 1, paddingHorizontal: 15, justifyContent: 'center' },
 });

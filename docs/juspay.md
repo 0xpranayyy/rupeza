@@ -2,7 +2,8 @@
 
 Taken from Juspay's public [React Native documentation](https://docs.juspay.io/upi-tpap-sdk/react-native/overview/integration-checklist),
 read on 26 December 2026. Nothing here has run against the SDK: that needs credentials. Several code samples on the site
-did not load, so check call signatures with Juspay. Some pages are two to three years old.
+did not load, in the web pages or in the plain-text versions (add `.md` to a page's address), so check call signatures
+with Juspay. Some pages are two to three years old.
 
 ## How the SDK works
 
@@ -61,3 +62,26 @@ did not load, so check call signatures with Juspay. Some pages are two to three 
 - **₹5,000 limits** are listed for a first transaction and for the last 24 hours, plus ₹1 lakh per payment to a person.
 - **More screens are needed:** SIM choice, permissions, and setting or resetting the UPI PIN (`upiSetMpin`).
 - **Juspay's QA team must test the final build** before release.
+
+## Getting sandbox access
+
+There is no public sign-up in the pages read. The app must send values only Juspay can issue, including the bank the
+merchant was onboarded with, so the sandbox starts with a conversation, not with code.
+
+| Value                                 | Used for                                                       | Where it lives                    |
+| ------------------------------------- | -------------------------------------------------------------- | --------------------------------- |
+| Merchant ID and client ID             | Every SDK and API call; the client ID is also a build property | App build settings                |
+| `issuingPsp`, for example `YES_BIZ`   | The bank Rupeza is onboarded with                              | App build settings                |
+| Merchant key ID and our 2048-bit key  | Signing. Juspay gets the public half only                      | Private key on the server, always |
+| `upiRequestId` prefix                 | Payment IDs                                                    | Server                            |
+| Install snippets for SDK and security | Gradle and CocoaPods set-up that the site fails to show        | App build                         |
+
+Questions to send Juspay:
+
+1. Can we have UPI TPAP SDK sandbox credentials before a sponsor bank agreement or NPCI approval? If not, what must be in
+   place first, and which sponsor banks do you work with?
+2. Which `hyper-sdk-react` and secure component versions should a React Native 0.88 app use on Android and iOS?
+3. Can you send the install, initiate and process code samples? The React Native pages answer “Failed to fetch snippet”.
+4. How are webhooks authenticated, and is there a sandbox webhook simulator?
+5. Which test bank accounts, SIMs and phone numbers does the sandbox accept, and does it use real SMS binding?
+6. What do the sandbox, integration support, QA and production cost, and how long does each usually take?

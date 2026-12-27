@@ -37,6 +37,7 @@ export const PaymentRow = memo(function PaymentRow({
       }
       title={payment.counterparty.name}
       detail={detail}
+      even
       label={`${received ? 'Received from' : 'Paid'} ${payment.counterparty.name}, ${speakPaise(payment.amount)}, ${STATUS_LABEL[payment.status]}, ${when}`}
       onPress={() => onOpen(payment.id)}
       trailing={

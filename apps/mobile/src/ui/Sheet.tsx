@@ -111,8 +111,8 @@ const styles = StyleSheet.create({
   panel: {
     width: '100%',
     maxWidth: 430,
-    borderTopLeftRadius: 40,
-    borderTopRightRadius: 40,
+    borderTopLeftRadius: 36,
+    borderTopRightRadius: 36,
     borderCurve: 'continuous',
     borderWidth: 1,
     borderBottomWidth: 0,
@@ -120,6 +120,6 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     gap: 6,
   },
-  grip: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: 18 },
+  grip: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginBottom: 18 },
   content: { gap: 10, paddingTop: 16 },
 });

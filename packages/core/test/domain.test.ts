@@ -10,6 +10,7 @@ import {
   parseRupees,
   parseUpiQr,
   speakPaise,
+  spellPaise,
   TEST_IDENTITIES,
   TEST_PAYEES,
   TEST_QRS,
@@ -46,6 +47,15 @@ describe('money', () => {
     expect(formatPaise(paise(-500))).toBe('−₹5');
     expect(formatPaise(paise(5), { decimals: 'always' })).toBe('₹0.05');
     expect(speakPaise(paise(125050))).toBe('1,250 rupees and 50 paise');
+    const spelled = [1_00, 21_00, 1_250_50, 10_000_00, 1_00_000_00, 48_25_019_00].map((n) => spellPaise(paise(n)));
+    expect(spelled).toEqual([
+      'One rupee',
+      'Twenty-one rupees',
+      'One thousand two hundred fifty rupees fifty paise',
+      'Ten thousand rupees',
+      'One lakh rupees',
+      'Forty-eight lakh twenty-five thousand nineteen rupees',
+    ]);
     expect(toUpiAmount(paise(3000))).toBe('30.00');
   });
 });

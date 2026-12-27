@@ -1,4 +1,5 @@
 import { Platform, Switch } from 'react-native';
+import { haptic } from '@/data/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /** react-native-web names the "on" thumb colour differently. */
@@ -17,7 +18,10 @@ export function Toggle({
   return (
     <Switch
       value={value}
-      onValueChange={onChange}
+      onValueChange={(on) => {
+        haptic.tap();
+        onChange(on);
+      }}
       accessibilityLabel={label}
       trackColor={{ true: theme.positive, false: theme.line }}
       thumbColor="#FFFFFF"

@@ -1,5 +1,5 @@
 import { useScrollToTop } from '@react-navigation/native';
-import type { Payment, TransactionQuery } from '@rupeza/core';
+import { formatPaise, paise, type Payment, type TransactionQuery } from '@rupeza/core';
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View, type FlatListInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,7 +24,8 @@ const FILTERS = [
   { value: 'FAILED', label: 'Didn’t go through' },
 ] as const;
 
-type Item = { key: string; day: string } | { key: string; payment: Payment; first: boolean; last: boolean };
+type Item =
+  { key: string; day: string; spent?: string } | { key: string; payment: Payment; first: boolean; last: boolean };
 
 export function Activity({ navigation }: TabScreen<'Activity'>) {
   const theme = useTheme();
@@ -36,10 +37,12 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
   const list = useRef<FlatListInstance>(null);
   useScrollToTop(list as never);
 
+  const plain = deferred === '' && filter === 'ALL';
   const items = useMemo(() => {
     const flat: Item[] = [];
     let last = '';
-    for (const payment of query.data?.pages.flatMap((page) => page.items) ?? []) {
+    const payments = query.data?.pages.flatMap((page) => page.items) ?? [];
+    for (const payment of payments) {
       const day = formatDay(payment.createdAt);
       const first = day !== last;
       const previous = flat.at(-1);
@@ -50,12 +53,21 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
       last = day;
       flat.push({ key: payment.id, payment, first, last: false });
     }
+    // A day still loading would show too little, so the last one waits until everything is here.
+    const days = flat.filter((item) => 'day' in item);
+    const whole = query.hasNextPage ? days.slice(0, -1) : days;
+    for (const heading of plain ? whole : []) {
+      const total = payments
+        .filter((payment) => formatDay(payment.createdAt) === heading.day)
+        .filter((payment) => payment.direction === 'SENT' && payment.status === 'SUCCESS')
+        .reduce((sum, payment) => sum + payment.amount, 0);
+      if (total > 0) heading.spent = `${formatPaise(paise(total))} paid`;
+    }
     const end = flat.at(-1);
     if (end && 'payment' in end) end.last = true;
     return flat;
-  }, [query.data]);
+  }, [query.data, query.hasNextPage, plain]);
   const open = useCallback((paymentId: string) => navigation.navigate('Payment', { paymentId }), [navigation]);
-  const narrowed = deferred !== '' || filter !== 'ALL';
 
   return (
     <Page title="Activity" back="none" fixed>
@@ -82,7 +94,7 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
           keyExtractor={(item) => item.key}
           renderItem={({ item }) =>
             'day' in item ? (
-              <Heading>{item.day}</Heading>
+              <Heading aside={item.spent}>{item.day}</Heading>
             ) : (
               <Cell first={item.first} last={item.last}>
                 <PaymentRow payment={item.payment} onOpen={open} grouped />
@@ -105,7 +117,7 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
             query.isFetchingNextPage ? <ActivityIndicator color={theme.muted} style={styles.more} /> : undefined
           }
           ListEmptyComponent={
-            narrowed ? (
+            !plain ? (
               <Empty
                 title="No matches"
                 body="Nothing here fits that search."

@@ -1,30 +1,21 @@
-import { formatPaise, speakPaise, type PaymentStatus } from '@rupeza/core';
+import { speakPaise, type PaymentStatus } from '@rupeza/core';
 import { useEffect } from 'react';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, useReducedMotion, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, useReducedMotion, ZoomIn } from 'react-native-reanimated';
 import type { RootScreen } from '@/app/navigation';
-import type { PictureName } from '@/art/Scenes';
 import { describeOutcome } from '@/data/copy';
 import { usePayment } from '@/data/queries';
 import { formatMoment } from '@/data/time';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, BRAND, STATUS_TONE } from '@/theme/tokens';
-import { Artwork } from '@/ui/Artwork';
+import { BRAND, GUTTER } from '@/theme/tokens';
+import { Art, SpinningCoin } from '@/ui/Art';
 import { Button } from '@/ui/Button';
+import { Money } from '@/ui/Money';
 import { Stage } from '@/ui/Page';
+import { StatusBadge } from '@/ui/StatusCoin';
 import { Text } from '@/ui/Text';
-import { Turning } from '@/ui/Turning';
 import { useFrame } from '@/ui/useFrame';
 import { useAuthorization } from './useAuthorization';
-
-export const STATUS_PICTURE: Record<PaymentStatus, PictureName> = {
-  CREATED: 'waiting',
-  PENDING: 'waiting',
-  SUCCESS: 'paid',
-  FAILED: 'unplugged',
-  DECLINED: 'unplugged',
-  REVERSED: 'returned',
-};
 
 export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   const { paymentId } = route.params;
@@ -56,7 +47,7 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
         : { title: '', body: '' };
   const pending = progress.stage === 'known' && progress.payment.status === 'PENDING';
   const failed = status === 'FAILED' || status === 'DECLINED';
-  const amount = payment ? formatPaise(payment.amount) : '';
+  const coin = short ? 118 : Math.min(196, height * 0.23);
 
   return (
     <Stage
@@ -82,28 +73,36 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
         )
       }
     >
-      {sending ? (
-        <View style={styles.sending}>
-          <Turning size={short ? 132 : 156} />
-        </View>
-      ) : (
-        <Animated.View
-          key={status}
-          entering={still ? undefined : ZoomIn.springify().damping(20).stiffness(190).mass(1)}
-          style={styles.picture}
-        >
-          <Artwork
-            picture={progress.stage === 'unsent' ? 'unplugged' : STATUS_PICTURE[status]}
-            tone={STATUS_TONE[status]}
-            width={Math.min(width - 96, height * 0.34)}
-            style={styles.fill}
-          />
-        </Animated.View>
-      )}
+      <View style={[styles.scene, { minHeight: short ? 150 : 230 }]}>
+        {status === 'SUCCESS' && !sending ? (
+          <Animated.View
+            entering={still ? undefined : FadeIn.duration(700)}
+            style={[StyleSheet.absoluteFill, styles.center]}
+          >
+            <Art name="flow" style={{ width: width * 1.24, height: width * 0.8 }} />
+          </Animated.View>
+        ) : null}
+        {sending ? (
+          <SpinningCoin size={coin} />
+        ) : (
+          <Animated.View
+            key={status}
+            entering={still ? undefined : ZoomIn.springify().damping(16).stiffness(180).mass(1)}
+          >
+            <Art name={failed ? 'coinGrey' : 'coin'} style={{ width: coin, height: coin }} />
+            <Animated.View
+              entering={still ? undefined : ZoomIn.delay(220).springify().damping(13).stiffness(260).mass(1)}
+              style={styles.badge}
+            >
+              <StatusBadge status={status} size={coin * 0.31} />
+            </Animated.View>
+          </Animated.View>
+        )}
+      </View>
       <Animated.View
         key={`${status}-${sending}`}
         entering={still ? undefined : FadeInDown.duration(260)}
-        style={[styles.words, sending && styles.waiting]}
+        style={[styles.words, { minHeight: short ? 190 : 236 }]}
         accessible
         accessibilityLiveRegion="assertive"
         accessibilityLabel={
@@ -112,13 +111,13 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
             : `${words.title}. ${payment ? speakPaise(payment.amount) : ''}. ${words.body}`
         }
       >
-        <Text muted align="center">
+        <Text variant="heading" align="center">
           {sending ? 'Sending' : words.title}
         </Text>
-        <Text variant="poster" align="center" figures numberOfLines={1} adjustsFontSizeToFit>
-          {amount || ' '}
+        {payment ? <Money amount={payment.amount} size={60} /> : <Text variant="poster"> </Text>}
+        <Text muted align="center">
+          {sending ? (payment ? `To ${payment.counterparty.name}` : ' ') : words.body}
         </Text>
-        <Text align="center">{sending ? (payment ? `To ${payment.counterparty.name}` : ' ') : words.body}</Text>
         {!sending && payment && progress.stage === 'known' ? (
           <Text variant="small" muted align="center">
             {[formatMoment(payment.updatedAt), payment.bankReference].filter(Boolean).join('  ')}
@@ -141,11 +140,10 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  picture: { flexGrow: 1, minHeight: 190, marginHorizontal: GUTTER, marginTop: 6 },
-  sending: { flexGrow: 1, minHeight: 210, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 36 },
-  waiting: { flexGrow: 1 },
-  words: { alignItems: 'center', paddingHorizontal: GUTTER, gap: 3, paddingTop: 22, paddingBottom: 16 },
+  scene: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', right: -4, bottom: 0 },
+  words: { alignItems: 'center', paddingHorizontal: GUTTER, gap: 4, paddingTop: 8, paddingBottom: 16 },
   stamp: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -156,5 +154,5 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     marginTop: 14,
   },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: BRAND.marigold },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: BRAND.marigold },
 });

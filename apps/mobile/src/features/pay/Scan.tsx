@@ -6,8 +6,9 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootScreen } from '@/app/navigation';
-import { Picture } from '@/art/Scenes';
+import { Art } from '@/ui/Art';
 import { describeError, QR_ERRORS, type Message } from '@/data/copy';
+import { feedback } from '@/data/feedback';
 import { haptic } from '@/data/haptics';
 import { getProvider, simulator } from '@/providers';
 import { AlwaysDark } from '@/theme/ThemeProvider';
@@ -45,7 +46,7 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
       setProblem(QR_ERRORS[result.error]);
       return;
     }
-    haptic.commit();
+    feedback.scanned();
     setChecking(true);
     try {
       // The name on the code is only a claim. Show the one the provider confirms.
@@ -116,7 +117,7 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
           </>
         ) : permission ? (
           <View style={styles.ask}>
-            <Picture name="standee" width={Math.min(width * 0.74, height * 0.4)} />
+            <Art name="payee" style={{ width, height: Math.min(width, height * 0.44) }} cover />
             <Text variant="title" color={DARK.text} align="center">
               {broken ? 'The camera won’t open' : 'Let Rupeza see the code'}
             </Text>
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   ask: { alignItems: 'center', gap: 8 },
-  askButton: { alignSelf: 'stretch', paddingTop: 14 },
+  askButton: { alignSelf: 'center', width: '100%', paddingHorizontal: GUTTER, paddingTop: 14 },
   bottom: {
     flexDirection: 'row',
     gap: 10,
