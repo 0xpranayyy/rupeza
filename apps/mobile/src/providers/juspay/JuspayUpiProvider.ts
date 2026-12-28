@@ -69,7 +69,11 @@ export class JuspayUpiProvider implements UpiProvider {
   bindDevice = (onStep: (step: BindingStep) => void) => this.sdk.bindDevice(onStep);
   unbindDevice = () => this.sdk.unbindDevice();
   listBanks = () => this.sdk.listBanks();
-  discoverAccounts = (bankId: string) => this.sdk.discoverAccounts(bankId);
+  /** Counted by the backend before the SDK asks the bank, so a changed app or a second phone cannot go past the limit. */
+  discoverAccounts = async (bankId: string) => {
+    await this.payments.use('ACCOUNT_LOOKUP');
+    return this.sdk.discoverAccounts(bankId);
+  };
   linkAccount = (account: DiscoveredAccount) => this.sdk.linkAccount(account);
   listAccounts = () => this.sdk.listAccounts();
   setDefaultAccount = (accountId: string) => this.sdk.setDefaultAccount(accountId);
@@ -80,9 +84,13 @@ export class JuspayUpiProvider implements UpiProvider {
   removeVpa = (address: string) => this.sdk.removeVpa(address);
   resolvePayee = (vpa: string) => this.sdk.resolvePayee(vpa);
   listFrequentPayees = () => this.sdk.listFrequentPayees();
-  checkBalance = (accountId: string) => this.sdk.checkBalance(accountId);
+  checkBalance = async (accountId: string) => {
+    await this.payments.use('BALANCE_CHECK');
+    return this.sdk.checkBalance(accountId);
+  };
   raiseIssue = (paymentId: string, category: IssueCategory) => this.sdk.raiseIssue(paymentId, category);
 
+  getAllowance = () => this.payments.allowance();
   initiatePayment = (request: PaymentRequest) => this.payments.create(request);
 
   /**

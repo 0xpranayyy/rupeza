@@ -1,3 +1,4 @@
+import type { Allowance } from './limits';
 import type { Paise } from './money';
 import type { Payment } from './payment';
 
@@ -111,6 +112,8 @@ export interface UpiProvider {
   resolvePayee(vpa: string): Promise<VerifiedPayee>;
   listFrequentPayees(): Promise<VerifiedPayee[]>;
 
+  /** What this person can still send. For explaining limits early; the payment itself is what enforces them. */
+  getAllowance(): Promise<Allowance>;
   initiatePayment(request: PaymentRequest): Promise<Payment>;
   /**
    * Rejects only when nothing can have been sent, or with NETWORK_TIMEOUT when that is unknown and

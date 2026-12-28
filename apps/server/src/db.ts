@@ -109,6 +109,12 @@ export function openDb(path: string): Db {
     CREATE TRIGGER IF NOT EXISTS differences_kept BEFORE DELETE ON differences
       BEGIN SELECT RAISE(ABORT, 'differences cannot be deleted'); END;
 
+    -- Balance checks and account lookups in the last 24 hours. Only a count: never an account or a balance.
+    CREATE TABLE IF NOT EXISTS limited_uses (
+      user_id TEXT NOT NULL REFERENCES users (id), kind TEXT NOT NULL, at INTEGER NOT NULL
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS limited_uses_user ON limited_uses (user_id, kind, at);
+
     CREATE TABLE IF NOT EXISTS webhook_events (
       id TEXT PRIMARY KEY, payment_id TEXT NOT NULL, received_at INTEGER NOT NULL
     ) STRICT;

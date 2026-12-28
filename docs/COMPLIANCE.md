@@ -41,7 +41,14 @@ to be v1.0 of 18 September 2026, merging circulars up to 31 July 2026. It should
 ## Not confirmed yet
 
 - Showing the payee's bank-verified name: we do this already, but have not seen the official wording.
-- Limits by category, autopay rules, first-day limits for new users, and any delay on first-time payees.
+- Daily limits. Reported as ₹1,00,000 for most people ([ClearTax](https://cleartax.in/s/upi-transaction-limit)), over a
+  rolling 24 hours and about 20 payments at most banks ([Razorpay](https://razorpay.com/blog/upi-transaction-limit-per-day/)).
+  Banks differ, and can set less. We enforce these figures until the sponsor bank confirms them. Checked 28 December 2026.
+- Limits by category, autopay rules, and the lower limit after a new phone, SIM or registration.
+- A one-hour delay on first payments above ₹10,000. RBI proposed it in April 2026
+  ([Business Today](https://www.businesstoday.in/technology/news/story/rbi-suggests-cooling-off-period-for-upi-bank-transfers-what-it-means-for-you-525178-2026-04-10)).
+  We found no final rule. RBI's [directions of 24 December 2026](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13808&Mode=0),
+  whose full text we searched, do not contain it. Checked 28 December 2026.
 - KYC and anti-money-laundering duties, and which fall on us rather than the bank.
 - NPCI's rules for using the UPI name and logo. We use neither.
 - Whether a fee is paid to apps under the merchant charge announced in September 2026. Its start was reportedly deferred.

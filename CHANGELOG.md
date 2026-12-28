@@ -13,6 +13,10 @@
   deleted, and a correction is a new entry with a reason and two people's names.
 - Added daily matching: each finished day is compared with the bank's own records. Payments still open are settled from
   them, and any difference is flagged for a person. If the bank does not answer, the day waits and is never skipped.
+- Added daily limits: up to ₹1,00,000 and 20 payments in any 24 hours. The pay screen says how much can still be sent and
+  when the rest is possible, before anything is approved. Failed and refunded payments don't count.
+- Limited balance checks to 50, and searches for bank accounts to 25, in any 24 hours.
+- Added "How much can I send in a day?" to Help.
 - The amount, payee and account of a payment can no longer be changed in the database after it is made.
 
 ## 0.3.0 (27 December 2026)

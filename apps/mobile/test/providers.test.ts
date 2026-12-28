@@ -61,6 +61,19 @@ describe('live adapter boundary', () => {
   });
 });
 
+it.each([
+  ['checkBalance', 'BALANCE_CHECK'],
+  ['discoverAccounts', 'ACCOUNT_LOOKUP'],
+] as const)('%s asks the backend first, and never reaches the bank when refused', async (method, kind) => {
+  const sdk = { checkBalance: jest.fn(), discoverAccounts: jest.fn() };
+  const use = jest.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new UpiError('BALANCE_CHECK_LIMIT'));
+  const provider = new JuspayUpiProvider(sdk as unknown as TpapBridge, { use } as unknown as PaymentsApi, () => 'a');
+  await provider[method]('x');
+  await expect(provider[method]('x')).rejects.toMatchObject({ code: 'BALANCE_CHECK_LIMIT' });
+  expect(use).toHaveBeenCalledWith(kind);
+  expect(sdk[method]).toHaveBeenCalledTimes(1);
+});
+
 describe('provider selection', () => {
   const load = (value: string | undefined) => {
     let loaded!: typeof Providers;

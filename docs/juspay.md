@@ -94,4 +94,6 @@ Questions to send Juspay:
 6. When someone cancels on the PIN screen, what does the status API answer, and how soon is it final? We show the payment
    as pending until then.
 7. Do status checks made in reply to your webhooks count towards NPCI's limits?
-8. What do the sandbox, integration support, QA and production cost, and how long does each usually take?
+8. Which daily limits apply to payments, balance checks and account searches, after a new phone or SIM, and by category?
+   Does the SDK or the bank enforce them, and which error says a limit was reached?
+9. What do the sandbox, integration support, QA and production cost, and how long does each usually take?

@@ -32,6 +32,7 @@ const createBody = z.strictObject({
   allowDuplicate: z.boolean().optional(),
 });
 const beginBody = z.strictObject({ attempt: z.uuid() });
+const useBody = z.strictObject({ kind: z.enum(['BALANCE_CHECK', 'ACCOUNT_LOOKUP']) });
 const idParam = z.object({ id: z.uuid() });
 const keyHeader = z.string().regex(/^[\w-]{8,64}$/);
 const listQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(20), cursor: z.uuid().optional() });
@@ -151,6 +152,12 @@ export function buildApp(options: AppOptions) {
     const { limit, cursor } = listQuery.parse(request.query);
     const page = payments.list(id, limit, cursor);
     return { items: page.items.map(view), nextCursor: page.nextCursor };
+  });
+
+  app.get('/v1/limits', async (request) => payments.allowance(user(request).id));
+  app.post('/v1/limits/uses', async (request, reply) => {
+    payments.use(user(request).id, useBody.parse(request.body).kind);
+    return reply.code(204).send();
   });
 
   // Signatures cover exact bytes, so this route alone reads its body as text.

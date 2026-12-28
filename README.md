@@ -102,6 +102,7 @@ Hindi fails the type check. To add a language, add a file like it, its name in `
 | Webhooks       | HMAC over timestamp and body, constant-time compare, replay window. A valid one only triggers a check |
 | Timeouts       | Unresolved payments are rechecked with backoff, then flagged `needs_attention` for a person           |
 | Ledger         | One row per movement, added only. Corrections need a reason and two names (`ledger.ts`)               |
+| Daily limits   | ₹1,00,000 and 20 payments in 24 hours, checked again at approval (`limits.ts` in core)                |
 | Daily matching | Each Indian day is compared with the bank's records. Differences wait for a person (`matching.ts`)    |
 | Logs           | No phone numbers, tokens, UPI IDs or request bodies                                                   |
 

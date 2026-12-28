@@ -1,4 +1,13 @@
 import { UpiError } from '../errors';
+import {
+  COUNTS_TOWARDS_LIMIT,
+  DAILY,
+  limitReached,
+  LIMIT_WINDOW,
+  USES,
+  type Allowance,
+  type LimitedUse,
+} from '../limits';
 import { MAX_PAYMENT, MIN_PAYMENT, paise, type Paise } from '../money';
 import { isSettled, transition, type Payment } from '../payment';
 import type {
@@ -62,6 +71,8 @@ interface Ledger {
   vpas: Vpa[];
   payments: StoredPayment[];
   tickets: SupportTicket[];
+  /** Missing from records saved before there were limits. */
+  uses?: { kind: LimitedUse; at: number }[];
   sequence: number;
 }
 
@@ -211,6 +222,7 @@ export class MockUpiProvider implements UpiProvider, AuthProvider {
   async discoverAccounts(bankId: string): Promise<DiscoveredAccount[]> {
     await this.network(3);
     this.requireBound();
+    await this.use('ACCOUNT_LOOKUP');
     const found = this.identity().accounts.filter((entry) => entry.bankId === bankId);
     if (found.length === 0) throw new UpiError('NO_ACCOUNTS');
     return found.map(({ opening: _opening, ...rest }) => rest);
@@ -256,6 +268,7 @@ export class MockUpiProvider implements UpiProvider, AuthProvider {
     await this.network(3);
     this.requireBound();
     this.linkedAccount(accountId);
+    await this.use('BALANCE_CHECK');
     return { accountId, available: paise(this.ledger.balances[accountId]!), asOf: this.now() };
   }
 
@@ -317,6 +330,11 @@ export class MockUpiProvider implements UpiProvider, AuthProvider {
 
   // Payments
 
+  async getAllowance(): Promise<Allowance> {
+    await this.network();
+    return this.allowance();
+  }
+
   async initiatePayment(request: PaymentRequest): Promise<Payment> {
     await this.network();
     this.requireBound();
@@ -347,6 +365,9 @@ export class MockUpiProvider implements UpiProvider, AuthProvider {
     );
     if (twin && !request.allowDuplicate) throw new UpiError('DUPLICATE_SUSPECTED');
 
+    const over = limitReached(this.allowance(), request.amount);
+    if (over) throw new UpiError(over);
+
     const payment: Payment = {
       id: this.nextId(),
       direction: 'SENT',
@@ -371,6 +392,10 @@ export class MockUpiProvider implements UpiProvider, AuthProvider {
     const entry = this.stored(paymentId);
     // A second tap, or a retry after a dropped reply, must never debit again.
     if (entry.payment.status !== 'CREATED') return entry.payment;
+
+    // Again, because others may have been approved since this one was made.
+    const over = limitReached(this.allowance(), entry.payment.amount);
+    if (over) throw new UpiError(over);
 
     const available = this.ledger.balances[entry.payment.accountId] ?? 0;
     const scenario = SCENARIOS[this.scenarioOf(entry)];
@@ -532,6 +557,28 @@ export class MockUpiProvider implements UpiProvider, AuthProvider {
 
   private nextId() {
     return `sim_${String(++this.ledger.sequence).padStart(6, '0')}`;
+  }
+
+  private allowance(): Allowance {
+    const asOf = this.now();
+    const recent = this.ledger.payments
+      .map((entry) => entry.payment)
+      .filter(
+        (payment) =>
+          payment.direction === 'SENT' &&
+          COUNTS_TOWARDS_LIMIT.includes(payment.status) &&
+          payment.createdAt > asOf - LIMIT_WINDOW,
+      )
+      .map((payment) => ({ amount: payment.amount, at: payment.createdAt }));
+    return { asOf, amount: DAILY.amount, payments: DAILY.payments, recent };
+  }
+
+  private async use(kind: LimitedUse) {
+    const at = this.now();
+    const recent = (this.ledger.uses ?? []).filter((use) => use.at > at - LIMIT_WINDOW);
+    if (recent.filter((use) => use.kind === kind).length >= USES[kind].max) throw new UpiError(USES[kind].error);
+    this.ledger.uses = [...recent, { kind, at }];
+    await this.save();
   }
 
   private seedHistory(accountId: string) {

@@ -1,6 +1,7 @@
 import {
   formatPaise,
   groupIndian,
+  limitReached,
   MAX_PAYMENT,
   MIN_PAYMENT,
   parseRupees,
@@ -21,11 +22,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import type { RootScreen } from '@/app/navigation';
-import { describeError } from '@/data/copy';
+import { describeError, describeLimit } from '@/data/copy';
 import { secondLook, usePast, usualAmounts } from '@/data/habits';
 import { haptic } from '@/data/haptics';
 import { useIsOffline } from '@/data/network';
-import { queryClient, useAccounts } from '@/data/queries';
+import { queryClient, useAccounts, useAllowance } from '@/data/queries';
 import { formatDay } from '@/data/time';
 import { getProvider } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -71,11 +72,18 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
 
   const amount = (parseRupees(typed.replace(/\.$/, '')) ?? 0) as Paise;
   const tooMuch = amount > MAX_PAYMENT;
-  const ready = amount >= MIN_PAYMENT && !tooMuch;
+  const allowance = useAllowance();
+  // Without an answer nothing is claimed: the payment itself is still checked when it is made.
+  const limit = allowance.data && !tooMuch ? describeLimit(allowance.data, amount) : null;
+  const ready = amount >= MIN_PAYMENT && !tooMuch && !limit;
   const account = accounts.data?.find((entry) => (chosenId ? entry.id === chosenId : entry.isDefault));
 
   const past = usePast(payee.vpa);
-  const usual = past ? usualAmounts(past) : [];
+  // Never offers an amount that would only be refused.
+  const usual = past
+    ? usualAmounts(past).filter((entry) => !allowance.data || !limitReached(allowance.data, entry))
+    : [];
+
   const latest = past?.[0];
   const look = past && ready ? secondLook(amount, past) : null;
 
@@ -100,7 +108,10 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
       queryClient.setQueryData(['payment', payment.id], payment);
       setPaymentId(payment.id);
     },
-    onError: haptic.warning,
+    onError: () => {
+      haptic.warning();
+      void allowance.refetch();
+    },
   });
   const duplicate = start.error !== null && toUpiError(start.error).code === 'DUPLICATE_SUSPECTED';
   const failure = start.error && !duplicate ? describeError(start.error) : null;
@@ -128,9 +139,7 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
 
   const trouble = tooMuch
     ? t('One payment can be at most {amount}', { amount: formatPaise(MAX_PAYMENT) })
-    : failure
-      ? `${failure.title}. ${failure.body}`
-      : null;
+    : (limit ?? (failure ? `${failure.title}. ${failure.body}` : null));
   const aside =
     amount >= 1_000_00
       ? spell(amount)

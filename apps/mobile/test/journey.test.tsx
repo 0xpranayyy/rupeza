@@ -1,3 +1,4 @@
+import { paise, UpiError } from '@rupeza/core';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import App from '../App';
 import { useNetwork } from '@/data/network';
@@ -129,4 +130,38 @@ it('keeps someone signed in when the app starts offline', async () => {
   await render(<App />);
   await see(/You’re offline/);
   await see('Recent payments');
+});
+
+it('says what can still be sent and when, before anything is approved', async () => {
+  await setUp(...AAROHI);
+  const pay = async (rupees: number, key: string) => {
+    const made = await simulator!.initiatePayment({
+      idempotencyKey: key,
+      payeeVpa: 'noor@rupezatest',
+      amount: paise(rupees * 100),
+      accountId: 'acc-saffron-4821',
+    });
+    return simulator!.authorizePayment(made.id);
+  };
+  // ₹352 of the sample history is from the last day.
+  await pay(40_000, 'limit-1');
+  await press('Pay someone new');
+  await press(/Tara Kulkarni/);
+  for (const key of '60000') await press(key);
+  await see(
+    /^You can send up to ₹59,648 right now\. The full ₹60,000 is possible (today|tomorrow) at \d+:\d\d [ap]m\.$/,
+  );
+  expect(screen.getByRole('button', { name: 'Pay' })).toBeDisabled();
+  await press('Delete');
+  expect(screen.queryByText(/right now/)).toBeNull();
+  expect(screen.getByRole('button', { name: /^Pay ₹6,000/ })).toBeEnabled();
+});
+
+it('names the limit when it is reached between making and approving a payment', async () => {
+  await setUp(...AAROHI);
+  jest.spyOn(simulator!, 'authorizePayment').mockRejectedValueOnce(new UpiError('DAILY_COUNT'));
+  await pay(/Tara Kulkarni/, '25');
+  await see('Not sent');
+  await see(/most payments allowed in 24 hours\. Nothing was sent/);
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
 });

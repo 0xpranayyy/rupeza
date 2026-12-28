@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import type { RootScreen } from '@/app/navigation';
-import { describeOutcome } from '@/data/copy';
+import { describeError, describeOutcome } from '@/data/copy';
 import { usePayees, usePayment } from '@/data/queries';
 import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER } from '@/theme/tokens';
@@ -58,11 +58,14 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   }, [navigation, sending]);
 
   const status = payment?.status ?? 'CREATED';
-  const words = unsent
-    ? { title: t(UNSENT.title), body: t(UNSENT.body) }
-    : payment
-      ? describeOutcome(payment)
-      : { title: ' ', body: '' };
+  const limit = progress.stage === 'unsent' ? progress.limit : undefined;
+  const words = limit
+    ? describeError(limit)
+    : unsent
+      ? { title: t(UNSENT.title), body: t(UNSENT.body) }
+      : payment
+        ? describeOutcome(payment)
+        : { title: ' ', body: '' };
   const pending = progress.stage === 'known' && isInFlight(status);
   const failed = unsent || status === 'FAILED' || status === 'DECLINED';
   const paid = status === 'SUCCESS' && !sending && !unsent;
@@ -82,7 +85,7 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
                 onPress={() => void check(progress.payment)}
                 loading={progress.checking}
               />
-            ) : unsent ? (
+            ) : limit ? null : unsent ? (
               <Button label={t('Try again')} onPress={() => void send()} />
             ) : failed && payment && payee ? (
               <Button
@@ -97,7 +100,7 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
             ) : null}
             <Button
               label={t('Done')}
-              kind={status === 'REVERSED' || (failed && !unsent && !payee) ? 'primary' : 'quiet'}
+              kind={status === 'REVERSED' || limit || (failed && !unsent && !payee) ? 'primary' : 'quiet'}
               onPress={done}
             />
           </>

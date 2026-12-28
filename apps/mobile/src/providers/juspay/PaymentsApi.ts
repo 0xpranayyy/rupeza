@@ -1,4 +1,12 @@
-import { UpiError, type Payment, type PaymentRequest, type TransactionPage, type UpiErrorCode } from '@rupeza/core';
+import {
+  UpiError,
+  type Allowance,
+  type LimitedUse,
+  type Payment,
+  type PaymentRequest,
+  type TransactionPage,
+  type UpiErrorCode,
+} from '@rupeza/core';
 
 export interface TokenVault {
   read(): Promise<{ accessToken: string; refreshToken: string } | null>;
@@ -16,6 +24,10 @@ const KNOWN: ReadonlySet<string> = new Set<UpiErrorCode>([
   'VPA_NOT_FOUND',
   'INVALID_AMOUNT',
   'LIMIT_EXCEEDED',
+  'DAILY_LIMIT',
+  'DAILY_COUNT',
+  'BALANCE_CHECK_LIMIT',
+  'ACCOUNT_LOOKUP_LIMIT',
   'DUPLICATE_SUSPECTED',
   'IDEMPOTENCY_CONFLICT',
   'ALREADY_STARTED',
@@ -50,6 +62,12 @@ export class PaymentsApi {
   get(id: string): Promise<Payment> {
     return this.send('GET', `/v1/payments/${encodeURIComponent(id)}`);
   }
+  allowance(): Promise<Allowance> {
+    return this.send('GET', '/v1/limits');
+  }
+  use(kind: LimitedUse): Promise<void> {
+    return this.send('POST', '/v1/limits/uses', { kind });
+  }
   list(limit = 20, cursor?: string): Promise<TransactionPage> {
     return this.send('GET', `/v1/payments?limit=${limit}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
   }
@@ -71,6 +89,7 @@ export class PaymentsApi {
       await this.renew(tokens.accessToken);
       return this.send(method, path, body, headers, true);
     }
+    if (response.status === 204) return undefined as T;
     const json = (await response.json()) as T & { error?: { code?: string; message?: string } };
     if (response.status >= 400) {
       const code = json.error?.code ?? '';

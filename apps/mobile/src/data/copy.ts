@@ -1,14 +1,20 @@
 import {
   formatPaise,
+  leftToSend,
+  limitReached,
+  MIN_PAYMENT,
   toUpiError,
+  whenAllowed,
+  type Allowance,
   type FailureReason,
+  type Paise,
   type Payment,
   type PaymentStatus,
   type QrError,
   type UpiErrorCode,
 } from '@rupeza/core';
 import { msg, t, type Unsaid } from '@/i18n';
-import { formatStamp } from './time';
+import { formatLater, formatStamp } from './time';
 
 export interface Message {
   title: string;
@@ -60,6 +66,22 @@ const ERRORS: Record<UpiErrorCode, Words> = {
   SELF_PAYMENT: { title: msg('That’s your own UPI ID'), body: msg('Choose someone else to pay.') },
   INVALID_AMOUNT: { title: msg('Enter at least ₹1'), body: msg('Payments start at ₹1.') },
   LIMIT_EXCEEDED: { title: msg('Above the limit'), body: msg('One payment can be at most ₹1,00,000.') },
+  DAILY_LIMIT: {
+    title: msg('Daily limit reached'),
+    body: msg('This would take you past what you can send in 24 hours. Nothing was sent.'),
+  },
+  DAILY_COUNT: {
+    title: msg('Daily limit reached'),
+    body: msg('You’ve made the most payments allowed in 24 hours. Nothing was sent.'),
+  },
+  BALANCE_CHECK_LIMIT: {
+    title: msg('No checks left today'),
+    body: msg('UPI apps can only ask your bank so many times in 24 hours. You can still pay.'),
+  },
+  ACCOUNT_LOOKUP_LIMIT: {
+    title: msg('Too many searches today'),
+    body: msg('UPI apps can only look for your accounts so many times in 24 hours. Try again tomorrow.'),
+  },
   ALREADY_STARTED: { title: msg('Already started'), body: msg('Check its status before paying again.') },
   DUPLICATE_SUSPECTED: { title: msg('Pay again?'), body: msg('You just paid them the same amount.') },
   IDEMPOTENCY_CONFLICT: {
@@ -72,6 +94,30 @@ const ERRORS: Record<UpiErrorCode, Words> = {
 };
 
 export const describeError = (error: unknown): Message => say(ERRORS[toUpiError(error).code]);
+
+/** Why this much can't be sent now, and when it can. Null when it can. */
+export function describeLimit(allowance: Allowance, amount: number): string | null {
+  const least = Math.max(amount, MIN_PAYMENT);
+  const reached = limitReached(allowance, least);
+  if (!reached) return null;
+  const at = whenAllowed(allowance, least);
+  const when = at === null ? '' : formatLater(at, allowance.asOf);
+  if (reached === 'DAILY_COUNT')
+    return t('You’ve made {count} payments in 24 hours. You can pay again {when}.', {
+      count: allowance.payments,
+      when,
+    });
+  const left = leftToSend(allowance);
+  if (left < MIN_PAYMENT)
+    return t('You’ve sent {limit} in 24 hours. You can send more {when}.', {
+      limit: formatPaise(allowance.amount),
+      when,
+    });
+  const now = t('You can send up to {left} right now.', { left: formatPaise(left) });
+  return at === null
+    ? now
+    : `${now} ${t('The full {amount} is possible {when}.', { amount: formatPaise(least as Paise), when })}`;
+}
 
 const QR_ERRORS: Record<QrError, Words> = {
   EMPTY: { title: msg('Nothing in that code'), body: msg('Hold the camera steady and scan again.') },

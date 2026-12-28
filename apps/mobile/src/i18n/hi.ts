@@ -431,4 +431,25 @@ export const hi = {
   'This is your first payment to them here.': 'यहाँ से उन्हें यह आपका पहला पेमेंट है।',
   'The most you’ve sent them before is {amount}. Check for an extra zero.':
     'अब तक आपने उन्हें सबसे ज़्यादा {amount} भेजे हैं। देख लें कि कोई शून्य ज़्यादा तो नहीं।',
+  'Daily limit reached': 'दिन की सीमा पूरी हो गई',
+  'This would take you past what you can send in 24 hours. Nothing was sent.':
+    'इससे 24 घंटे में भेजने की सीमा पार हो जाएगी। कोई पैसा नहीं गया।',
+  'You’ve made the most payments allowed in 24 hours. Nothing was sent.':
+    '24 घंटे में जितने पेमेंट हो सकते हैं, उतने हो चुके हैं। कोई पैसा नहीं गया।',
+  'No checks left today': 'आज की सीमा पूरी',
+  'UPI apps can only ask your bank so many times in 24 hours. You can still pay.':
+    'UPI ऐप 24 घंटे में बैंक से गिनती की बार ही पूछ सकते हैं। आप पेमेंट अब भी कर सकते हैं।',
+  'Too many searches today': 'आज बहुत बार खोज हो चुकी है',
+  'UPI apps can only look for your accounts so many times in 24 hours. Try again tomorrow.':
+    'UPI ऐप 24 घंटे में गिनती की बार ही आपके खाते खोज सकते हैं। कल फिर कोशिश करें।',
+  'You’ve made {count} payments in 24 hours. You can pay again {when}.':
+    'आप 24 घंटे में {count} पेमेंट कर चुके हैं। अगला पेमेंट {when} कर सकते हैं।',
+  'You’ve sent {limit} in 24 hours. You can send more {when}.': 'आप 24 घंटे में {limit} भेज चुके हैं। और पैसे {when} भेज सकते हैं।',
+  'You can send up to {left} right now.': 'अभी आप {left} तक भेज सकते हैं।',
+  'The full {amount} is possible {when}.': 'पूरे {amount} {when} भेज सकते हैं।',
+  'today at {time}': 'आज {time} बजे',
+  'tomorrow at {time}': 'कल {time} बजे',
+  'How much can I send in a day?': 'एक दिन में कितने पैसे भेज सकते हैं?',
+  'Up to {amount} and {count} payments in any 24 hours, counted from each payment and not from midnight. Your bank may allow less. Failed and refunded payments don’t count.':
+    '24 घंटे में {amount} तक और {count} पेमेंट तक। गिनती हर पेमेंट के समय से होती है, आधी रात से नहीं। आपके बैंक की सीमा कम हो सकती है। जो पेमेंट नहीं हुए या जिनके पैसे लौट आए, वे नहीं गिने जाते।',
 } as const satisfies Record<string, string>;

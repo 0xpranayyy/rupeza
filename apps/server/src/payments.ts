@@ -2,13 +2,21 @@ import { randomUUID } from 'node:crypto';
 import {
   canTransition,
   cleanText,
+  COUNTS_TOWARDS_LIMIT,
+  DAILY,
   isInFlight,
   isSettled,
+  LIMIT_WINDOW,
+  limitReached,
   MAX_PAYMENT,
   MIN_PAYMENT,
   normalizeVpa,
+  USES,
+  type Allowance,
+  type LimitedUse,
   type Paise,
   type PaymentStatus,
+  type Spend,
 } from '@rupeza/core';
 import { atomically, type Db } from './db';
 import { ApiError } from './errors';
@@ -92,6 +100,7 @@ export class PaymentService {
           .get(userId, vpa, input.amount, now - DUPLICATE_WINDOW);
         if (twin) throw new ApiError(409, 'DUPLICATE_SUSPECTED', 'You just paid this person the same amount.');
       }
+      this.withinLimits(userId, input.amount);
       const id = randomUUID();
       this.db
         .prepare(
@@ -112,7 +121,7 @@ export class PaymentService {
 
     // PENDING is written before the gateway hears anything, so a crash here leaves a
     // payment for the reconciler and never one that looks unsent. Only one caller wins.
-    if (!this.move(id, 'CREATED', 'PENDING', now + STATUS_CHECKS.gap)) return this.row(id)!;
+    if (!this.start(payment, 'PENDING', now + STATUS_CHECKS.gap)) return this.row(id)!;
 
     const reply = await this.ask((signal) =>
       this.gateway.submit({ id, payeeVpa: payment.payee_vpa, amount: payment.amount }, signal),
@@ -131,9 +140,41 @@ export class PaymentService {
     if (payment.status === 'AWAITING_PIN' && payment.attempt === attempt) return payment;
     if (payment.status === 'CREATED' && now - payment.created_at > INTENT_LIFETIME)
       return this.apply(id, { status: 'FAILED', reason: 'EXPIRED' }, 'client');
-    if (!this.move(id, 'CREATED', 'AWAITING_PIN', now + PIN_WAIT, attempt))
+    if (!this.start(payment, 'AWAITING_PIN', now + PIN_WAIT, attempt))
       throw new ApiError(409, 'ALREADY_STARTED', 'This payment has already been started. Check its status.');
     return this.row(id)!;
+  }
+
+  allowance(userId: string): Allowance {
+    const asOf = this.now();
+    const recent = this.db
+      .prepare(
+        `SELECT amount, created_at AS at FROM payments WHERE user_id = ? AND created_at > ?
+         AND status IN (${COUNTS_TOWARDS_LIMIT.map(() => '?').join(', ')})`,
+      )
+      .all(userId, asOf - LIMIT_WINDOW, ...COUNTS_TOWARDS_LIMIT) as unknown as Spend[];
+    return { asOf, amount: DAILY.amount, payments: DAILY.payments, recent: recent.map((spend) => ({ ...spend })) };
+  }
+
+  /** Counts one balance check or account lookup, or refuses it. The bank's SDK does the asking, so the app comes here first. */
+  use(userId: string, kind: LimitedUse) {
+    atomically(this.db, () => {
+      const now = this.now();
+      this.db.prepare('DELETE FROM limited_uses WHERE user_id = ? AND at <= ?').run(userId, now - LIMIT_WINDOW);
+      const { n } = this.db
+        .prepare('SELECT count(*) AS n FROM limited_uses WHERE user_id = ? AND kind = ?')
+        .get(userId, kind) as { n: number };
+      if (n >= USES[kind].max)
+        throw new ApiError(429, USES[kind].error, 'The most allowed in 24 hours has been reached.');
+      this.db.prepare('INSERT INTO limited_uses (user_id, kind, at) VALUES (?, ?, ?)').run(userId, kind, now);
+    });
+  }
+
+  /** Counted for the person, not the account: the account is only what the phone tells us. */
+  private withinLimits(userId: string, amount: number) {
+    const over = limitReached(this.allowance(userId), amount);
+    if (over === 'DAILY_COUNT') throw new ApiError(422, over, `You can make ${DAILY.payments} payments in 24 hours.`);
+    if (over) throw new ApiError(422, over, 'That is more than you can send in 24 hours.');
   }
 
   get(userId: string, id: string): PaymentRow {
@@ -220,19 +261,33 @@ export class PaymentService {
     return this.row(id)!;
   }
 
-  /** Changes status and writes history together, or does neither. Only one caller can win a move. */
-  private move(id: string, from: PaymentStatus, to: PaymentStatus, nextCheck: number, attempt?: string): boolean {
+  /**
+   * Lets a payment go ahead. Checks the limits again in the same transaction, because several payments
+   * can be made while there is room and then approved together.
+   */
+  private start(payment: PaymentRow, to: PaymentStatus, nextCheck: number, attempt?: string): boolean {
     return atomically(this.db, () => {
-      const now = this.now();
-      const moved = this.db
-        .prepare(
-          `UPDATE payments SET status = ?, updated_at = ?, next_check_at = ?, attempt = coalesce(?, attempt)
-           WHERE id = ? AND status = ?`,
-        )
-        .run(to, now, nextCheck, attempt ?? null, id, from);
-      if (moved.changes === 1) this.record(id, to, 'client', now);
-      return moved.changes === 1;
+      if (this.row(payment.id)!.status !== 'CREATED') return false;
+      this.withinLimits(payment.user_id, payment.amount);
+      return this.moveWithin(payment.id, 'CREATED', to, nextCheck, attempt);
     });
+  }
+
+  /** Changes status and writes history together, or does neither. Only one caller can win a move. */
+  private move(id: string, from: PaymentStatus, to: PaymentStatus, nextCheck: number): boolean {
+    return atomically(this.db, () => this.moveWithin(id, from, to, nextCheck));
+  }
+
+  private moveWithin(id: string, from: PaymentStatus, to: PaymentStatus, nextCheck: number, attempt?: string): boolean {
+    const now = this.now();
+    const moved = this.db
+      .prepare(
+        `UPDATE payments SET status = ?, updated_at = ?, next_check_at = ?, attempt = coalesce(?, attempt)
+           WHERE id = ? AND status = ?`,
+      )
+      .run(to, now, nextCheck, attempt ?? null, id, from);
+    if (moved.changes === 1) this.record(id, to, 'client', now);
+    return moved.changes === 1;
   }
 
   /** Marks a payment for a person to look at. */

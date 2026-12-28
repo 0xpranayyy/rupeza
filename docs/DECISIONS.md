@@ -2,6 +2,22 @@
 
 Newest first. Each entry says what we chose and why, in a few lines.
 
+## 28 December 2026: daily limits belong to the server, and to the person
+
+The server checks the limits when a payment is made and again when it is approved, in the same step that starts it, so
+payments made together cannot slip past. The phone only explains them. It gets the limits with what was used, so a limit
+can change without an app update. All the figures and rules are in `packages/core/src/limits.ts`.
+
+- **24 hours, not a calendar day.** One source describes UPI's limit this way, and it avoids a double spend around midnight.
+- **Per person, not per account.** The account is only what the phone tells us. This is stricter than a bank might be for
+  someone with two accounts.
+- **Payments still open count.** The money may have left. Failed and refunded ones give their room back.
+- **Balance checks and account searches** go through the bank's SDK, so the app must get a yes from the server first.
+
+The figures come from news and company blogs. We count only payments made in Rupeza, while the bank counts every app, so
+the bank can still refuse a payment that we allow. Not done: a lower limit for a new phone or SIM, and higher limits for
+hospitals, colleges and similar. Both need figures from the sponsor bank.
+
 ## 28 December 2026: the ledger records movements, and people correct it
 
 Rupeza never holds money, so the ledger is a record of what banks told us, not a set of balances. One row is one movement

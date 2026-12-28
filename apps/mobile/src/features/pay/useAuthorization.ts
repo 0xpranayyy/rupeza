@@ -1,4 +1,4 @@
-import { isSettled, toUpiError, type Payment } from '@rupeza/core';
+import { isSettled, toUpiError, type Payment, type UpiError, type UpiErrorCode } from '@rupeza/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { feedback } from '@/data/feedback';
 import { haptic } from '@/data/haptics';
@@ -11,11 +11,13 @@ const CHECK_DELAY = LATENCY * 5;
 /** Long enough to see the seal turn. A result that flashes past is harder to trust than one that lands. */
 const SETTING_OFF = Math.min(LATENCY * 4, 1100);
 
+const LIMITS: ReadonlySet<UpiErrorCode> = new Set(['DAILY_LIMIT', 'DAILY_COUNT']);
+
 export type Progress =
   | { stage: 'sending' }
   | { stage: 'known'; payment: Payment; checking: boolean; checkFailed: boolean }
   /** Approval never left the phone, so nothing can have been taken. */
-  | { stage: 'unsent' };
+  | { stage: 'unsent'; /** Set when a daily limit stopped it, so trying again at once can't help. */ limit?: UpiError };
 
 /**
  * Sends an approved payment and reports what the provider says about it. A
@@ -44,8 +46,9 @@ export function useAuthorization(paymentId: string) {
       const code = toUpiError(error).code;
       const latest = await provider.getTransaction(paymentId).catch(() => null);
       if (!latest || (latest.status === 'CREATED' && code !== 'NETWORK_TIMEOUT')) {
-        if (alive.current) setProgress({ stage: 'unsent' });
+        if (alive.current) setProgress({ stage: 'unsent', limit: LIMITS.has(code) ? toUpiError(error) : undefined });
         haptic.warning();
+        refreshPayments();
         return;
       }
       payment = latest;

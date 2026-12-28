@@ -31,7 +31,12 @@ export const useTransactions = (query: Omit<TransactionQuery, 'cursor'>) =>
     getNextPageParam: (page) => page.nextCursor,
   });
 
+/** What can still be sent. Asked again each time, because another phone may have paid. */
+export const useAllowance = () =>
+  useQuery({ queryKey: ['allowance'], queryFn: () => getProvider().getAllowance(), staleTime: 0 });
+
 export function refreshPayments() {
+  void queryClient.invalidateQueries({ queryKey: ['allowance'] });
   void queryClient.invalidateQueries({ queryKey: ['transactions'] });
   void queryClient.invalidateQueries({ queryKey: ['payment'] });
 }

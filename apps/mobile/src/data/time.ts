@@ -36,6 +36,13 @@ export function formatMoment(at: number, now = Date.now()): string {
   return `${formatDay(at, now)}, ${formatTime(at)}`;
 }
 
+/** A time still to come, within the next day or so. Rounded up, so nobody comes back a moment too early. */
+export function formatLater(at: number, now = Date.now()): string {
+  const minute = Math.ceil(at / 60_000) * 60_000;
+  const time = formatTime(minute);
+  return startOfDay(minute) === startOfDay(now) ? t('today at {time}', { time }) : t('tomorrow at {time}', { time });
+}
+
 /** For receipts, which are read later and by other people: a full date, never "Today". */
 export function formatStamp(at: number): string {
   const date = new Date(at);

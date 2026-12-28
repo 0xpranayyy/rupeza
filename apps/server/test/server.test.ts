@@ -87,6 +87,82 @@ describe('server', () => {
     ({ accessToken: access, refreshToken: refresh } = await signIn('5550000001'));
   });
 
+  describe('daily limits', () => {
+    const HOUR = 60 * MINUTE;
+    /** Tokens last 15 minutes, so a new day needs a new session. */
+    const later = async (hours: number) => {
+      time += hours * HOUR;
+      ({ accessToken: access } = await signIn('5550000001'));
+    };
+    /** The simulated account holds less than a day's limit. */
+    const plentyOfMoney = () => {
+      gateway.submit = async () => ({ status: 'SUCCESS', bankReference: 'SIM-1' });
+    };
+    const begin = (id: string) => call('POST', `/v1/payments/${id}/begin`, { attempt: randomUUID() });
+
+    it('refuses more than ₹1,00,000 in 24 hours, whichever account the phone names', async () => {
+      plentyOfMoney();
+      await pay('tara', 60_000_00);
+      const over = await create('noor', 40_000_01, undefined, { accountId: 'made-up-account' });
+      expect([over.status, over.body.error.code]).toEqual([422, 'DAILY_LIMIT']);
+      expect((await pay('noor', 40_000_00)).status).toBe('SUCCESS');
+      await later(24);
+      expect((await pay('tara', 60_000_00)).status).toBe('SUCCESS');
+    });
+    it('checks again at approval, on both ways of paying', async () => {
+      const made = [];
+      for (const payee of ['tara', 'noor', 'ishaan']) made.push((await create(payee, 60_000_00)).body.id);
+      expect((await begin(made[0])).body.status).toBe('AWAITING_PIN');
+      expect((await begin(made[1])).body.error.code).toBe('DAILY_LIMIT');
+      expect((await call('POST', `/v1/payments/${made[2]}/authorize`)).body.error.code).toBe('DAILY_LIMIT');
+      expect(rowOf(made[1]).status).toBe('CREATED');
+      expect(rowOf(made[2]).status).toBe('CREATED');
+    });
+    it('lets only one of two payments approved at the same moment through', async () => {
+      plentyOfMoney();
+      const made = [];
+      for (const payee of ['tara', 'noor']) made.push((await create(payee, 60_000_00)).body.id);
+      const replies = await Promise.all(made.map((id) => call('POST', `/v1/payments/${id}/authorize`)));
+      expect(replies.map((reply) => reply.status).sort()).toEqual([200, 422]);
+    });
+    it('still replays a payment that used up the limit', async () => {
+      plentyOfMoney();
+      const made = await create('tara', 1_00_000_00, 'same-key-0001');
+      await call('POST', `/v1/payments/${made.body.id}/authorize`);
+      expect((await create('tara', 1_00_000_00, 'same-key-0001')).body.id).toBe(made.body.id);
+      expect((await call('POST', `/v1/payments/${made.body.id}/authorize`)).body.status).toBe('SUCCESS');
+    });
+    it('stops the 21st payment and gives back the room of failed ones', async () => {
+      await pay('copper.kettle', 90_000_00);
+      for (let i = 0; i < 20; i++) await pay('tara', 100 + i);
+      expect((await create('tara', 500)).body.error.code).toBe('DAILY_COUNT');
+      const limits = (await call('GET', '/v1/limits')).body;
+      expect(limits).toMatchObject({ asOf: time, amount: 1_00_000_00, payments: 20 });
+      expect(limits.recent).toHaveLength(20);
+    });
+    it('keeps each person’s limits apart', async () => {
+      plentyOfMoney();
+      await pay('tara', 1_00_000_00);
+      const other = (await signIn('5550000002')).accessToken;
+      expect((await call('GET', '/v1/limits', undefined, {}, other)).body.recent).toEqual([]);
+      expect((await call('GET', '/v1/limits', undefined, {}, '')).status).toBe(401);
+    });
+    it.each([
+      ['BALANCE_CHECK', 50, 'BALANCE_CHECK_LIMIT'],
+      ['ACCOUNT_LOOKUP', 25, 'ACCOUNT_LOOKUP_LIMIT'],
+    ])('allows %s %i times in 24 hours', async (kind, max, code) => {
+      const use = () => call('POST', '/v1/limits/uses', { kind });
+      const replies = await Promise.all(Array.from({ length: max + 3 }, use));
+      expect(replies.filter((reply) => reply.status === 204)).toHaveLength(max);
+      expect((await use()).body.error.code).toBe(code);
+      await later(24);
+      expect((await use()).status).toBe(204);
+    });
+    it('refuses other kinds of use', async () => {
+      expect((await call('POST', '/v1/limits/uses', { kind: 'PAYMENT' })).status).toBe(400);
+    });
+  });
+
   describe('sessions', () => {
     it('rejects missing, wrong and expired tokens', async () => {
       expect((await call('GET', '/v1/payments', undefined, {}, '')).status).toBe(401);

@@ -1,3 +1,4 @@
+import { DAILY, formatPaise } from '@rupeza/core';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
@@ -20,6 +21,12 @@ const ANSWERS = [
     question: msg('It failed. Did I lose money?'),
     answer: msg(
       'A failed or declined payment takes nothing. If money did leave your account, the payment shows as pending first and then refunded.',
+    ),
+  },
+  {
+    question: msg('How much can I send in a day?'),
+    answer: msg(
+      'Up to {amount} and {count} payments in any 24 hours, counted from each payment and not from midnight. Your bank may allow less. Failed and refunded payments don’t count.',
     ),
   },
   {
@@ -71,7 +78,7 @@ export function Help({ navigation }: RootScreen<'Help'>) {
               />
               {shown ? (
                 <Text muted style={styles.answer} accessibilityLiveRegion="polite">
-                  {t(answer)}
+                  {t(answer, { amount: formatPaise(DAILY.amount), count: DAILY.payments })}
                 </Text>
               ) : null}
             </View>

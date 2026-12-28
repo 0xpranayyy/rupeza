@@ -81,6 +81,13 @@ it('ends as paid when the PIN is entered in the bank’s screen, through the rea
   await live.app.close();
 });
 
+it('reads limits and counts balance checks through the app’s own client', async () => {
+  await api.authorize((await api.create(request)).id);
+  expect(await api.allowance()).toMatchObject({ asOf: time, recent: [{ amount: 2500, at: time }] });
+  for (let i = 0; i < 50; i++) await api.use('BALANCE_CHECK');
+  await expect(api.use('BALANCE_CHECK')).rejects.toMatchObject({ code: 'BALANCE_CHECK_LIMIT' });
+});
+
 it('maps server errors to app errors', async () => {
   await expect(api.create({ ...request, payeeVpa: 'nobody@rupezatest' })).rejects.toMatchObject({
     code: 'VPA_NOT_FOUND',
