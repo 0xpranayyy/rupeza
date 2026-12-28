@@ -1,3 +1,6 @@
+import { AnekDevanagari_400Regular } from '@expo-google-fonts/anek-devanagari/400Regular';
+import { AnekDevanagari_500Medium } from '@expo-google-fonts/anek-devanagari/500Medium';
+import { AnekDevanagari_600SemiBold } from '@expo-google-fonts/anek-devanagari/600SemiBold';
 import { AnekLatin_400Regular } from '@expo-google-fonts/anek-latin/400Regular';
 import { AnekLatin_500Medium } from '@expo-google-fonts/anek-latin/500Medium';
 import { AnekLatin_600SemiBold } from '@expo-google-fonts/anek-latin/600SemiBold';
@@ -21,12 +24,16 @@ import { BRAND } from '@/theme/tokens';
 import { Empty } from '@/ui/States';
 import { Toast } from '@/ui/Toast';
 import { MAX_FRAME } from '@/ui/useFrame';
+import { t } from '@/i18n';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
     AnekLatin_400Regular,
+    AnekDevanagari_400Regular,
+    AnekDevanagari_500Medium,
+    AnekDevanagari_600SemiBold,
     AnekLatin_500Medium,
     AnekLatin_600SemiBold,
   });
@@ -62,8 +69,10 @@ export default function App() {
             {providerProblem ? (
               <View style={styles.stopped}>
                 <Empty
-                  title="Payments aren’t set up"
-                  body="This build asks for a payment provider it doesn’t have, so Rupeza has stopped here. Nothing can be sent."
+                  title={t('Payments aren’t set up')}
+                  body={t(
+                    'This build asks for a payment provider it doesn’t have, so Rupeza has stopped here. Nothing can be sent.',
+                  )}
                 />
               </View>
             ) : (

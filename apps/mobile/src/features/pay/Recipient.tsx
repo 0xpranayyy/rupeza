@@ -9,12 +9,13 @@ import { Choices, Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
 import { Avatar } from '@/ui/Seal';
 import { Empty, Failure, Skeleton } from '@/ui/States';
+import { msg, t } from '@/i18n';
 
 type Kind = 'ALL' | 'PEOPLE' | 'SHOPS';
 const KINDS = [
-  { value: 'ALL', label: 'Everyone' },
-  { value: 'PEOPLE', label: 'People' },
-  { value: 'SHOPS', label: 'Shops' },
+  { value: 'ALL', label: msg('Everyone') },
+  { value: 'PEOPLE', label: msg('People') },
+  { value: 'SHOPS', label: msg('Shops') },
 ] as const;
 
 export function Recipient({ navigation }: RootScreen<'Recipient'>) {
@@ -32,19 +33,24 @@ export function Recipient({ navigation }: RootScreen<'Recipient'>) {
   const open = (payee: VerifiedPayee) => navigation.navigate('Amount', { payee });
 
   return (
-    <Page title="Who are you paying?" fixed>
+    <Page title={t('Who are you paying?')} fixed>
       <View style={styles.search}>
         <Field
-          label="Search by name or UPI ID"
+          label={t('Search by name or UPI ID')}
           hideLabel
           icon="search"
-          placeholder="Name or UPI ID"
+          placeholder={t('Name or UPI ID')}
           value={search}
           onChangeText={setSearch}
           autoCapitalize="none"
         />
       </View>
-      <Choices options={KINDS} value={kind} onChange={setKind} label="Show" />
+      <Choices
+        options={KINDS.map(({ value, label }) => ({ value, label: t(label) }))}
+        value={kind}
+        onChange={setKind}
+        label={t('Show')}
+      />
       {payees.isPending ? (
         <Skeleton rows={6} />
       ) : payees.isError ? (
@@ -60,8 +66,8 @@ export function Recipient({ navigation }: RootScreen<'Recipient'>) {
               <Group>
                 <Row
                   leading={<Monogram text="@" />}
-                  title={address ? `Pay ${address}` : 'Enter a UPI ID'}
-                  detail={address ? 'We’ll check whose it is first' : 'For someone who isn’t listed'}
+                  title={address ? t('Pay {name}', { name: address }) : t('Enter a UPI ID')}
+                  detail={address ? t('We’ll check whose it is first') : t('For someone who isn’t listed')}
                   chevron
                   onPress={() => navigation.navigate('UpiId', address ? { vpa: address } : undefined)}
                 />
@@ -71,9 +77,9 @@ export function Recipient({ navigation }: RootScreen<'Recipient'>) {
           ListEmptyComponent={
             address ? undefined : (
               <Empty
-                title="No one by that name"
-                body="Check the spelling, or enter their UPI ID."
-                action="Enter a UPI ID"
+                title={t('No one by that name')}
+                body={t('Check the spelling, or enter their UPI ID.')}
+                action={t('Enter a UPI ID')}
                 onAction={() => navigation.navigate('UpiId')}
               />
             )

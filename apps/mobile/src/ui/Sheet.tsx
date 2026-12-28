@@ -14,6 +14,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER, RADIUS } from '@/theme/tokens';
 import { Button } from './Button';
 import { Text } from './Text';
+import { t } from '@/i18n';
 
 interface SheetProps {
   visible: boolean;
@@ -55,7 +56,7 @@ export function Sheet({ visible, onClose, title, body, children }: PropsWithChil
     >
       <GestureHandlerRootView style={styles.fill}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.veil, veil]}>
-          <Pressable style={styles.fill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
+          <Pressable style={styles.fill} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')} />
         </Animated.View>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -95,7 +96,15 @@ interface ConfirmProps extends SheetProps {
   onCancel?: () => void;
 }
 
-export function Confirm({ action, onConfirm, danger, loading, cancel = 'Not now', onCancel, ...sheet }: ConfirmProps) {
+export function Confirm({
+  action,
+  onConfirm,
+  danger,
+  loading,
+  cancel = t('Not now'),
+  onCancel,
+  ...sheet
+}: ConfirmProps) {
   return (
     <Sheet {...sheet}>
       <Button label={action} onPress={onConfirm} kind={danger ? 'danger' : 'primary'} loading={loading} />

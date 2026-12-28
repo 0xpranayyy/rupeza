@@ -11,6 +11,7 @@ import { IconButton } from './Button';
 import { Icon } from './Icon';
 import { useTabSpace } from './TabBar';
 import { Text } from './Text';
+import { t } from '@/i18n';
 
 interface HeaderProps {
   back?: 'back' | 'close' | 'none';
@@ -29,7 +30,7 @@ export function Header({ back = 'back', onBack, title }: HeaderProps & { title?:
       ) : (
         <IconButton
           icon={back}
-          label={back === 'close' ? 'Close' : 'Back'}
+          label={back === 'close' ? t('Close') : t('Back')}
           onPress={onBack ?? (() => navigation.canGoBack() && navigation.goBack())}
         />
       )}
@@ -48,7 +49,7 @@ export function OfflineBar() {
     >
       <Icon name="offline" color={theme.ink} size={20} />
       <Text variant="small" style={styles.offlineText}>
-        You’re offline. Payments will work once you’re connected.
+        {t('You’re offline. Payments will work once you’re connected.')}
       </Text>
     </View>
   );

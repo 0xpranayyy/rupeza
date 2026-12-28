@@ -12,6 +12,7 @@ import { QrCode } from '@/ui/QrCode';
 import { Failure, Skeleton } from '@/ui/States';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
+import { t } from '@/i18n';
 
 export function MyCode() {
   const theme = useTheme();
@@ -26,9 +27,9 @@ export function MyCode() {
       footer={
         address ? (
           <Button
-            label="Copy UPI ID"
+            label={t('Copy UPI ID')}
             icon="copy"
-            onPress={() => void Clipboard.setStringAsync(address).then(() => toast('UPI ID copied'))}
+            onPress={() => void Clipboard.setStringAsync(address).then(() => toast(t('UPI ID copied')))}
           />
         ) : undefined
       }
@@ -39,7 +40,7 @@ export function MyCode() {
             <QrCode
               value={buildUpiQr({ payeeVpa: address, name: profile.name })}
               size={size}
-              label={`Your payment code for ${address}`}
+              label={t('Your payment code for {vpa}', { vpa: address })}
             />
             <Text variant="heading" align="center" color={BRAND.ink}>
               {profile.name}
@@ -54,7 +55,7 @@ export function MyCode() {
           <Skeleton rows={2} />
         )}
         <Text variant="small" muted align="center">
-          This is a test code. Real UPI apps can’t pay it.
+          {t('This is a test code. Real UPI apps can’t pay it.')}
         </Text>
       </View>
     </Stage>

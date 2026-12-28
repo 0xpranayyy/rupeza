@@ -17,6 +17,7 @@ import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
 import { Empty, Failure, Skeleton } from '@/ui/States';
+import { t } from '@/i18n';
 
 export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>) {
   const { bank, adding } = route.params;
@@ -41,7 +42,7 @@ export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>
     onSuccess: () => {
       haptic.success();
       if (adding) {
-        toast('Account linked');
+        toast(t('Account linked'));
         navigation.popTo('Tabs', { screen: 'Accounts' });
       }
     },
@@ -51,12 +52,12 @@ export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>
 
   return (
     <Page
-      title={found.isPending ? 'Looking for accounts' : found.data ? 'Choose an account' : bank.name}
-      intro={found.data ? `Found at ${bank.name}` : undefined}
+      title={found.isPending ? t('Looking for accounts') : found.data ? t('Choose an account') : bank.name}
+      intro={found.data ? t('Found at {bank}', { bank: bank.name }) : undefined}
       footer={
         found.data ? (
           <Button
-            label="Link account"
+            label={t('Link account')}
             onPress={() => chosen && link.mutate(chosen)}
             disabled={!chosen}
             loading={link.isPending}
@@ -68,9 +69,9 @@ export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>
       {none ? (
         <Empty
           icon="accounts"
-          title="No account here"
-          body={`${bank.name} has no account on your number.`}
-          action="Try another bank"
+          title={t('No account here')}
+          body={t('{bank} has no account on your number.', { bank: bank.name })}
+          action={t('Try another bank')}
           onAction={() => navigation.goBack()}
         />
       ) : found.isError ? (
@@ -81,8 +82,8 @@ export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>
           const already = linked.some((entry) => entry.id === account.id);
           const selected = chosen?.id === account.id;
           const detail = already
-            ? 'Already linked'
-            : `${account.type === 'SAVINGS' ? 'Savings' : 'Current'}, ${account.holderName}`;
+            ? t('Already linked')
+            : `${account.type === 'SAVINGS' ? t('Savings') : t('Current')}, ${account.holderName}`;
           return (
             <Row
               key={account.id}
@@ -90,7 +91,7 @@ export function ChooseAccount({ navigation, route }: RootScreen<'ChooseAccount'>
               title={account.maskedNumber}
               detail={detail}
               selected={selected}
-              label={`${account.type === 'SAVINGS' ? 'Savings' : 'Current'} account ending ${account.maskedNumber.slice(-4)}. ${detail}`}
+              label={`${t('Account ending {digits}', { digits: account.maskedNumber.slice(-4) })}. ${detail}`}
               onPress={already ? undefined : () => setChosen(account)}
               trailing={
                 <View

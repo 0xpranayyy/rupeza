@@ -10,6 +10,7 @@ import { GUTTER } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
+import { t } from '@/i18n';
 
 export function EditName({ navigation }: RootScreen<'EditName'>) {
   const { profile, setProfile } = useSession();
@@ -18,18 +19,18 @@ export function EditName({ navigation }: RootScreen<'EditName'>) {
     mutationFn: () => getProvider().updateName(name),
     onSuccess: (updated) => {
       setProfile(updated);
-      toast('Name saved');
+      toast(t('Name saved'));
       navigation.goBack();
     },
   });
   const failure = save.error ? describeError(save.error) : null;
   return (
     <Page
-      title="Your name"
-      intro="This is what Rupeza calls you. Payees see the name your bank has."
+      title={t('Your name')}
+      intro={t('This is what Rupeza calls you. Payees see the name your bank has.')}
       footer={
         <Button
-          label="Save"
+          label={t('Save')}
           onPress={() => save.mutate()}
           disabled={!name.trim() || name.trim() === profile?.name}
           loading={save.isPending}
@@ -38,7 +39,7 @@ export function EditName({ navigation }: RootScreen<'EditName'>) {
     >
       <View style={styles.pad}>
         <Field
-          label="Name"
+          label={t('Name')}
           hideLabel
           value={name}
           onChangeText={setName}

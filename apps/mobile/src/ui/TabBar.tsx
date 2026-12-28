@@ -9,6 +9,7 @@ import { Icon } from './Icon';
 import { Press } from './Press';
 import { FONT, Text } from './Text';
 import { useFrame } from './useFrame';
+import { t } from '@/i18n';
 
 const ICONS = { Home: 'home', Activity: 'activity', Accounts: 'accounts', You: 'you' } as const;
 const HEIGHT = 68;
@@ -47,7 +48,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           <Press
             key={route.key}
             accessibilityRole="tab"
-            accessibilityLabel={route.name}
+            accessibilityLabel={t(route.name as keyof typeof ICONS)}
             accessibilityState={{ selected: on }}
             onPress={() => {
               const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -57,7 +58,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           >
             {on ? <Icon name={name} filled color={color} size={24} /> : <Icon name={name} color={color} size={24} />}
             <Text color={color} maxFontSizeMultiplier={1.2} style={styles.label}>
-              {route.name}
+              {t(route.name as keyof typeof ICONS)}
             </Text>
           </Press>
         );

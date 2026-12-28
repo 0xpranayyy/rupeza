@@ -16,6 +16,7 @@ import { Failure, Skeleton } from '@/ui/States';
 import { Text } from '@/ui/Text';
 import { AccountCard } from './AccountCard';
 import { useBalance } from './useBalance';
+import { t } from '@/i18n';
 
 export function Account({ navigation, route }: RootScreen<'Account'>) {
   const { accountId } = route.params;
@@ -29,7 +30,7 @@ export function Account({ navigation, route }: RootScreen<'Account'>) {
     onSuccess: async () => {
       haptic.success();
       await refreshAccounts();
-      toast('Default account changed');
+      toast(t('Default account changed'));
     },
   });
   const remove = useMutation({
@@ -38,7 +39,7 @@ export function Account({ navigation, route }: RootScreen<'Account'>) {
       setRemoving(false);
       navigation.goBack();
       void refreshAccounts();
-      toast('Account removed');
+      toast(t('Account removed'));
     },
     onError: () => setRemoving(false),
   });
@@ -66,37 +67,40 @@ export function Account({ navigation, route }: RootScreen<'Account'>) {
       ) : null}
       <View style={styles.rows}>
         <Group>
-          <Row title={account.holderName} detail="Account holder" icon="person" />
+          <Row title={account.holderName} detail={t('Account holder')} icon="person" />
           {account.isDefault ? (
-            <Row icon="star" title="Default account" detail="Payments come from here first" />
+            <Row icon="star" title={t('Default account')} detail={t('Payments come from here first')} />
           ) : (
             <Row
               icon="star"
-              title="Make this the default"
-              detail="Payments will come from here first"
+              title={t('Make this the default')}
+              detail={t('Payments will come from here first')}
               onPress={() => makeDefault.mutate()}
             />
           )}
-          <Row icon="trash" title="Remove account" danger onPress={() => setRemoving(true)} />
+          <Row icon="trash" title={t('Remove account')} danger onPress={() => setRemoving(true)} />
         </Group>
       </View>
       <Confirm
         visible={removing}
         onClose={() => setRemoving(false)}
-        title="Remove this account?"
-        body={`You won’t be able to pay from ${account.bankName} ${account.maskedNumber}. The bank account itself isn’t affected, and past payments stay in Activity.`}
-        action="Remove account"
+        title={t('Remove this account?')}
+        body={t(
+          'You won’t be able to pay from {account}. The bank account itself isn’t affected, and past payments stay in Activity.',
+          { account: `${account.bankName} ${account.maskedNumber}` },
+        )}
+        action={t('Remove account')}
         danger
         loading={remove.isPending}
         onConfirm={() => remove.mutate()}
-        cancel="Keep it"
+        cancel={t('Keep it')}
       />
       <ApprovalSheet
         visible={balance.asking}
         onClose={balance.cancel}
-        title="Check your balance"
-        summary={<Text muted>It hides again after 30 seconds.</Text>}
-        approveLabel="Approve and show balance"
+        title={t('Check your balance')}
+        summary={<Text muted>{t('It hides again after 30 seconds.')}</Text>}
+        approveLabel={t('Approve and show balance')}
         busy={balance.busy}
         onApprove={balance.approve}
       />

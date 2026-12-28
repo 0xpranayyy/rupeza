@@ -1,7 +1,8 @@
-import { formatPaise, speakPaise, type Paise } from '@rupeza/core';
+import { formatPaise, type Paise } from '@rupeza/core';
 import { GUTTER } from '@/theme/tokens';
 import { FONT, Text } from './Text';
 import { useFrame } from './useFrame';
+import { speak } from '@/i18n';
 
 /** Widths in Anek Medium as a share of the type size, so an amount is sized to fit before it is drawn. */
 const WIDTH: Record<string, number> = { ',': 0.2, '.': 0.2, '1': 0.35 };
@@ -40,7 +41,7 @@ export function Money({
       align={align}
       maxFontSizeMultiplier={1}
       accessibilityRole="text"
-      accessibilityLabel={speakPaise(amount)}
+      accessibilityLabel={speak(amount)}
       style={{
         fontFamily: FONT.medium,
         fontSize: size,

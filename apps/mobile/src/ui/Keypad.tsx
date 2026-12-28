@@ -5,6 +5,7 @@ import { RADIUS } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { Press } from './Press';
 import { FONT, Text } from './Text';
+import { t } from '@/i18n';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back'] as const;
 type Key = (typeof KEYS)[number];
@@ -44,7 +45,7 @@ export function Keypad({
                 }
               : undefined
           }
-          accessibilityLabel={key === 'back' ? 'Delete' : key === '.' ? 'Decimal point' : key}
+          accessibilityLabel={key === 'back' ? t('Delete') : key === '.' ? t('Decimal point') : key}
           accessibilityRole="button"
           style={[styles.key, compact && styles.compact]}
         >

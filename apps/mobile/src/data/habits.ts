@@ -1,4 +1,5 @@
 import { formatPaise, type Paise, type Payment } from '@rupeza/core';
+import { t } from '@/i18n';
 import { useTransactions } from './queries';
 
 /** Settled payments this person has made to one address, newest first. */
@@ -17,10 +18,10 @@ const FAR = 8;
 
 /** A line to show before paying, when something about the payment deserves a second look. */
 export function secondLook(amount: Paise, past: readonly Payment[]): string | null {
-  if (past.length === 0) return 'This is your first payment to them here.';
+  if (past.length === 0) return t('This is your first payment to them here.');
   const most = Math.max(...past.map((payment) => payment.amount)) as Paise;
   if (amount >= NOTABLE && amount >= most * FAR)
-    return `The most you’ve sent them before is ${formatPaise(most)}. Check for an extra zero.`;
+    return t('The most you’ve sent them before is {amount}. Check for an extra zero.', { amount: formatPaise(most) });
   return null;
 }
 

@@ -18,6 +18,7 @@ import { Page } from '@/ui/Page';
 import { Press } from '@/ui/Press';
 import { Avatar } from '@/ui/Seal';
 import { Text } from '@/ui/Text';
+import { t } from '@/i18n';
 
 /** Finds an address in copied text, whether it is bare, in a sentence or in a payment link. */
 export function addressIn(text: string): string | null {
@@ -50,7 +51,7 @@ export function UpiId({ navigation, route }: RootScreen<'UpiId'>) {
   const paste = async () => {
     const text = await Clipboard.getStringAsync().catch(() => '');
     const address = addressIn(text);
-    if (!address) return toast('No UPI ID on the clipboard');
+    if (!address) return toast(t('No UPI ID on the clipboard'));
     setVpa(address);
     mutate(address);
   };
@@ -62,11 +63,11 @@ export function UpiId({ navigation, route }: RootScreen<'UpiId'>) {
 
   return (
     <Page
-      title="Pay a UPI ID"
-      intro="We’ll show you the name on the account before you pay."
+      title={t('Pay a UPI ID')}
+      intro={t('We’ll show you the name on the account before you pay.')}
       footer={
         <Button
-          label={payee ? 'Enter amount' : 'Check UPI ID'}
+          label={payee ? t('Enter amount') : t('Check UPI ID')}
           onPress={submit}
           disabled={!payee && !complete}
           loading={find.isPending}
@@ -75,14 +76,14 @@ export function UpiId({ navigation, route }: RootScreen<'UpiId'>) {
     >
       <View style={styles.body}>
         <Field
-          label="UPI ID"
+          label={t('UPI ID')}
           hideLabel
           value={vpa}
           onChangeText={(text) => {
             setVpa(text.replace(/\s/g, ''));
             find.reset();
           }}
-          placeholder={simulator ? `name@${TEST_HANDLE}` : 'name@bank'}
+          placeholder={simulator ? t('name@{handle}', { handle: TEST_HANDLE }) : t('name@{handle}', { handle: 'bank' })}
           autoCapitalize="none"
           autoComplete="off"
           keyboardType="email-address"
@@ -91,8 +92,8 @@ export function UpiId({ navigation, route }: RootScreen<'UpiId'>) {
           autoFocus={!given}
           suffix={
             vpa ? undefined : (
-              <Press onPress={() => void paste()} hitSlop={12} accessibilityLabel="Paste a UPI ID">
-                <Text variant="strong">Paste</Text>
+              <Press onPress={() => void paste()} hitSlop={12} accessibilityLabel={t('Paste a UPI ID')}>
+                <Text variant="strong">{t('Paste')}</Text>
               </Press>
             )
           }
@@ -100,7 +101,7 @@ export function UpiId({ navigation, route }: RootScreen<'UpiId'>) {
         />
         {needsHandle ? (
           <Button
-            label={`Add @${TEST_HANDLE}`}
+            label={t('Add @{handle}', { handle: TEST_HANDLE })}
             kind="quiet"
             onPress={() => setVpa(`${vpa}@${TEST_HANDLE}`)}
             style={styles.handle}
@@ -115,13 +116,13 @@ export function UpiId({ navigation, route }: RootScreen<'UpiId'>) {
               title={payee.verifiedName}
               detail={payee.vpa}
               trailing={<Icon name="verified" filled color={theme.verified} size={24} />}
-              label={`${payee.verifiedName}, bank-verified name, ${payee.vpa}`}
+              label={t('{name}, bank-verified name, {vpa}', { name: payee.verifiedName, vpa: payee.vpa })}
             />
           </Group>
         </View>
       ) : simulator && !failure ? (
         <Text variant="small" muted style={styles.tip}>
-          Try tara@{TEST_HANDLE} or monsoon.books@{TEST_HANDLE}.
+          {t('Try {first} or {second}.', { first: `tara@${TEST_HANDLE}`, second: `monsoon.books@${TEST_HANDLE}` })}
         </Text>
       ) : null}
     </Page>

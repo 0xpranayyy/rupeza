@@ -7,14 +7,15 @@ import { useAccounts } from '@/data/queries';
 import { formatStamp } from '@/data/time';
 import { toast } from '@/data/toast';
 import { Fact, Group } from '@/ui/Bits';
+import { t } from '@/i18n';
 
 const copy = async (value: string, what: string) => {
   await Clipboard.setStringAsync(value);
-  toast(`${what} copied`);
+  toast(what);
 };
 
 export const shareReceipt = (payment: Payment) =>
-  void Share.share({ message: receiptText(payment) }).catch(() => toast('Sharing isn’t available here'));
+  void Share.share({ message: receiptText(payment) }).catch(() => toast(t('Sharing isn’t available here')));
 
 /** The facts of a payment, the same wherever it is shown. */
 export function Receipt({ payment, children }: PropsWithChildren<{ payment: Payment }>) {
@@ -23,17 +24,20 @@ export function Receipt({ payment, children }: PropsWithChildren<{ payment: Paym
   const { vpa } = payment.counterparty;
   return (
     <Group>
-      <Fact label="UPI ID" value={vpa} onCopy={() => void copy(vpa, 'UPI ID')} />
+      <Fact label={t('UPI ID')} value={vpa} onCopy={() => void copy(vpa, t('UPI ID copied'))} />
       {account ? (
-        <Fact label={received ? 'Into' : 'From'} value={`${account.bankName} ${account.maskedNumber.slice(-4)}`} />
+        <Fact
+          label={received ? t('Into') : t('From')}
+          value={`${account.bankName} ${account.maskedNumber.slice(-4)}`}
+        />
       ) : null}
-      <Fact label="Time" value={formatStamp(payment.updatedAt)} />
-      {payment.note ? <Fact label="Note" value={payment.note} /> : null}
+      <Fact label={t('Time')} value={formatStamp(payment.updatedAt)} />
+      {payment.note ? <Fact label={t('Note')} value={payment.note} /> : null}
       {payment.bankReference ? (
         <Fact
-          label="Test reference"
+          label={t('Test reference')}
           value={payment.bankReference}
-          onCopy={() => void copy(payment.bankReference!, 'Reference')}
+          onCopy={() => void copy(payment.bankReference!, t('Reference copied'))}
         />
       ) : null}
       {children}

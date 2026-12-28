@@ -10,6 +10,7 @@ import { Group, Heading, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
+import { sample, t } from '@/i18n';
 
 const pretty = (phone: string) => `${phone.slice(0, 5)} ${phone.slice(5)}`.trim();
 
@@ -23,11 +24,11 @@ export function Phone({ navigation }: RootScreen<'Phone'>) {
 
   return (
     <Page
-      title="What’s your number?"
-      intro="Use the one linked to your bank account. We’ll send a code to check it’s yours."
+      title={t('What’s your number?')}
+      intro={t('Use the one linked to your bank account. We’ll send a code to check it’s yours.')}
       footer={
         <Button
-          label="Get code"
+          label={t('Get code')}
           onPress={() => request.mutate(phone)}
           disabled={phone.length !== 10}
           loading={request.isPending}
@@ -36,7 +37,7 @@ export function Phone({ navigation }: RootScreen<'Phone'>) {
     >
       <View style={styles.pad}>
         <Field
-          label="Mobile number"
+          label={t('Mobile number')}
           hideLabel
           prefix="+91"
           value={pretty(phone)}
@@ -53,13 +54,13 @@ export function Phone({ navigation }: RootScreen<'Phone'>) {
       </View>
       {simulator ? (
         <>
-          <Heading>Sample people</Heading>
+          <Heading>{t('Sample people')}</Heading>
           <Group>
             {TEST_IDENTITIES.map((identity) => (
               <Row
                 key={identity.phone}
                 title={pretty(identity.phone)}
-                detail={`${identity.name}. ${identity.about}`}
+                detail={`${identity.name}. ${sample(identity.about)}`}
                 chevron
                 onPress={() => {
                   setPhone(identity.phone);

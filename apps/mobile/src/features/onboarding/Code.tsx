@@ -12,6 +12,7 @@ import { Notice } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
+import { t } from '@/i18n';
 
 export function Code({ route }: RootScreen<'Code'>) {
   const { phone, challengeId, simulatedCode } = route.params;
@@ -39,11 +40,11 @@ export function Code({ route }: RootScreen<'Code'>) {
 
   return (
     <Page
-      title="Enter the code"
-      intro={`For +91 ${phone.slice(0, 5)} ${phone.slice(5)}`}
+      title={t('Enter the code')}
+      intro={t('For {phone}', { phone: `+91 ${phone.slice(0, 5)} ${phone.slice(5)}` })}
       footer={
         <Button
-          label="Continue"
+          label={t('Continue')}
           onPress={() => verify.mutate(code)}
           disabled={code.length !== 6}
           loading={verify.isPending}
@@ -52,7 +53,7 @@ export function Code({ route }: RootScreen<'Code'>) {
     >
       <View style={styles.body}>
         <Field
-          label="Six-digit code"
+          label={t('Six-digit code')}
           hideLabel
           value={code}
           onChangeText={change}
@@ -68,11 +69,11 @@ export function Code({ route }: RootScreen<'Code'>) {
         {simulatedCode ? (
           <Notice
             icon="flask"
-            title={`Your test code is ${simulatedCode}`}
-            body="No SMS is sent in test mode. Never type a real bank OTP here."
+            title={t('Your test code is {code}', { code: simulatedCode })}
+            body={t('No SMS is sent in test mode. Never type a real bank OTP here.')}
             action={
               <Button
-                label="Fill it in"
+                label={t('Fill it in')}
                 kind="quiet"
                 onPress={() => change(simulatedCode)}
                 style={[styles.fillIn, { backgroundColor: theme.background }]}

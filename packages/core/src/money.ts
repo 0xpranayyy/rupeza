@@ -45,10 +45,14 @@ export function toUpiAmount(value: Paise): string {
   return `${(value - fraction) / 100}.${String(fraction).padStart(2, '0')}`;
 }
 
+/** The languages amounts can be said in. */
+export type Tongue = 'en' | 'hi';
+
 /** What a screen reader should say: "1,250 rupees and 50 paise". */
-export function speakPaise(value: Paise): string {
+export function speakPaise(value: Paise, tongue: Tongue = 'en'): string {
   const fraction = Math.abs(value) % 100;
   const rupees = groupIndian(String((Math.abs(value) - fraction) / 100));
+  if (tongue === 'hi') return `${rupees} ${rupees === '1' ? 'रुपया' : 'रुपये'}${fraction ? ` ${fraction} पैसे` : ''}`;
   return fraction === 0 ? `${rupees} rupees` : `${rupees} rupees and ${fraction} paise`;
 }
 
@@ -57,25 +61,46 @@ const ONES =
     ' ',
   );
 const TENS = '_ _ twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+/** Hindi has its own word for every number below a hundred. Ten to a line. */
+const HINDI = [
+  'शून्य एक दो तीन चार पाँच छह सात आठ नौ',
+  'दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस',
+  'बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस',
+  'तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस',
+  'चालीस इकतालीस बयालीस तैंतालीस चौवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास',
+  'पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ',
+  'साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर',
+  'सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उनासी',
+  'अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी',
+  'नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे',
+].flatMap((line) => line.split(' '));
+
 const SCALES = [
-  [1_00_00_000, 'crore'],
-  [1_00_000, 'lakh'],
-  [1_000, 'thousand'],
-  [100, 'hundred'],
+  [1_00_00_000, 'crore', 'करोड़'],
+  [1_00_000, 'lakh', 'लाख'],
+  [1_000, 'thousand', 'हज़ार'],
+  [100, 'hundred', 'सौ'],
 ] as const;
 
-function words(value: number): string {
-  if (value < 20) return ONES[value]!;
-  if (value < 100) return TENS[Math.floor(value / 10)]! + (value % 10 ? `-${ONES[value % 10]}` : '');
-  const [size, name] = SCALES.find(([scale]) => value >= scale)!;
+function words(value: number, tongue: Tongue): string {
+  if (value < 100) {
+    if (tongue === 'hi') return HINDI[value]!;
+    if (value < 20) return ONES[value]!;
+    return TENS[Math.floor(value / 10)]! + (value % 10 ? `-${ONES[value % 10]}` : '');
+  }
+  const [size, english, hindi] = SCALES.find(([scale]) => value >= scale)!;
   const rest = value % size;
-  return `${words(Math.floor(value / size))} ${name}${rest ? ` ${words(rest)}` : ''}`;
+  const name = tongue === 'hi' ? hindi : english;
+  return `${words(Math.floor(value / size), tongue)} ${name}${rest ? ` ${words(rest, tongue)}` : ''}`;
 }
 
 /** The amount as it is said in India, so a slipped zero is easy to notice: "One lakh rupees". */
-export function spellPaise(value: Paise): string {
+export function spellPaise(value: Paise, tongue: Tongue = 'en'): string {
   const fraction = Math.abs(value) % 100;
   const rupees = (Math.abs(value) - fraction) / 100;
-  const text = `${words(rupees)} ${rupees === 1 ? 'rupee' : 'rupees'}${fraction ? ` ${words(fraction)} paise` : ''}`;
+  const said = words(rupees, tongue);
+  if (tongue === 'hi')
+    return `${said} ${rupees === 1 ? 'रुपया' : 'रुपये'}${fraction ? ` ${words(fraction, tongue)} ${fraction === 1 ? 'पैसा' : 'पैसे'}` : ''}`;
+  const text = `${said} ${rupees === 1 ? 'rupee' : 'rupees'}${fraction ? ` ${words(fraction, tongue)} paise` : ''}`;
   return text[0]!.toUpperCase() + text.slice(1);
 }

@@ -10,6 +10,7 @@ import { Group, Heading, Notice, Row } from '@/ui/Bits';
 import { Page } from '@/ui/Page';
 import { Confirm } from '@/ui/Sheet';
 import { Toggle } from '@/ui/Toggle';
+import { t } from '@/i18n';
 
 export function Security() {
   const { appLock, setAppLock } = usePreferences();
@@ -22,12 +23,12 @@ export function Security() {
     setProblem(null);
     const level = await LocalAuthentication.getEnrolledLevelAsync().catch(() => LocalAuthentication.SecurityLevel.NONE);
     if (level === LocalAuthentication.SecurityLevel.NONE) {
-      setProblem('This phone has no screen lock. Set one up in Settings, then turn this on.');
+      setProblem(t('This phone has no screen lock. Set one up in Settings, then turn this on.'));
       return;
     }
     // Asked both ways, so someone holding an unlocked phone can't quietly switch it off.
     const result = await LocalAuthentication.authenticateAsync({
-      promptMessage: on ? 'Turn on app lock' : 'Turn off app lock',
+      promptMessage: on ? t('Turn on app lock') : t('Turn off app lock'),
     });
     if (!result.success) return;
     await setAppLock(on);
@@ -35,46 +36,46 @@ export function Security() {
   };
 
   return (
-    <Page title="Security">
+    <Page title={t('Security')}>
       <Group>
         <Row
           icon="lock"
-          title="App lock"
-          detail="Ask for your face, fingerprint or phone passcode when Rupeza opens"
-          trailing={<Toggle value={appLock} onChange={(on) => void toggle(on)} label="App lock" />}
+          title={t('App lock')}
+          detail={t('Ask for your face, fingerprint or phone passcode when Rupeza opens')}
+          trailing={<Toggle value={appLock} onChange={(on) => void toggle(on)} label={t('App lock')} />}
         />
         <Row
           icon="phone"
-          title="Unlink this phone"
-          detail="UPI stops working here until you verify again"
+          title={t('Unlink this phone')}
+          detail={t('UPI stops working here until you verify again')}
           danger
           onPress={() => setRemoving(true)}
         />
       </Group>
       {problem ? (
         <View style={styles.problem}>
-          <Notice icon="lock" tone="bad" title="That didn’t work" body={problem} />
+          <Notice icon="lock" tone="bad" title={t('That didn’t work')} body={problem} />
         </View>
       ) : null}
-      <Heading>What Rupeza never does</Heading>
+      <Heading>{t('What Rupeza never does')}</Heading>
       <View style={styles.pad}>
         <Notice
           icon="eyeOff"
-          title="Ask for your UPI PIN"
-          body="Only your bank’s secure screen will. If anyone else does, it’s a scam."
+          title={t('Ask for your UPI PIN')}
+          body={t('Only your bank’s secure screen will. If anyone else does, it’s a scam.')}
         />
         <Notice
           icon="at"
-          title="Need a PIN to receive money"
-          body="If you’re asked for one, you’re paying, not being paid."
+          title={t('Need a PIN to receive money')}
+          body={t('If you’re asked for one, you’re paying, not being paid.')}
         />
       </View>
       <Confirm
         visible={removing}
         onClose={() => setRemoving(false)}
-        title="Unlink this phone?"
-        body="You’ll be taken back to phone verification. Your accounts and payments stay as they are."
-        action="Unlink phone"
+        title={t('Unlink this phone?')}
+        body={t('You’ll be taken back to phone verification. Your accounts and payments stay as they are.')}
+        action={t('Unlink phone')}
         danger
         loading={busy}
         onConfirm={async () => {
@@ -85,10 +86,10 @@ export function Security() {
           } catch {
             setRemoving(false);
             setBusy(false);
-            setProblem('The phone couldn’t be unlinked. Check your connection and try again.');
+            setProblem(t('The phone couldn’t be unlinked. Check your connection and try again.'));
           }
         }}
-        cancel="Keep it linked"
+        cancel={t('Keep it linked')}
       />
     </Page>
   );

@@ -8,6 +8,7 @@ import { Group, Monogram, Row } from '@/ui/Bits';
 import { Field } from '@/ui/Fields';
 import { Page } from '@/ui/Page';
 import { Empty, Failure, Skeleton } from '@/ui/States';
+import { t } from '@/i18n';
 
 export function ChooseBank({ navigation, route }: RootScreen<'ChooseBank'>) {
   const adding = route.params?.adding;
@@ -18,16 +19,16 @@ export function ChooseBank({ navigation, route }: RootScreen<'ChooseBank'>) {
 
   return (
     <Page
-      title="Choose your bank"
-      intro="We’ll look for accounts on your number. These banks are made up for testing."
+      title={t('Choose your bank')}
+      intro={t('We’ll look for accounts on your number. These banks are made up for testing.')}
       onBack={adding ? undefined : () => void signOut()}
     >
       <View style={styles.search}>
         <Field
-          label="Search banks"
+          label={t('Search banks')}
           hideLabel
           icon="search"
-          placeholder="Search banks"
+          placeholder={t('Search banks')}
           value={search}
           onChangeText={setSearch}
         />
@@ -36,9 +37,9 @@ export function ChooseBank({ navigation, route }: RootScreen<'ChooseBank'>) {
       {banks.isError ? <Failure error={banks.error} onRetry={() => void banks.refetch()} /> : null}
       {banks.data && shown.length === 0 ? (
         <Empty
-          title="No bank by that name"
-          body="Check the spelling or clear your search."
-          action="Clear search"
+          title={t('No bank by that name')}
+          body={t('Check the spelling or clear your search.')}
+          action={t('Clear search')}
           onAction={() => setSearch('')}
         />
       ) : null}

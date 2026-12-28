@@ -1,4 +1,4 @@
-import { isInFlight, speakPaise } from '@rupeza/core';
+import { isInFlight } from '@rupeza/core';
 import { useEffect } from 'react';
 import { BackHandler, Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
@@ -17,14 +17,21 @@ import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 import { Receipt, shareReceipt } from './Receipt';
 import { useAuthorization } from './useAuthorization';
+import { msg, speak, t } from '@/i18n';
 
 const UNSENT = {
-  title: 'Not sent',
-  body: 'You lost your connection before this left your phone. Nothing was taken.',
+  title: msg('Not sent'),
+  body: msg('You lost your connection before this left your phone. Nothing was taken.'),
 };
 
 /** Short enough for the middle of the seal. The full words are underneath. */
-const SHORT = { sending: 'Sending', waiting: 'Checking', paid: 'Paid', failed: 'Not paid', returned: 'Returned' };
+const SHORT = {
+  sending: msg('Sending'),
+  waiting: msg('Checking'),
+  paid: msg('Paid'),
+  failed: msg('Not paid'),
+  returned: msg('Returned'),
+};
 
 export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   const { paymentId } = route.params;
@@ -51,13 +58,17 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   }, [navigation, sending]);
 
   const status = payment?.status ?? 'CREATED';
-  const words = unsent ? UNSENT : payment ? describeOutcome(payment) : { title: ' ', body: '' };
+  const words = unsent
+    ? { title: t(UNSENT.title), body: t(UNSENT.body) }
+    : payment
+      ? describeOutcome(payment)
+      : { title: ' ', body: '' };
   const pending = progress.stage === 'known' && isInFlight(status);
   const failed = unsent || status === 'FAILED' || status === 'DECLINED';
   const paid = status === 'SUCCESS' && !sending && !unsent;
   const state = sending ? 'sending' : unsent ? 'failed' : sealFor(status);
   const size = Math.min(width - 24, height * (short ? 0.37 : 0.43), 372);
-  const word = sending ? 'Sending' : unsent ? 'Not sent' : SHORT[state];
+  const word = sending ? t('Sending') : unsent ? t('Not sent') : t(SHORT[state]);
 
   return (
     <Stage
@@ -66,22 +77,26 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
         sending ? null : (
           <>
             {pending ? (
-              <Button label="Check again" onPress={() => void check(progress.payment)} loading={progress.checking} />
+              <Button
+                label={t('Check again')}
+                onPress={() => void check(progress.payment)}
+                loading={progress.checking}
+              />
             ) : unsent ? (
-              <Button label="Try again" onPress={() => void send()} />
+              <Button label={t('Try again')} onPress={() => void send()} />
             ) : failed && payment && payee ? (
               <Button
-                label="Try again"
+                label={t('Try again')}
                 onPress={() =>
                   // Back to the amount, for a new payment that needs its own approval.
                   navigation.replace('Amount', { payee, amount: payment.amount, note: payment.note })
                 }
               />
             ) : paid ? (
-              <Button label="Share receipt" onPress={() => shareReceipt(progress.payment)} />
+              <Button label={t('Share receipt')} onPress={() => shareReceipt(progress.payment)} />
             ) : null}
             <Button
-              label="Done"
+              label={t('Done')}
               kind={status === 'REVERSED' || (failed && !unsent && !payee) ? 'primary' : 'quiet'}
               onPress={done}
             />
@@ -94,8 +109,8 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
         accessibilityLiveRegion="assertive"
         accessibilityLabel={
           sending
-            ? `Sending ${payment ? speakPaise(payment.amount) : ''}`
-            : `${words.title}. ${payment ? speakPaise(payment.amount) : ''}. ${words.body}`
+            ? t('Sending {amount}', { amount: payment ? speak(payment.amount) : '' })
+            : `${words.title}. ${payment ? speak(payment.amount) : ''}. ${words.body}`
         }
       >
         <Seal id={payment?.counterparty.vpa ?? paymentId} size={size} state={state}>
@@ -135,12 +150,12 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
           )}
           {progress.stage === 'known' && progress.checkFailed ? (
             <Text variant="strong" align="center">
-              We couldn’t check just now. Try once you’re connected.
+              {t('We couldn’t check just now. Try once you’re connected.')}
             </Text>
           ) : null}
           {sending ? null : (
             <Text variant="small" muted align="center">
-              Test payment. No real money moved.
+              {t('Test payment. No real money moved.')}
             </Text>
           )}
         </View>
@@ -150,7 +165,7 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
           {unsent ? null : (
             <Receipt payment={payment}>
               {paid ? null : (
-                <Row title="See details" chevron onPress={() => navigation.replace('Payment', { paymentId })} />
+                <Row title={t('See details')} chevron onPress={() => navigation.replace('Payment', { paymentId })} />
               )}
             </Receipt>
           )}

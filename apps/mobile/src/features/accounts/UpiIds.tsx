@@ -18,6 +18,7 @@ import { Page } from '@/ui/Page';
 import { Sheet } from '@/ui/Sheet';
 import { Failure, Skeleton } from '@/ui/States';
 import { Text } from '@/ui/Text';
+import { t } from '@/i18n';
 
 export function UpiIds() {
   const theme = useTheme();
@@ -33,7 +34,7 @@ export function UpiIds() {
       setCreating(false);
       setName('');
       void refreshVpas();
-      toast('UPI ID created');
+      toast(t('UPI ID created'));
     },
   });
   const change = useMutation({
@@ -41,7 +42,7 @@ export function UpiIds() {
       action === 'primary' ? getProvider().setPrimaryVpa(vpa.address) : getProvider().removeVpa(vpa.address),
     onSuccess: (_result, { action }) => {
       void refreshVpas();
-      toast(action === 'primary' ? 'Main UPI ID changed' : 'UPI ID removed');
+      toast(action === 'primary' ? t('Main UPI ID changed') : t('UPI ID removed'));
     },
     onSettled: () => setOpen(null),
   });
@@ -50,9 +51,9 @@ export function UpiIds() {
 
   return (
     <Page
-      title="UPI IDs"
-      intro="People can pay any of these. Your main one goes on your code."
-      footer={<Button label="Create a UPI ID" onPress={() => setCreating(true)} />}
+      title={t('UPI IDs')}
+      intro={t('People can pay any of these. Your main one goes on your code.')}
+      footer={<Button label={t('Create a UPI ID')} onPress={() => setCreating(true)} />}
     >
       {changeFailure ? (
         <View style={styles.pad}>
@@ -67,7 +68,7 @@ export function UpiIds() {
             key={vpa.address}
             icon="at"
             title={vpa.address}
-            detail={vpa.isPrimary ? 'Main UPI ID' : undefined}
+            detail={vpa.isPrimary ? t('Main UPI ID') : undefined}
             trailing={vpa.isPrimary ? <Icon name="star" filled color={theme.ink} size={20} /> : undefined}
             chevron
             onPress={() => setOpen(vpa)}
@@ -76,23 +77,23 @@ export function UpiIds() {
       </Group>
       <Sheet visible={open !== null} onClose={() => setOpen(null)} title={open?.address ?? ''}>
         <Button
-          label="Copy"
+          label={t('Copy')}
           icon="copy"
           onPress={() => {
-            if (open) void Clipboard.setStringAsync(open.address).then(() => toast('UPI ID copied'));
+            if (open) void Clipboard.setStringAsync(open.address).then(() => toast(t('UPI ID copied')));
             setOpen(null);
           }}
         />
         {open && !open.isPrimary ? (
           <>
             <Button
-              label="Make it my main one"
+              label={t('Make it my main one')}
               kind="quiet"
               onPress={() => change.mutate({ vpa: open, action: 'primary' })}
               disabled={change.isPending}
             />
             <Button
-              label="Remove"
+              label={t('Remove')}
               kind="danger"
               onPress={() => change.mutate({ vpa: open, action: 'remove' })}
               disabled={change.isPending}
@@ -106,10 +107,10 @@ export function UpiIds() {
           setCreating(false);
           create.reset();
         }}
-        title="Create a UPI ID"
+        title={t('Create a UPI ID')}
       >
         <Field
-          label="Name"
+          label={t('Name')}
           hideLabel
           value={name}
           onChangeText={(text) => {
@@ -121,10 +122,10 @@ export function UpiIds() {
           maxLength={30}
           suffix={<Text muted>@{TEST_HANDLE}</Text>}
           error={createFailure ? `${createFailure.title}. ${createFailure.body}` : undefined}
-          help="At least three letters or numbers."
+          help={t('At least three letters or numbers.')}
         />
         <Button
-          label="Create"
+          label={t('Create')}
           onPress={() => create.mutate()}
           disabled={!isValidVpaName(name)}
           loading={create.isPending}

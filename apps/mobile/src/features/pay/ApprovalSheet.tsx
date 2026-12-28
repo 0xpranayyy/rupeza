@@ -7,6 +7,7 @@ import { Icon } from '@/ui/Icon';
 import { Sheet } from '@/ui/Sheet';
 import { SlideToApprove } from '@/ui/SlideToApprove';
 import { Text } from '@/ui/Text';
+import { t } from '@/i18n';
 
 interface Props {
   visible: boolean;
@@ -31,8 +32,9 @@ export function ApprovalSheet({ visible, onClose, title, summary, approveLabel, 
       <View style={[styles.note, { backgroundColor: theme.surface }]}>
         <Icon name="lock" color={theme.ink} />
         <Text variant="small" style={styles.text}>
-          This is a test approval. In the live app your bank’s own secure screen opens here for your UPI PIN. Don’t type
-          your PIN anywhere in this build.
+          {t(
+            'This is a test approval. In the live app your bank’s own secure screen opens here for your UPI PIN. Don’t type your PIN anywhere in this build.',
+          )}
         </Text>
       </View>
       {slide ? (
@@ -40,7 +42,7 @@ export function ApprovalSheet({ visible, onClose, title, summary, approveLabel, 
       ) : (
         <Button label={approveLabel} onPress={onApprove} loading={busy} />
       )}
-      <Button label="Cancel" kind="quiet" onPress={onClose} disabled={busy} />
+      <Button label={t('Cancel')} kind="quiet" onPress={onClose} disabled={busy} />
     </Sheet>
   );
 }

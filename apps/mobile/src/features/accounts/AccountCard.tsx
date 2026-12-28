@@ -1,4 +1,4 @@
-import { speakPaise, type LinkedAccount } from '@rupeza/core';
+import { type LinkedAccount } from '@rupeza/core';
 import { Image, StyleSheet, View } from 'react-native';
 import { describeError } from '@/data/copy';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -9,6 +9,7 @@ import { Press } from '@/ui/Press';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 import type { useBalance } from './useBalance';
+import { speak, t } from '@/i18n';
 
 const ENGRAVING = {
   dark: require('../../../assets/mint/card-dark.webp') as number,
@@ -34,8 +35,14 @@ export function AccountCard({
       give={0.985}
       onPress={shown ? balance.hide : balance.ask}
       disabled={!account}
-      accessibilityLabel={shown ? `Balance ${speakPaise(shown.available)}. Hide balance` : 'Check balance'}
-      accessibilityHint={account ? `${account.bankName}, ending ${account.maskedNumber.slice(-4)}` : undefined}
+      accessibilityLabel={
+        shown ? t('Balance {amount}. Hide balance', { amount: speak(shown.available) }) : t('Check balance')
+      }
+      accessibilityHint={
+        account
+          ? t('{bank}, ending {digits}', { bank: account.bankName, digits: account.maskedNumber.slice(-4) })
+          : undefined
+      }
       style={[styles.card, { height: short ? 172 : 204, backgroundColor: theme.surface, borderColor: theme.rule }]}
     >
       <Image source={ENGRAVING[theme.name]} fadeDuration={0} style={styles.engraving} accessible={false} />
@@ -44,14 +51,16 @@ export function AccountCard({
           {account?.bankName ?? ' '}
         </Text>
         <Text variant="small" muted maxFontSizeMultiplier={1.3}>
-          {account ? `${account.type === 'SAVINGS' ? 'Savings' : 'Current'} ${account.maskedNumber.slice(-4)}` : ' '}
+          {account
+            ? `${account.type === 'SAVINGS' ? t('Savings') : t('Current')} ${account.maskedNumber.slice(-4)}`
+            : ' '}
         </Text>
       </View>
       <View style={styles.balance} accessibilityLiveRegion="polite">
         {shown ? (
           <>
             <Text variant="small" muted maxFontSizeMultiplier={1.3}>
-              Balance, just now
+              {t('Balance, just now')}
             </Text>
             <Money amount={shown.available} max={46} within={width - GUTTER * 2 - PAD * 2 - 80} />
           </>
@@ -59,7 +68,7 @@ export function AccountCard({
           <View style={styles.ask}>
             <Icon name="eye" color={theme.ink} size={24} />
             <Text variant="heading" maxFontSizeMultiplier={1.3}>
-              {trouble ?? 'Check balance'}
+              {trouble ?? t('Check balance')}
             </Text>
           </View>
         )}

@@ -41,6 +41,22 @@ describe('money', () => {
   it('groups the Indian way', () => {
     expect(['999', '1000', '100000', '12345678'].map(groupIndian)).toEqual(['999', '1,000', '1,00,000', '1,23,45,678']);
   });
+  it('says amounts in Hindi, which has its own word for every number below a hundred', () => {
+    const say = (value: number) => spellPaise(paise(value), 'hi');
+    expect([1_00, 21_00, 1_250_50, 10_000_00, 1_00_000_00, 48_25_019_01].map(say)).toEqual([
+      'एक रुपया',
+      'इक्कीस रुपये',
+      'एक हज़ार दो सौ पचास रुपये पचास पैसे',
+      'दस हज़ार रुपये',
+      'एक लाख रुपये',
+      'अड़तालीस लाख पच्चीस हज़ार उन्नीस रुपये एक पैसा',
+    ]);
+    const words = Array.from({ length: 100 }, (_, value) => say(value * 100));
+    expect(new Set(words).size).toBe(100);
+    expect(words[99]).toBe('निन्यानवे रुपये');
+    expect(speakPaise(paise(125050), 'hi')).toBe('1,250 रुपये 50 पैसे');
+  });
+
   it('formats, speaks and serialises', () => {
     expect(formatPaise(paise(125050))).toBe('₹1,250.50');
     expect(formatPaise(paise(125000))).toBe('₹1,250');

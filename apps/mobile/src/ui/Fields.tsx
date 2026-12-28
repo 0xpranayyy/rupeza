@@ -6,7 +6,8 @@ import { haptic } from '@/data/haptics';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
 import { IconButton } from './Button';
-import { FONT, Text } from './Text';
+import { FONT, fontFor, Text } from './Text';
+import { t } from '@/i18n';
 
 interface FieldProps extends TextInputProps {
   label: string;
@@ -62,11 +63,16 @@ export function Field({
             setFocused(false);
             rest.onBlur?.(event);
           }}
-          style={[styles.input, styles.noRing, { color: theme.ink }, style]}
+          style={[
+            styles.input,
+            styles.noRing,
+            { color: theme.ink, fontFamily: fontFor(value || rest.placeholder || '', FONT.medium) },
+            style,
+          ]}
         />
         {suffix ??
           (value && onChangeText && icon === 'search' ? (
-            <IconButton icon="close" label="Clear search" size={36} plain onPress={() => onChangeText('')} />
+            <IconButton icon="close" label={t('Clear search')} size={36} plain onPress={() => onChangeText('')} />
           ) : null)}
       </View>
       {error ? (

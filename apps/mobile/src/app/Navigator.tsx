@@ -1,7 +1,8 @@
-import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer, type NavigationState } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { t, useLanguage } from '@/i18n';
 import { useSession } from '@/data/session';
 import { Account } from '@/features/accounts/Account';
 import { Accounts } from '@/features/accounts/Accounts';
@@ -65,10 +66,22 @@ export function Navigator() {
       },
     };
   }, [theme]);
+  const language = useLanguage();
+  const place = useRef<NavigationState | undefined>(undefined);
   if (phase === 'loading') return null;
 
   return (
-    <NavigationContainer theme={navigationTheme} documentTitle={{ formatter: () => 'Rupeza (test mode)' }}>
+    <NavigationContainer
+      // Screens are remounted in the new language, on the page they were on.
+      key={language}
+      // eslint-disable-next-line react-hooks/refs -- only read when the language remounts this
+      initialState={place.current}
+      onStateChange={(state) => {
+        place.current = state;
+      }}
+      theme={navigationTheme}
+      documentTitle={{ formatter: () => `Rupeza (${t('Test mode')})` }}
+    >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {phase === 'signedOut' ? (
           <Stack.Group>

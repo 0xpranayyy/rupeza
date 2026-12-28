@@ -12,11 +12,12 @@ import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
 import { Text } from '@/ui/Text';
+import { msg, t, type Unsaid } from '@/i18n';
 
-const STEPS: readonly { step: BindingStep; label: string }[] = [
-  { step: 'CHECKING_SIM', label: 'Find your SIM' },
-  { step: 'SENDING_SMS', label: 'Send a verification SMS' },
-  { step: 'CONFIRMING', label: 'Confirm with the bank network' },
+const STEPS: readonly { step: BindingStep; label: Unsaid }[] = [
+  { step: 'CHECKING_SIM', label: msg('Find your SIM') },
+  { step: 'SENDING_SMS', label: msg('Send a verification SMS') },
+  { step: 'CONFIRMING', label: msg('Confirm with the bank network') },
 ];
 const ORDER: readonly BindingStep[] = ['CHECKING_SIM', 'SENDING_SMS', 'CONFIRMING', 'BOUND'];
 
@@ -38,16 +39,21 @@ export function Device() {
 
   return (
     <Page
-      title={failure ? failure.title : 'Tie Rupeza to this phone'}
+      title={failure ? failure.title : t('Tie Rupeza to this phone')}
       intro={
         failure
           ? failure.body
-          : `Your UPI IDs will only work here, with your SIM inside.${simulator ? ' In test mode no SMS is sent.' : ''}`
+          : [
+              t('Your UPI IDs will only work here, with your SIM inside.'),
+              simulator && t('In test mode no SMS is sent.'),
+            ]
+              .filter(Boolean)
+              .join(' ')
       }
       onBack={() => void signOut()}
       footer={
         <Button
-          label={failure ? 'Try again' : 'Verify this phone'}
+          label={failure ? t('Try again') : t('Verify this phone')}
           onPress={() => bind.mutate()}
           loading={bind.isPending}
         />
@@ -62,7 +68,7 @@ export function Device() {
               key={step}
               style={styles.step}
               accessible
-              accessibilityLabel={`${label}${done ? ', done' : active ? ', in progress' : ''}`}
+              accessibilityLabel={`${t(label)}${done ? `, ${t('done')}` : active ? `, ${t('in progress')}` : ''}`}
             >
               <View
                 style={[
@@ -77,7 +83,7 @@ export function Device() {
                 ) : null}
               </View>
               <Text variant="strong" color={done || active ? theme.ink : theme.muted} style={styles.stepText}>
-                {label}
+                {t(label)}
               </Text>
             </View>
           );

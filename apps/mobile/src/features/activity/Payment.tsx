@@ -2,7 +2,7 @@ import { isInFlight } from '@rupeza/core';
 import { useMutation } from '@tanstack/react-query';
 import { StyleSheet, View } from 'react-native';
 import type { RootScreen } from '@/app/navigation';
-import { describeError, describeOutcome, STATUS_LABEL } from '@/data/copy';
+import { describeError, describeOutcome, statusLabel } from '@/data/copy';
 import { feedback } from '@/data/feedback';
 import { refreshPayments, usePayees, usePayment } from '@/data/queries';
 import { formatMoment, formatTime } from '@/data/time';
@@ -18,6 +18,7 @@ import { Money } from '@/ui/Money';
 import { Page } from '@/ui/Page';
 import { Failure, Skeleton } from '@/ui/States';
 import { Text } from '@/ui/Text';
+import { t } from '@/i18n';
 
 export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
   const { paymentId } = route.params;
@@ -28,7 +29,7 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
     mutationFn: () => getProvider().refreshPayment(paymentId),
     onSuccess: (payment) => {
       refreshPayments();
-      if (isInFlight(payment.status)) toast('Still pending');
+      if (isInFlight(payment.status)) toast(t('Still pending'));
       else feedback.result(payment.status);
     },
   });
@@ -36,7 +37,7 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
   const payment = query.data;
   if (!payment)
     return (
-      <Page title={query.isError ? undefined : 'Payment'}>
+      <Page title={query.isError ? undefined : t('Payment')}>
         {query.isError ? <Failure error={query.error} onRetry={() => void query.refetch()} /> : <Skeleton rows={5} />}
       </Page>
     );
@@ -49,10 +50,10 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
     <Page
       footer={
         isInFlight(payment.status) ? (
-          <Button label="Check status" onPress={() => check.mutate()} loading={check.isPending} />
+          <Button label={t('Check status')} onPress={() => check.mutate()} loading={check.isPending} />
         ) : payee ? (
           <Button
-            label={received ? `Pay ${payment.counterparty.name.split(' ')[0]}` : 'Pay again'}
+            label={received ? t('Pay {name}', { name: payment.counterparty.name.split(' ')[0]! }) : t('Pay again')}
             onPress={() => navigation.navigate('Amount', { payee })}
           />
         ) : undefined
@@ -73,7 +74,7 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
           </Text>
         )}
         <Text variant="small" muted align="center">
-          Test payment. No real money moved.
+          {t('Test payment. No real money moved.')}
         </Text>
       </View>
       {failure ? (
@@ -85,7 +86,7 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
         <Receipt payment={payment} />
       </View>
 
-      <Heading>What happened</Heading>
+      <Heading>{t('What happened')}</Heading>
       <View style={styles.timeline}>
         {payment.timeline.map((event, index) => (
           <View key={`${event.status}-${event.at}`} style={styles.event} accessible>
@@ -98,14 +99,14 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
             <View style={styles.eventText}>
               <Text variant="strong">
                 {event.status === 'CREATED'
-                  ? 'Started'
+                  ? t('Started')
                   : event.status === 'AWAITING_PIN'
-                    ? 'Bank’s PIN screen opened'
+                    ? t('Bank’s PIN screen opened')
                     : event.status === 'PENDING'
-                      ? 'Sent to the bank'
+                      ? t('Sent to the bank')
                       : received && event.status === 'SUCCESS'
-                        ? 'Received'
-                        : STATUS_LABEL[event.status]}
+                        ? t('Received')
+                        : statusLabel(event.status)}
               </Text>
               <Text variant="small" muted>
                 {index === 0 ? formatMoment(event.at) : formatTime(event.at)}
@@ -115,10 +116,10 @@ export function PaymentDetails({ navigation, route }: RootScreen<'Payment'>) {
         ))}
       </View>
       <Group>
-        <Row icon="share" title="Share receipt" onPress={() => shareReceipt(payment)} />
+        <Row icon="share" title={t('Share receipt')} onPress={() => shareReceipt(payment)} />
         <Row
           icon="help"
-          title="Get help with this payment"
+          title={t('Get help with this payment')}
           chevron
           onPress={() => navigation.navigate('Support', { paymentId })}
         />

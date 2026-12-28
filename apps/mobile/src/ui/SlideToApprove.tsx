@@ -18,6 +18,7 @@ import { RADIUS } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { Button } from './Button';
 import { Text } from './Text';
+import { t } from '@/i18n';
 
 const HEIGHT = 64;
 const KNOB = 56;
@@ -105,7 +106,7 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
         <Animated.View style={[styles.words, words]}>
           <Text variant="strong" color={theme.ink} maxFontSizeMultiplier={1.3}>
             {/* The amount is in the heading just above, and always in the spoken label. */}
-            Slide to approve
+            {t('Slide to approve')}
           </Text>
         </Animated.View>
         <Animated.View style={[styles.fill, { backgroundColor: theme.action }, fill]} />

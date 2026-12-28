@@ -7,6 +7,7 @@ import {
   type QrError,
   type UpiErrorCode,
 } from '@rupeza/core';
+import { msg, t, type Unsaid } from '@/i18n';
 import { formatStamp } from './time';
 
 export interface Message {
@@ -14,81 +15,106 @@ export interface Message {
   body: string;
 }
 
-const ERRORS: Record<UpiErrorCode, Message> = {
-  OFFLINE: { title: 'You’re offline', body: 'Connect to the internet and try again. Nothing was sent.' },
-  NETWORK_TIMEOUT: { title: 'That took too long', body: 'The network is slow. Try again in a moment.' },
-  NOT_CONFIGURED: { title: 'Payments aren’t set up', body: 'This build has no payment provider installed.' },
-  INVALID_PHONE: { title: 'Not a test number', body: 'Test mode only accepts the sample numbers listed below.' },
-  INVALID_CODE: { title: 'Wrong code', body: 'Check the test code shown above and enter it again.' },
-  CODE_EXPIRED: { title: 'That code has expired', body: 'Go back and request a new one.' },
-  TOO_MANY_ATTEMPTS: { title: 'Too many wrong codes', body: 'Go back and request a new one.' },
+type Words = Record<keyof Message, Unsaid>;
+const say = (words: Words): Message => ({ title: t(words.title), body: t(words.body) });
+
+const ERRORS: Record<UpiErrorCode, Words> = {
+  OFFLINE: { title: msg('You’re offline'), body: msg('Connect to the internet and try again. Nothing was sent.') },
+  NETWORK_TIMEOUT: { title: msg('That took too long'), body: msg('The network is slow. Try again in a moment.') },
+  NOT_CONFIGURED: { title: msg('Payments aren’t set up'), body: msg('This build has no payment provider installed.') },
+  INVALID_PHONE: {
+    title: msg('Not a test number'),
+    body: msg('Test mode only accepts the sample numbers listed below.'),
+  },
+  INVALID_CODE: { title: msg('Wrong code'), body: msg('Check the test code shown above and enter it again.') },
+  CODE_EXPIRED: { title: msg('That code has expired'), body: msg('Go back and request a new one.') },
+  TOO_MANY_ATTEMPTS: { title: msg('Too many wrong codes'), body: msg('Go back and request a new one.') },
   BINDING_FAILED: {
-    title: 'We couldn’t check your SIM',
-    body: 'The verification SMS didn’t arrive. Check your signal, then try again.',
+    title: msg('We couldn’t check your SIM'),
+    body: msg('The verification SMS didn’t arrive. Check your signal, then try again.'),
   },
-  DEVICE_NOT_BOUND: { title: 'This phone isn’t verified', body: 'Verify it again before you pay.' },
-  NO_ACCOUNTS: { title: 'No account found', body: 'This bank has no account on your number. Try another bank.' },
-  ACCOUNT_NOT_FOUND: { title: 'Account unavailable', body: 'That account is no longer linked. Choose another one.' },
-  LAST_ACCOUNT: { title: 'This is your only account', body: 'Link another account before you remove this one.' },
-  INVALID_VPA: { title: 'Check the UPI ID', body: 'It should look like name@rupezatest.' },
-  VPA_NOT_FOUND: { title: 'No one uses that UPI ID', body: 'Check the spelling, or ask them for their code.' },
+  DEVICE_NOT_BOUND: { title: msg('This phone isn’t verified'), body: msg('Verify it again before you pay.') },
+  NO_ACCOUNTS: {
+    title: msg('No account found'),
+    body: msg('This bank has no account on your number. Try another bank.'),
+  },
+  ACCOUNT_NOT_FOUND: {
+    title: msg('Account unavailable'),
+    body: msg('That account is no longer linked. Choose another one.'),
+  },
+  LAST_ACCOUNT: {
+    title: msg('This is your only account'),
+    body: msg('Link another account before you remove this one.'),
+  },
+  INVALID_VPA: { title: msg('Check the UPI ID'), body: msg('It should look like name@rupezatest.') },
+  VPA_NOT_FOUND: {
+    title: msg('No one uses that UPI ID'),
+    body: msg('Check the spelling, or ask them for their code.'),
+  },
   VPA_NOT_SIMULATED: {
-    title: 'That’s outside test mode',
-    body: 'Rupeza can’t pay real UPI IDs yet. Use one ending in @rupezatest.',
+    title: msg('That’s outside test mode'),
+    body: msg('Rupeza can’t pay real UPI IDs yet. Use one ending in @rupezatest.'),
   },
-  VPA_TAKEN: { title: 'That UPI ID is taken', body: 'Try a different name.' },
-  PRIMARY_VPA: { title: 'This is your main UPI ID', body: 'Make another one your main ID first.' },
-  SELF_PAYMENT: { title: 'That’s your own UPI ID', body: 'Choose someone else to pay.' },
-  INVALID_AMOUNT: { title: 'Enter at least ₹1', body: 'Payments start at ₹1.' },
-  LIMIT_EXCEEDED: { title: 'Above the limit', body: 'One payment can be at most ₹1,00,000.' },
-  ALREADY_STARTED: { title: 'Already started', body: 'Check its status before paying again.' },
-  DUPLICATE_SUSPECTED: { title: 'Pay again?', body: 'You just paid them the same amount.' },
-  IDEMPOTENCY_CONFLICT: { title: 'This payment changed', body: 'Go back and start it again. Nothing was sent.' },
-  PAYMENT_NOT_FOUND: { title: 'Payment not found', body: 'It isn’t on this phone any more.' },
-  SESSION_EXPIRED: { title: 'You’ve been signed out', body: 'Sign in again to carry on.' },
-  UNKNOWN: { title: 'Something went wrong', body: 'Try again. If it keeps happening, check Help.' },
+  VPA_TAKEN: { title: msg('That UPI ID is taken'), body: msg('Try a different name.') },
+  PRIMARY_VPA: { title: msg('This is your main UPI ID'), body: msg('Make another one your main ID first.') },
+  SELF_PAYMENT: { title: msg('That’s your own UPI ID'), body: msg('Choose someone else to pay.') },
+  INVALID_AMOUNT: { title: msg('Enter at least ₹1'), body: msg('Payments start at ₹1.') },
+  LIMIT_EXCEEDED: { title: msg('Above the limit'), body: msg('One payment can be at most ₹1,00,000.') },
+  ALREADY_STARTED: { title: msg('Already started'), body: msg('Check its status before paying again.') },
+  DUPLICATE_SUSPECTED: { title: msg('Pay again?'), body: msg('You just paid them the same amount.') },
+  IDEMPOTENCY_CONFLICT: {
+    title: msg('This payment changed'),
+    body: msg('Go back and start it again. Nothing was sent.'),
+  },
+  PAYMENT_NOT_FOUND: { title: msg('Payment not found'), body: msg('It isn’t on this phone any more.') },
+  SESSION_EXPIRED: { title: msg('You’ve been signed out'), body: msg('Sign in again to carry on.') },
+  UNKNOWN: { title: msg('Something went wrong'), body: msg('Try again. If it keeps happening, check Help.') },
 };
 
-export const describeError = (error: unknown): Message => ERRORS[toUpiError(error).code];
+export const describeError = (error: unknown): Message => say(ERRORS[toUpiError(error).code]);
 
-export const QR_ERRORS: Record<QrError, Message> = {
-  EMPTY: { title: 'Nothing in that code', body: 'Hold the camera steady and scan again.' },
-  TOO_LONG: { title: 'Not a payment code', body: 'That code holds far more than a UPI payment.' },
+const QR_ERRORS: Record<QrError, Words> = {
+  EMPTY: { title: msg('Nothing in that code'), body: msg('Hold the camera steady and scan again.') },
+  TOO_LONG: { title: msg('Not a payment code'), body: msg('That code holds far more than a UPI payment.') },
   NOT_UPI: {
-    title: 'Not a payment code',
-    body: 'It leads somewhere else, so we haven’t opened it. Look for the shop’s UPI code.',
+    title: msg('Not a payment code'),
+    body: msg('It leads somewhere else, so we haven’t opened it. Look for the shop’s UPI code.'),
   },
-  MALFORMED: { title: 'This code is damaged', body: 'Ask for a fresh code or their UPI ID.' },
+  MALFORMED: { title: msg('This code is damaged'), body: msg('Ask for a fresh code or their UPI ID.') },
   DUPLICATE_FIELD: {
-    title: 'Don’t pay with this code',
-    body: 'It names more than one payee, which can mean someone changed it. Ask for their UPI ID.',
+    title: msg('Don’t pay with this code'),
+    body: msg('It names more than one payee, which can mean someone changed it. Ask for their UPI ID.'),
   },
-  MISSING_PAYEE: { title: 'No payee in this code', body: 'Ask for a fresh code or their UPI ID.' },
-  INVALID_PAYEE: { title: 'The UPI ID in this code is wrong', body: 'Ask for a fresh code or their UPI ID.' },
+  MISSING_PAYEE: { title: msg('No payee in this code'), body: msg('Ask for a fresh code or their UPI ID.') },
+  INVALID_PAYEE: { title: msg('The UPI ID in this code is wrong'), body: msg('Ask for a fresh code or their UPI ID.') },
   INVALID_AMOUNT: {
-    title: 'The amount in this code is wrong',
-    body: 'Ask for a fresh code, or pay their UPI ID and type the amount.',
+    title: msg('The amount in this code is wrong'),
+    body: msg('Ask for a fresh code, or pay their UPI ID and type the amount.'),
   },
-  UNSUPPORTED_CURRENCY: { title: 'Only rupees work here', body: 'This code asks for another currency.' },
+  UNSUPPORTED_CURRENCY: { title: msg('Only rupees work here'), body: msg('This code asks for another currency.') },
 };
 
-export const STATUS_LABEL: Record<PaymentStatus, string> = {
-  CREATED: 'Not approved',
-  AWAITING_PIN: 'Pending',
-  PENDING: 'Pending',
-  SUCCESS: 'Paid',
-  FAILED: 'Failed',
-  DECLINED: 'Declined',
-  REVERSED: 'Refunded',
+export const describeQrError = (error: QrError): Message => say(QR_ERRORS[error]);
+
+const STATUS_LABEL: Record<PaymentStatus, Unsaid> = {
+  CREATED: msg('Not approved'),
+  AWAITING_PIN: msg('Pending'),
+  PENDING: msg('Pending'),
+  SUCCESS: msg('Paid'),
+  FAILED: msg('Failed'),
+  DECLINED: msg('Declined'),
+  REVERSED: msg('Refunded'),
 };
 
-const REASONS: Record<FailureReason, string> = {
-  INSUFFICIENT_FUNDS: 'There isn’t enough money in this account. Nothing was taken.',
-  PAYEE_BANK_UNAVAILABLE: 'Their bank isn’t responding. Nothing was taken.',
-  DECLINED_BY_BANK: 'Your bank declined this payment. Nothing was taken.',
-  NETWORK_TIMEOUT: 'The bank never received it. Nothing was taken.',
-  NOT_AUTHORIZED: 'It wasn’t approved. Nothing was taken.',
-  EXPIRED: 'It wasn’t approved in time. Nothing was taken.',
+export const statusLabel = (status: PaymentStatus): string => t(STATUS_LABEL[status]);
+
+const REASONS: Record<FailureReason, Unsaid> = {
+  INSUFFICIENT_FUNDS: msg('There isn’t enough money in this account. Nothing was taken.'),
+  PAYEE_BANK_UNAVAILABLE: msg('Their bank isn’t responding. Nothing was taken.'),
+  DECLINED_BY_BANK: msg('Your bank declined this payment. Nothing was taken.'),
+  NETWORK_TIMEOUT: msg('The bank never received it. Nothing was taken.'),
+  NOT_AUTHORIZED: msg('It wasn’t approved. Nothing was taken.'),
+  EXPIRED: msg('It wasn’t approved in time. Nothing was taken.'),
 };
 
 /** Says what happened to the money before anything else. */
@@ -97,25 +123,25 @@ export function describeOutcome(payment: Payment): Message {
   switch (payment.status) {
     case 'SUCCESS':
       return payment.direction === 'RECEIVED'
-        ? { title: 'Received', body: `From ${name}` }
-        : { title: 'Paid', body: `${name} has the money.` };
+        ? { title: t('Received'), body: t('From {name}', { name }) }
+        : { title: t('Paid'), body: t('{name} has the money.', { name }) };
     case 'AWAITING_PIN':
     case 'PENDING':
       return {
-        title: 'Checking with your bank',
-        body: 'Don’t pay again yet. If it fails, any money taken comes back.',
+        title: t('Checking with your bank'),
+        body: t('Don’t pay again yet. If it fails, any money taken comes back.'),
       };
     case 'REVERSED':
       return {
-        title: 'Money returned',
-        body: `${name}’s bank couldn’t accept it, so the money is back in your account.`,
+        title: t('Money returned'),
+        body: t('{name}’s bank couldn’t accept it, so the money is back in your account.', { name }),
       };
     case 'CREATED':
-      return { title: 'Not approved yet', body: 'Nothing has been taken.' };
+      return { title: t('Not approved yet'), body: t('Nothing has been taken.') };
     default:
       return {
-        title: 'Not paid',
-        body: payment.reason ? REASONS[payment.reason] : 'Nothing was taken.',
+        title: t('Not paid'),
+        body: payment.reason ? t(REASONS[payment.reason]) : t('Nothing was taken.'),
       };
   }
 }
@@ -124,15 +150,18 @@ export function describeOutcome(payment: Payment): Message {
 export function receiptText(payment: Payment): string {
   const received = payment.direction === 'RECEIVED';
   return [
-    'TEST PAYMENT. No real money moved.',
+    t('TEST PAYMENT. No real money moved.'),
     '',
-    `${formatPaise(payment.amount)} ${received ? 'from' : 'to'} ${payment.counterparty.name}`,
+    t(received ? '{amount} from {name}' : '{amount} to {name}', {
+      amount: formatPaise(payment.amount),
+      name: payment.counterparty.name,
+    }),
     payment.counterparty.vpa,
-    `${STATUS_LABEL[payment.status]}, ${formatStamp(payment.updatedAt)}`,
-    payment.note ? `Note: ${payment.note}` : null,
-    payment.bankReference ? `Test reference: ${payment.bankReference}` : null,
+    `${statusLabel(payment.status)}, ${formatStamp(payment.updatedAt)}`,
+    payment.note ? `${t('Note')}: ${payment.note}` : null,
+    payment.bankReference ? `${t('Test reference')}: ${payment.bankReference}` : null,
     '',
-    'Sent from Rupeza',
+    t('Sent from Rupeza'),
   ]
     .filter((line) => line !== null)
     .join('\n');

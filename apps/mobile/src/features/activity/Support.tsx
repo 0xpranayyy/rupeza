@@ -11,12 +11,21 @@ import { Group, Notice, Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
 import { Page } from '@/ui/Page';
 import { Empty } from '@/ui/States';
+import { msg, t, type Unsaid } from '@/i18n';
 
-const ISSUES: readonly { category: IssueCategory; title: string; detail: string }[] = [
-  { category: 'NOT_RECEIVED', title: 'They say it hasn’t arrived', detail: 'We’ll ask both banks where it is' },
-  { category: 'WRONG_PERSON', title: 'I paid the wrong person', detail: 'Their bank has to agree to send it back' },
-  { category: 'AMOUNT_WRONG', title: 'The amount is wrong', detail: 'You or the payee typed it differently' },
-  { category: 'OTHER', title: 'Something else', detail: 'We’ll look at the whole payment' },
+const ISSUES: readonly { category: IssueCategory; title: Unsaid; detail: Unsaid }[] = [
+  {
+    category: 'NOT_RECEIVED',
+    title: msg('They say it hasn’t arrived'),
+    detail: msg('We’ll ask both banks where it is'),
+  },
+  {
+    category: 'WRONG_PERSON',
+    title: msg('I paid the wrong person'),
+    detail: msg('Their bank has to agree to send it back'),
+  },
+  { category: 'AMOUNT_WRONG', title: msg('The amount is wrong'), detail: msg('You or the payee typed it differently') },
+  { category: 'OTHER', title: msg('Something else'), detail: msg('We’ll look at the whole payment') },
 ];
 
 export function Support({ navigation, route }: RootScreen<'Support'>) {
@@ -31,19 +40,25 @@ export function Support({ navigation, route }: RootScreen<'Support'>) {
 
   if (raise.data)
     return (
-      <Page footer={<Button label="Back to payment" onPress={() => navigation.goBack()} />}>
+      <Page footer={<Button label={t('Back to payment')} onPress={() => navigation.goBack()} />}>
         <Empty
           icon="check"
-          title="Test request saved"
-          body={`Its number is ${raise.data.id}. No one is contacted in test mode. In the live app this goes to the bank.`}
+          title={t('Test request saved')}
+          body={t('Its number is {id}. No one is contacted in test mode. In the live app this goes to the bank.', {
+            id: raise.data.id,
+          })}
         />
       </Page>
     );
 
   return (
     <Page
-      title="What went wrong?"
-      intro={payment ? `${formatPaise(payment.amount)} with ${payment.counterparty.name}` : undefined}
+      title={t('What went wrong?')}
+      intro={
+        payment
+          ? t('{amount} with {name}', { amount: formatPaise(payment.amount), name: payment.counterparty.name })
+          : undefined
+      }
     >
       {failure ? (
         <View style={styles.pad}>
@@ -54,8 +69,8 @@ export function Support({ navigation, route }: RootScreen<'Support'>) {
         {ISSUES.map((issue) => (
           <Row
             key={issue.category}
-            title={issue.title}
-            detail={issue.detail}
+            title={t(issue.title)}
+            detail={t(issue.detail)}
             chevron
             onPress={() => !raise.isPending && raise.mutate(issue.category)}
           />

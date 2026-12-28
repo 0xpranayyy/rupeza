@@ -5,39 +5,54 @@ import { Group, Heading, Row } from '@/ui/Bits';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
 import { Toggle } from '@/ui/Toggle';
+import { LANGUAGES, msg, t, type Unsaid } from '@/i18n';
 
-const OPTIONS: readonly { value: Choice; title: string; detail?: string }[] = [
-  { value: 'system', title: 'Match my phone', detail: 'Changes when your phone does' },
-  { value: 'light', title: 'Light' },
-  { value: 'dark', title: 'Dark' },
+const OPTIONS: readonly { value: Choice; title: Unsaid; detail?: Unsaid }[] = [
+  { value: 'system', title: msg('Match my phone'), detail: msg('Changes when your phone does') },
+  { value: 'light', title: msg('Light') },
+  { value: 'dark', title: msg('Dark') },
 ];
 
 export function Appearance() {
   const theme = useTheme();
-  const { appearance, setAppearance, sounds, setSounds, vibration, setVibration } = usePreferences();
+  const { language, setLanguage, appearance, setAppearance, sounds, setSounds, vibration, setVibration } =
+    usePreferences();
   return (
-    <Page title="Look and feel">
+    <Page title={t('Look and feel')}>
+      <Heading>{t('Language')}</Heading>
+      <Group>
+        {[{ value: 'system' as const, name: t('Match my phone') }, ...LANGUAGES].map((option) => (
+          <Row
+            key={option.value}
+            title={option.name}
+            selected={language === option.value}
+            onPress={() => setLanguage(option.value)}
+            trailing={language === option.value ? <Icon name="check" color={theme.ink} /> : null}
+          />
+        ))}
+      </Group>
+      <Heading>{t('Theme')}</Heading>
       <Group>
         {OPTIONS.map((option) => (
           <Row
             key={option.value}
-            title={option.title}
-            detail={option.detail}
+            title={t(option.title)}
+            detail={option.detail && t(option.detail)}
             selected={appearance === option.value}
             onPress={() => setAppearance(option.value)}
             trailing={appearance === option.value ? <Icon name="check" color={theme.ink} /> : null}
           />
         ))}
       </Group>
-      <Heading>Sound and touch</Heading>
+      <Heading>{t('Sound and touch')}</Heading>
       <Group>
         <Row
           icon="sound"
-          title="Sounds"
-          detail="When a payment goes out and when it lands"
+          title={t('Sounds')}
+          detail={t('When a payment goes out and when it lands')}
           trailing={
             <Toggle
-              label="Sounds"
+              label={t('Sounds')}
               value={sounds}
               onChange={(on) => {
                 setSounds(on);
@@ -48,9 +63,9 @@ export function Appearance() {
         />
         <Row
           icon="touch"
-          title="Vibration"
-          detail="A light touch under your finger"
-          trailing={<Toggle label="Vibration" value={vibration} onChange={setVibration} />}
+          title={t('Vibration')}
+          detail={t('A light touch under your finger')}
+          trailing={<Toggle label={t('Vibration')} value={vibration} onChange={setVibration} />}
         />
       </Group>
     </Page>

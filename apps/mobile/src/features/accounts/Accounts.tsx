@@ -1,3 +1,4 @@
+import type { LinkedAccount } from '@rupeza/core';
 import { StyleSheet, View } from 'react-native';
 import type { TabScreen } from '@/app/navigation';
 import { useAccounts, useVpas } from '@/data/queries';
@@ -6,6 +7,10 @@ import { Group, Heading, Monogram, Row } from '@/ui/Bits';
 import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
 import { Failure, Skeleton } from '@/ui/States';
+import { t } from '@/i18n';
+
+const kindOf = (account: LinkedAccount) =>
+  `${account.type === 'SAVINGS' ? t('Savings') : t('Current')} ${account.maskedNumber}`;
 
 export function Accounts({ navigation }: TabScreen<'Accounts'>) {
   const theme = useTheme();
@@ -14,7 +19,7 @@ export function Accounts({ navigation }: TabScreen<'Accounts'>) {
   const primary = vpas.data?.find((vpa) => vpa.isPrimary);
 
   return (
-    <Page title="Accounts" back="none">
+    <Page title={t('Accounts')} back="none">
       {accounts.isPending ? <Skeleton rows={2} /> : null}
       {accounts.isError && !accounts.data ? (
         <Failure error={accounts.error} onRetry={() => void accounts.refetch()} />
@@ -25,7 +30,7 @@ export function Accounts({ navigation }: TabScreen<'Accounts'>) {
             key={account.id}
             leading={<Monogram text={account.bankShort} />}
             title={account.bankName}
-            detail={`${account.type === 'SAVINGS' ? 'Savings' : 'Current'} ${account.maskedNumber}${account.isDefault ? ', default' : ''}`}
+            detail={account.isDefault ? t('{account}, default', { account: kindOf(account) }) : kindOf(account)}
             chevron
             onPress={() => navigation.navigate('Account', { accountId: account.id })}
           />
@@ -36,24 +41,24 @@ export function Accounts({ navigation }: TabScreen<'Accounts'>) {
               <Icon name="plus" color={theme.ink} />
             </View>
           }
-          title="Link another account"
+          title={t('Link another account')}
           onPress={() => navigation.navigate('ChooseBank', { adding: true })}
         />
       </Group>
 
-      <Heading>Get paid</Heading>
+      <Heading>{t('Get paid')}</Heading>
       <Group>
         <Row
           icon="qr"
-          title="Your code"
-          detail="Show it to receive money"
+          title={t('Your code')}
+          detail={t('Show it to receive money')}
           chevron
           onPress={() => navigation.navigate('MyCode')}
         />
         <Row
           icon="at"
-          title="UPI IDs"
-          detail={primary?.address ?? 'Loading'}
+          title={t('UPI IDs')}
+          detail={primary?.address ?? t('Loading')}
           chevron
           onPress={() => navigation.navigate('UpiIds')}
         />

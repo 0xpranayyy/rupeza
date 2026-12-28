@@ -11,6 +11,7 @@ import { Button } from '@/ui/Button';
 import { Seal } from '@/ui/Seal';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
+import { t } from '@/i18n';
 
 const GRACE = 30_000;
 
@@ -30,7 +31,7 @@ export function LockGate({ children }: PropsWithChildren) {
     if (prompting.current) return;
     prompting.current = true;
     try {
-      const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Rupeza' });
+      const result = await LocalAuthentication.authenticateAsync({ promptMessage: t('Unlock Rupeza') });
       if (result.success) setLocked(false);
     } finally {
       prompting.current = false;
@@ -75,9 +76,9 @@ export function LockGate({ children }: PropsWithChildren) {
           </View>
           <View style={[styles.bottom, { paddingBottom: insets.bottom + 20 }]}>
             <Text variant="title" align="center">
-              Rupeza is locked
+              {t('Rupeza is locked')}
             </Text>
-            <Button label="Unlock" onPress={() => void unlock()} />
+            <Button label={t('Unlock')} onPress={() => void unlock()} />
           </View>
         </View>
       ) : covered && ready ? (

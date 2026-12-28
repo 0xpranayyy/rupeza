@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootScreen } from '@/app/navigation';
-import { describeError, QR_ERRORS, type Message } from '@/data/copy';
+import { describeError, describeQrError, type Message } from '@/data/copy';
 import { feedback } from '@/data/feedback';
 import { haptic } from '@/data/haptics';
 import { getProvider, simulator } from '@/providers';
@@ -18,6 +18,7 @@ import { Confirm, Sheet } from '@/ui/Sheet';
 import { OfflineBar } from '@/ui/Page';
 import { Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
+import { sample, t } from '@/i18n';
 
 /** The camera ground stays dark in both themes so the code is the brightest thing on screen. */
 const DARK = { ground: themes.dark.background, raised: themes.dark.surface, text: themes.dark.ink };
@@ -42,7 +43,7 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
     const result = parseUpiQr(data);
     if (!result.ok) {
       haptic.error();
-      setProblem(QR_ERRORS[result.error]);
+      setProblem(describeQrError(result.error));
       return;
     }
     feedback.scanned();
@@ -81,7 +82,7 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
         />
       ) : null}
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        <IconButton icon="close" label="Close scanner" onPress={() => navigation.goBack()} />
+        <IconButton icon="close" label={t('Close scanner')} onPress={() => navigation.goBack()} />
         <TestBadge />
       </View>
       <OfflineBar />
@@ -105,28 +106,31 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
               accessibilityLiveRegion="polite"
               style={styles.hint}
             >
-              {checking ? 'Checking who this is' : 'Point at a UPI code'}
+              {checking ? t('Checking who this is') : t('Point at a UPI code')}
             </Text>
           </>
         ) : permission ? (
           <View style={styles.ask}>
             <Text variant="title" color={DARK.text}>
-              {broken ? 'The camera won’t open' : 'Let Rupeza see the code'}
+              {broken ? t('The camera won’t open') : t('Let Rupeza see the code')}
             </Text>
             <Text color={themes.dark.muted}>
               {broken
-                ? 'Close other apps that use it, or pay with a UPI ID.'
+                ? t('Close other apps that use it, or pay with a UPI ID.')
                 : blocked
-                  ? 'Camera access is off for Rupeza. Turn it on in Settings, or pay with a UPI ID.'
-                  : 'The camera only reads payment codes. Nothing is recorded or saved.'}
+                  ? t('Camera access is off for Rupeza. Turn it on in Settings, or pay with a UPI ID.')
+                  : t('The camera only reads payment codes. Nothing is recorded or saved.')}
             </Text>
             <View style={styles.askButton}>
               {broken ? (
-                <Button label="Try again" onPress={() => setBroken(false)} />
+                <Button label={t('Try again')} onPress={() => setBroken(false)} />
               ) : blocked && Platform.OS !== 'web' ? (
-                <Button label="Open Settings" onPress={() => void Linking.openSettings()} />
+                <Button label={t('Open Settings')} onPress={() => void Linking.openSettings()} />
               ) : (
-                <Button label="Allow camera" onPress={() => void requestPermission().catch(() => setBroken(true))} />
+                <Button
+                  label={t('Allow camera')}
+                  onPress={() => void requestPermission().catch(() => setBroken(true))}
+                />
               )}
             </View>
           </View>
@@ -137,32 +141,32 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
 
       <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
         {granted ? (
-          <IconButton icon="torch" label="Torch" selected={torch} size={58} onPress={() => setTorch(!torch)} />
+          <IconButton icon="torch" label={t('Torch')} selected={torch} size={58} onPress={() => setTorch(!torch)} />
         ) : null}
         {simulator ? (
           <Button
-            label="Use a test code"
+            label={t('Use a test code')}
             icon="qr"
             onPress={() => setSamples(true)}
             kind="quiet"
             style={styles.sample}
           />
         ) : null}
-        <IconButton icon="at" label="Pay a UPI ID instead" size={58} onPress={() => navigation.replace('UpiId')} />
+        <IconButton icon="at" label={t('Pay a UPI ID instead')} size={58} onPress={() => navigation.replace('UpiId')} />
       </View>
 
       <Sheet
         visible={samples}
         onClose={() => setSamples(false)}
-        title="Test codes"
-        body="Each one leads to a different result."
+        title={t('Test codes')}
+        body={t('Each one leads to a different result.')}
       >
         <ScrollView style={{ maxHeight: height * 0.52, marginHorizontal: -GUTTER }}>
           {TEST_QRS.map((qr) => (
             <Row
               key={qr.id}
-              title={qr.title}
-              detail={qr.outcome}
+              title={sample(qr.title)}
+              detail={sample(qr.outcome)}
               icon="qr"
               chevron
               onPress={() => void read(qr.data)}
@@ -175,9 +179,9 @@ function Scanner({ navigation }: RootScreen<'Scan'>) {
         onClose={again}
         title={problem?.title ?? ''}
         body={problem?.body}
-        action="Scan again"
+        action={t('Scan again')}
         onConfirm={again}
-        cancel="Go back"
+        cancel={t('Go back')}
         onCancel={() => {
           setProblem(null);
           navigation.goBack();

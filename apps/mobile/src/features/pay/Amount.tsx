@@ -4,8 +4,6 @@ import {
   MAX_PAYMENT,
   MIN_PAYMENT,
   parseRupees,
-  speakPaise,
-  spellPaise,
   toUpiAmount,
   toUpiError,
   type LinkedAccount,
@@ -41,9 +39,10 @@ import { Stage } from '@/ui/Page';
 import { Press } from '@/ui/Press';
 import { Avatar, SealAhead } from '@/ui/Seal';
 import { Confirm, Sheet } from '@/ui/Sheet';
-import { FONT, Text } from '@/ui/Text';
+import { FONT, fontFor, Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 import { ApprovalSheet } from './ApprovalSheet';
+import { speak, spell, t } from '@/i18n';
 
 /** Groups the rupees while leaving a half-typed "12." or "12.5" as it was typed. */
 function display(typed: string): string {
@@ -52,7 +51,6 @@ function display(typed: string): string {
 }
 
 const typedFrom = (amount: Paise) => toUpiAmount(amount).replace(/\.00$/, '');
-const lower = (day: string) => (day === 'Today' || day === 'Yesterday' ? day.toLowerCase() : `on ${day}`);
 
 /** Everything about a payment on one screen, so approving it is the very next step. */
 export function Amount({ navigation, route }: RootScreen<'Amount'>) {
@@ -129,15 +127,15 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
   };
 
   const trouble = tooMuch
-    ? `One payment can be at most ${formatPaise(MAX_PAYMENT)}`
+    ? t('One payment can be at most {amount}', { amount: formatPaise(MAX_PAYMENT) })
     : failure
       ? `${failure.title}. ${failure.body}`
       : null;
   const aside =
     amount >= 1_000_00
-      ? spellPaise(amount)
+      ? spell(amount)
       : !typed && latest
-        ? `Last time you paid ${formatPaise(latest.amount)}, ${lower(formatDay(latest.createdAt))}`
+        ? t('Last paid: {amount}, {day}', { amount: formatPaise(latest.amount), day: formatDay(latest.createdAt) })
         : ' ';
 
   return (
@@ -150,8 +148,11 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
               onPress={() => (accounts.data ? setChoosing(true) : void accounts.refetch())}
               accessibilityLabel={
                 account
-                  ? `Paying from ${account.bankName}, ending ${account.maskedNumber.slice(-4)}. Change`
-                  : 'Choose an account'
+                  ? t('Paying from {bank}, ending {digits}. Change', {
+                      bank: account.bankName,
+                      digits: account.maskedNumber.slice(-4),
+                    })
+                  : t('Choose an account')
               }
               style={styles.from}
             >
@@ -160,19 +161,19 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
                 {account
                   ? `${account.bankName} ${account.maskedNumber.slice(-4)}`
                   : accounts.isError
-                    ? 'Accounts didn’t load. Try again'
-                    : 'Loading accounts'}
+                    ? t('Accounts didn’t load. Try again')
+                    : t('Loading accounts')}
               </Text>
               <Icon name="chevron" color={theme.muted} size={19} />
             </Press>
             {/* Fixed here, so no name or text size can push a key off the screen. */}
             {writing ? null : <Keypad compact={short} onKey={press} onClear={() => type('')} />}
             <Button
-              label={ready ? `Pay ${formatPaise(amount)}` : 'Pay'}
+              label={ready ? t('Pay {amount}', { amount: formatPaise(amount) }) : t('Pay')}
               onPress={() => begin()}
               loading={start.isPending}
               disabled={!ready || !account || offline}
-              hint="Opens approval. Nothing is sent until you approve."
+              hint={t('Opens approval. Nothing is sent until you approve.')}
             />
           </>
         }
@@ -180,7 +181,10 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
         <View
           style={[styles.payee, short && styles.beside]}
           accessible
-          accessibilityLabel={`Paying ${payee.verifiedName}, bank-verified name, ${payee.vpa}`}
+          accessibilityLabel={t('Paying {name}, bank-verified name, {vpa}', {
+            name: payee.verifiedName,
+            vpa: payee.vpa,
+          })}
         >
           <Avatar id={payee.vpa} name={payee.verifiedName} size={short ? 52 : 74} />
           <View style={short && styles.shrink}>
@@ -225,7 +229,7 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
                 <Press
                   key={entry}
                   quiet
-                  accessibilityLabel={`Use ${speakPaise(entry)}, as before`}
+                  accessibilityLabel={t('Use {amount}, as before', { amount: speak(entry) })}
                   onPress={() => {
                     haptic.tap();
                     type(typedFrom(entry));
@@ -244,9 +248,9 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
                   onFocus={() => setWriting(true)}
                   onBlur={() => setWriting(false)}
                   onChangeText={(text) => setNote(text.slice(0, 80))}
-                  placeholder="Add a note"
+                  placeholder={t('Add a note')}
                   placeholderTextColor={theme.muted}
-                  accessibilityLabel="Note, optional"
+                  accessibilityLabel={t('Note, optional')}
                   selectionColor={theme.ink}
                   maxFontSizeMultiplier={1.3}
                   returnKeyType="done"
@@ -254,7 +258,8 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
                     styles.note,
                     styles.noRing,
                     // Grows with what is written, up to the width of the screen.
-                    { color: theme.ink, width: Math.min(width - 110, Math.max(84, note.length * 8.4 + 14)) },
+                    { color: theme.ink, fontFamily: fontFor(note || t('Add a note')) },
+                    { width: Math.min(width - 110, Math.max(84, note.length * 8.4 + 14)) },
                   ]}
                 />
                 <Icon name="edit" color={theme.muted} size={18} />
@@ -264,7 +269,7 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
         </View>
       </Stage>
 
-      <Sheet visible={choosing} onClose={() => setChoosing(false)} title="Pay from">
+      <Sheet visible={choosing} onClose={() => setChoosing(false)} title={t('Pay from')}>
         <View style={styles.bleed}>
           <Group>
             {accounts.data?.map((entry) => (
@@ -272,7 +277,7 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
                 key={entry.id}
                 leading={<Monogram text={entry.bankShort} />}
                 title={entry.bankName}
-                detail={`${entry.maskedNumber}${entry.isDefault ? ', default' : ''}`}
+                detail={entry.isDefault ? t('{account}, default', { account: entry.maskedNumber }) : entry.maskedNumber}
                 selected={entry.id === account?.id}
                 trailing={entry.id === account?.id ? <Icon name="check" color={theme.ink} /> : null}
                 onPress={() => {
@@ -287,24 +292,26 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
       <Confirm
         visible={duplicate}
         onClose={() => start.reset()}
-        title={`Pay ${payee.verifiedName} again?`}
-        body={`You sent them ${formatPaise(amount)} less than two minutes ago. Only pay if you mean to send it twice.`}
-        action={`Pay ${formatPaise(amount)} again`}
+        title={t('Pay {name} again?', { name: payee.verifiedName })}
+        body={t('You sent them {amount} less than two minutes ago. Only pay if you mean to send it twice.', {
+          amount: formatPaise(amount),
+        })}
+        action={t('Pay {amount} again', { amount: formatPaise(amount) })}
         onConfirm={() => begin(true)}
         loading={start.isPending}
-        cancel="Don’t pay"
+        cancel={t('Don’t pay')}
       />
       <ApprovalSheet
         visible={paymentId !== null}
         onClose={() => setPaymentId(null)}
-        title={`${formatPaise(amount)} to ${payee.verifiedName}`}
+        title={t('{amount} to {name}', { amount: formatPaise(amount), name: payee.verifiedName })}
         summary={
           <>
             <Text muted>{payee.vpa}</Text>
             {look ? <Text variant="strong">{look}</Text> : null}
           </>
         }
-        approveLabel={`Approve ${formatPaise(amount)}`}
+        approveLabel={t('Approve {amount}', { amount: formatPaise(amount) })}
         slide
         busy={false}
         onApprove={() => {

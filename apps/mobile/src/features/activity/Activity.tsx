@@ -13,14 +13,15 @@ import { Page } from '@/ui/Page';
 import { Empty, Failure, Skeleton } from '@/ui/States';
 import { useTabSpace } from '@/ui/TabBar';
 import { PaymentRow } from './PaymentRow';
+import { msg, t } from '@/i18n';
 
 type Filter = NonNullable<TransactionQuery['filter']>;
 const FILTERS = [
-  { value: 'ALL', label: 'All' },
-  { value: 'SENT', label: 'Paid' },
-  { value: 'RECEIVED', label: 'Received' },
-  { value: 'PENDING', label: 'Pending' },
-  { value: 'FAILED', label: 'Didn’t go through' },
+  { value: 'ALL', label: msg('All') },
+  { value: 'SENT', label: msg('Sent') },
+  { value: 'RECEIVED', label: msg('Received') },
+  { value: 'PENDING', label: msg('Pending') },
+  { value: 'FAILED', label: msg('Didn’t go through') },
 ] as const;
 
 type Item =
@@ -58,26 +59,31 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
         .filter((payment) => formatDay(payment.createdAt) === heading.day)
         .filter((payment) => payment.direction === 'SENT' && payment.status === 'SUCCESS')
         .reduce((sum, payment) => sum + payment.amount, 0);
-      if (total > 0) heading.spent = `${formatPaise(paise(total))} paid`;
+      if (total > 0) heading.spent = t('{amount} paid', { amount: formatPaise(paise(total)) });
     }
     return flat;
   }, [query.data, query.hasNextPage, plain]);
   const open = useCallback((paymentId: string) => navigation.navigate('Payment', { paymentId }), [navigation]);
 
   return (
-    <Page title="Activity" back="none" fixed>
+    <Page title={t('Activity')} back="none" fixed>
       <View style={styles.search}>
         <Field
-          label="Search payments"
+          label={t('Search payments')}
           hideLabel
           icon="search"
-          placeholder="Name, note or amount"
+          placeholder={t('Name, note or amount')}
           value={search}
           onChangeText={setSearch}
           returnKeyType="search"
         />
       </View>
-      <Choices options={FILTERS} value={filter} onChange={setFilter} label="Filter payments" />
+      <Choices
+        options={FILTERS.map(({ value, label }) => ({ value, label: t(label) }))}
+        value={filter}
+        onChange={setFilter}
+        label={t('Filter payments')}
+      />
       {query.isPending ? (
         <Skeleton rows={7} />
       ) : query.isError && items.length === 0 ? (
@@ -114,9 +120,9 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
           ListEmptyComponent={
             !plain ? (
               <Empty
-                title="No matches"
-                body="Nothing here fits that search."
-                action="Clear search"
+                title={t('No matches')}
+                body={t('Nothing here fits that search.')}
+                action={t('Clear search')}
                 onAction={() => {
                   setSearch('');
                   setFilter('ALL');
@@ -124,9 +130,9 @@ export function Activity({ navigation }: TabScreen<'Activity'>) {
               />
             ) : (
               <Empty
-                title="Nothing here yet"
-                body="Your payments will show up here."
-                action="Scan & pay"
+                title={t('Nothing here yet')}
+                body={t('Your payments will show up here.')}
+                action={t('Scan & pay')}
                 onAction={() => navigation.navigate('Scan')}
               />
             )

@@ -6,6 +6,7 @@ import { GUTTER, RADIUS, TOUCH } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
 import { FONT, Text } from './Text';
+import { t } from '@/i18n';
 
 /** From the edge of a group to what is in it. */
 export const INSET = 16;
@@ -59,7 +60,7 @@ export function Verified({ align = 'left' }: { align?: 'left' | 'center' }) {
     <View style={[styles.verified, align === 'center' && styles.center]}>
       <Icon name="verified" filled color={theme.verified} size={17} />
       <Text variant="small" muted maxFontSizeMultiplier={1.4}>
-        Bank-verified name
+        {t('Bank-verified name')}
       </Text>
     </View>
   );
@@ -69,9 +70,9 @@ export function Verified({ align = 'left' }: { align?: 'left' | 'center' }) {
 export function TestBadge() {
   if (!simulator) return null;
   return (
-    <View accessible accessibilityLabel="Test mode. No real money moves.">
+    <View accessible accessibilityLabel={t('Test mode. No real money moves.')}>
       <Text variant="small" muted maxFontSizeMultiplier={1.3}>
-        Test mode
+        {t('Test mode')}
       </Text>
     </View>
   );
@@ -196,7 +197,7 @@ export function Fact({ label, value, onCopy }: { label: string; value: string; o
       </View>
     );
   return (
-    <Press give={0.985} onPress={onCopy} accessibilityLabel={`${label}: ${value}. Copy`} style={styles.fact}>
+    <Press give={0.985} onPress={onCopy} accessibilityLabel={`${label}: ${value}. ${t('Copy')}`} style={styles.fact}>
       {content}
     </Press>
   );

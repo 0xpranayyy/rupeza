@@ -21,6 +21,7 @@ import { Avatar } from '@/ui/Seal';
 import { Empty, Failure, Skeleton } from '@/ui/States';
 import { useTabSpace } from '@/ui/TabBar';
 import { Text } from '@/ui/Text';
+import { t } from '@/i18n';
 
 const FACE = 62;
 
@@ -50,25 +51,30 @@ export function Home({ navigation }: TabScreen<'Home'>) {
       <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: tabs }} showsVerticalScrollIndicator={false}>
         <AccountCard account={account} balance={balance} />
         <View style={styles.actions}>
-          <Button label="Scan and pay" icon="scan" onPress={() => navigation.navigate('Scan')} style={styles.fill} />
-          <IconButton icon="at" label="Pay a UPI ID" size={60} onPress={() => navigation.navigate('UpiId')} />
-          <IconButton icon="qr" label="Show your code" size={60} onPress={() => navigation.navigate('MyCode')} />
+          <Button
+            label={t('Scan and pay')}
+            icon="scan"
+            onPress={() => navigation.navigate('Scan')}
+            style={styles.fill}
+          />
+          <IconButton icon="at" label={t('Pay a UPI ID')} size={60} onPress={() => navigation.navigate('UpiId')} />
+          <IconButton icon="qr" label={t('Show your code')} size={60} onPress={() => navigation.navigate('MyCode')} />
         </View>
 
-        <Heading action="See all" onAction={() => navigation.navigate('Recipient')}>
-          People and shops
+        <Heading action={t('See all')} onAction={() => navigation.navigate('Recipient')}>
+          {t('People and shops')}
         </Heading>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.people}>
           <Press
             onPress={() => navigation.navigate('Recipient')}
-            accessibilityLabel="Pay someone new"
+            accessibilityLabel={t('Pay someone new')}
             style={styles.person}
           >
             <View style={[styles.add, { backgroundColor: theme.surface, borderColor: theme.rule }]}>
               <Icon name="plus" color={theme.ink} size={26} />
             </View>
             <Text variant="small" maxFontSizeMultiplier={1.3}>
-              New
+              {t('New')}
             </Text>
           </Press>
           {payees.isPending
@@ -82,7 +88,7 @@ export function Home({ navigation }: TabScreen<'Home'>) {
             <Press
               key={payee.vpa}
               onPress={() => navigation.navigate('Amount', { payee })}
-              accessibilityLabel={`Pay ${payee.verifiedName}`}
+              accessibilityLabel={t('Pay {name}', { name: payee.verifiedName })}
               style={styles.person}
             >
               <Avatar id={payee.vpa} name={payee.verifiedName} size={FACE} />
@@ -93,13 +99,16 @@ export function Home({ navigation }: TabScreen<'Home'>) {
           ))}
         </ScrollView>
 
-        <Heading action={payments.length > 0 ? 'See all' : undefined} onAction={() => navigation.navigate('Activity')}>
-          Recent payments
+        <Heading
+          action={payments.length > 0 ? t('See all') : undefined}
+          onAction={() => navigation.navigate('Activity')}
+        >
+          {t('Recent payments')}
         </Heading>
         {recent.isPending ? <Skeleton rows={4} /> : null}
         {recent.isError && !recent.data ? <Failure error={recent.error} onRetry={() => void recent.refetch()} /> : null}
         {recent.data && payments.length === 0 ? (
-          <Empty title="Nothing here yet" body="Scan a test code to make your first payment." />
+          <Empty title={t('Nothing here yet')} body={t('Scan a test code to make your first payment.')} />
         ) : null}
         <Group>
           {payments.map((payment) => (
@@ -110,13 +119,13 @@ export function Home({ navigation }: TabScreen<'Home'>) {
       <ApprovalSheet
         visible={balance.asking}
         onClose={balance.cancel}
-        title="Check your balance"
+        title={t('Check your balance')}
         summary={
           <Text muted>
-            {account ? `${account.bankName} ${account.maskedNumber}. It hides again after 30 seconds.` : ''}
+            {account ? `${account.bankName} ${account.maskedNumber}. ${t('It hides again after 30 seconds.')}` : ''}
           </Text>
         }
-        approveLabel="Approve and show balance"
+        approveLabel={t('Approve and show balance')}
         busy={balance.busy}
         onApprove={balance.approve}
       />

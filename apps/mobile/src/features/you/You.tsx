@@ -8,21 +8,22 @@ import { Group, Row } from '@/ui/Bits';
 import { Page } from '@/ui/Page';
 import { Avatar } from '@/ui/Seal';
 import { Confirm } from '@/ui/Sheet';
+import { t } from '@/i18n';
 
 export function You({ navigation }: TabScreen<'You'>) {
   const { profile, signOut } = useSession();
-  const { appearance, appLock } = usePreferences();
+  const { appLock } = usePreferences();
   const [leaving, setLeaving] = useState(false);
   if (!profile) return null;
 
   return (
-    <Page title="You" back="none">
+    <Page title={t('You')} back="none">
       <Group>
         <Row
           leading={<Avatar id={profile.phone} name={profile.name} size={56} />}
           title={profile.name}
           detail={`+91 ${profile.phone.slice(0, 5)} ${profile.phone.slice(5)}`}
-          label={`${profile.name}. Edit your name`}
+          label={t('{name}. Edit your name', { name: profile.name })}
           chevron
           onPress={() => navigation.navigate('EditName')}
         />
@@ -31,30 +32,30 @@ export function You({ navigation }: TabScreen<'You'>) {
         <Group>
           <Row
             icon="lock"
-            title="Security"
-            detail={appLock ? 'App lock is on' : 'App lock is off'}
+            title={t('Security')}
+            detail={appLock ? t('App lock is on') : t('App lock is off')}
             chevron
             onPress={() => navigation.navigate('Security')}
           />
           <Row
             icon="contrast"
-            title="Look and feel"
-            detail={{ system: 'Theme, sounds and vibration', light: 'Light theme', dark: 'Dark theme' }[appearance]}
+            title={t('Look and feel')}
+            detail={t('Language, theme and sounds')}
             chevron
             onPress={() => navigation.navigate('Appearance')}
           />
           <Row
             icon="help"
-            title="Help"
-            detail="Pending payments and refunds"
+            title={t('Help')}
+            detail={t('Pending payments and refunds')}
             chevron
             onPress={() => navigation.navigate('Help')}
           />
           {simulator ? (
             <Row
               icon="flask"
-              title="Test bench"
-              detail="Sample codes and offline mode"
+              title={t('Test bench')}
+              detail={t('Sample codes and offline mode')}
               chevron
               onPress={() => navigation.navigate('TestBench')}
             />
@@ -63,18 +64,18 @@ export function You({ navigation }: TabScreen<'You'>) {
       </View>
       <View style={styles.group}>
         <Group>
-          <Row icon="exit" title="Sign out" danger onPress={() => setLeaving(true)} />
+          <Row icon="exit" title={t('Sign out')} danger onPress={() => setLeaving(true)} />
         </Group>
       </View>
       <Confirm
         visible={leaving}
         onClose={() => setLeaving(false)}
-        title="Sign out of Rupeza?"
-        body="You’ll verify your number and this phone again when you come back."
-        action="Sign out"
+        title={t('Sign out of Rupeza?')}
+        body={t('You’ll verify your number and this phone again when you come back.')}
+        action={t('Sign out')}
         danger
         onConfirm={() => void signOut()}
-        cancel="Stay signed in"
+        cancel={t('Stay signed in')}
       />
     </Page>
   );

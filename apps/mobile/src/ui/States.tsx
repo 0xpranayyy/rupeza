@@ -14,6 +14,7 @@ import { Cell, INSET } from './Bits';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { t } from '@/i18n';
 
 interface EmptyProps {
   icon?: IconName;
@@ -37,7 +38,7 @@ export function Empty({ icon = 'activity', title, body, action, onAction }: Empt
 
 export function Failure({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { title, body } = describeError(error);
-  return <Empty icon="offline" title={title} body={body} action="Try again" onAction={onRetry} />;
+  return <Empty icon="offline" title={title} body={body} action={t('Try again')} onAction={onRetry} />;
 }
 
 export function Skeleton({ rows = 4 }: { rows?: number }) {
@@ -49,7 +50,7 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
   }, [pulse, still]);
   const animated = useAnimatedStyle(() => ({ opacity: pulse.value }));
   return (
-    <Animated.View style={animated} accessible accessibilityLabel="Loading" accessibilityState={{ busy: true }}>
+    <Animated.View style={animated} accessible accessibilityLabel={t('Loading')} accessibilityState={{ busy: true }}>
       {Array.from({ length: rows }, (_, index) => (
         <Cell key={index} first={index === 0} last={index === rows - 1}>
           <View style={styles.row}>

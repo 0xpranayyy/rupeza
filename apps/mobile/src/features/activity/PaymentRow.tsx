@@ -1,12 +1,13 @@
-import { formatPaise, isInFlight, speakPaise, type Payment } from '@rupeza/core';
+import { formatPaise, isInFlight, type Payment } from '@rupeza/core';
 import { memo } from 'react';
 import { StyleSheet } from 'react-native';
-import { STATUS_LABEL } from '@/data/copy';
+import { statusLabel } from '@/data/copy';
 import { formatMoment, formatTime } from '@/data/time';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Row } from '@/ui/Bits';
 import { Avatar } from '@/ui/Seal';
 import { Text } from '@/ui/Text';
+import { speak, t } from '@/i18n';
 
 export const PaymentRow = memo(function PaymentRow({
   payment,
@@ -25,7 +26,7 @@ export const PaymentRow = memo(function PaymentRow({
     ? payment.note
       ? `${when}, ${payment.note}`
       : when
-    : `${STATUS_LABEL[payment.status]}, ${when}`;
+    : `${statusLabel(payment.status)}, ${when}`;
   const moved = settled || isInFlight(payment.status);
   return (
     <Row
@@ -33,7 +34,7 @@ export const PaymentRow = memo(function PaymentRow({
       title={payment.counterparty.name}
       detail={detail}
       even
-      label={`${received ? 'Received from' : 'Paid'} ${payment.counterparty.name}, ${speakPaise(payment.amount)}, ${STATUS_LABEL[payment.status]}, ${when}`}
+      label={`${t(received ? 'Received from {name}' : 'Paid {name}', { name: payment.counterparty.name })}, ${speak(payment.amount)}, ${statusLabel(payment.status)}, ${when}`}
       onPress={() => onOpen(payment.id)}
       trailing={
         <Text
