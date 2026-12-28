@@ -20,6 +20,15 @@ export interface GatewayPayment {
   amount: Paise;
 }
 
+/** One line of the bank's own account of a day: money that left, or came back. */
+export interface BankRecord {
+  paymentId: string;
+  kind: 'PAID' | 'RETURNED';
+  amount: Paise;
+  reference: string;
+  at: number;
+}
+
 /**
  * The one seam between Rupeza and whoever moves the money. A licensed
  * implementation holds its signing keys behind this interface, on the server.
@@ -28,20 +37,25 @@ export interface PspGateway {
   submit(payment: GatewayPayment, signal: AbortSignal): Promise<GatewayReply>;
   status(paymentId: string, signal: AbortSignal): Promise<GatewayReply>;
   resolvePayee(vpa: string): Promise<{ name: string } | null>;
+  /** Everything the bank moved between two moments. It must fail rather than return part of the list. */
+  records(from: number, to: number, signal: AbortSignal): Promise<readonly BankRecord[]>;
 }
 
+const reference = (id: string) => `SIM-${id.slice(0, 8).toUpperCase()}`;
 const SIMULATED_FUNDS = paise(50_000_00);
 
 /** Answers from the shared scenario table. Submitting the same payment twice returns the first answer. */
 export class SimulatedGateway implements PspGateway {
-  private readonly seen = new Map<string, { payment: GatewayPayment; replies: number; short: boolean }>();
+  private readonly seen = new Map<string, { payment: GatewayPayment; replies: number; short: boolean; at: number }>();
   submissions = 0;
+
+  constructor(private readonly now: () => number = Date.now) {}
 
   async submit(payment: GatewayPayment, signal: AbortSignal): Promise<GatewayReply> {
     const known = this.seen.get(payment.id);
     if (known) return this.reply(payment.id, known, false);
     this.submissions++;
-    const entry = { payment, replies: 0, short: payment.amount > SIMULATED_FUNDS };
+    const entry = { payment, replies: 0, short: payment.amount > SIMULATED_FUNDS, at: this.now() };
     this.seen.set(payment.id, entry);
     if (!entry.short && SCENARIOS[this.scenario(payment)].throwsTimeout) {
       entry.replies++;
@@ -67,6 +81,17 @@ export class SimulatedGateway implements PspGateway {
     return payee ? { name: payee.name } : null;
   }
 
+  /** How each payment truly ended, which is what a bank's file would show whether or not anyone asked. */
+  async records(from: number, to: number): Promise<readonly BankRecord[]> {
+    return [...this.seen.values()].flatMap(({ payment, short, at }) => {
+      const end = short ? undefined : SCENARIOS[this.scenario(payment)].steps.at(-1)?.status;
+      if (at < from || at >= to || (end !== 'SUCCESS' && end !== 'REVERSED')) return [];
+      const line = { paymentId: payment.id, amount: payment.amount, reference: reference(payment.id), at };
+      const paid: BankRecord = { ...line, kind: 'PAID' };
+      return end === 'SUCCESS' ? [paid] : [paid, { ...line, kind: 'RETURNED' }];
+    });
+  }
+
   private scenario(payment: GatewayPayment) {
     return findTestPayee(payment.payeeVpa)?.scenario ?? 'FAILED';
   }
@@ -81,7 +106,7 @@ export class SimulatedGateway implements PspGateway {
     return {
       status: step.status as GatewayReply['status'],
       reason: step.reason,
-      bankReference: `SIM-${id.slice(0, 8).toUpperCase()}`,
+      bankReference: reference(id),
     };
   }
 }

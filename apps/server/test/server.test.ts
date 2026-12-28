@@ -74,7 +74,7 @@ describe('server', () => {
 
   beforeEach(async () => {
     time = Date.UTC(2026, 0, 15);
-    gateway = new SimulatedGateway();
+    gateway = new SimulatedGateway(() => time);
     db = openDb(':memory:');
     built = buildApp({
       db,

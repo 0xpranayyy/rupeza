@@ -13,6 +13,7 @@ import {
 import { atomically, type Db } from './db';
 import { ApiError } from './errors';
 import type { GatewayReply, PspGateway } from './gateway';
+import type { Ledger } from './ledger';
 
 const DUPLICATE_WINDOW = 2 * 60_000;
 const INTENT_LIFETIME = 10 * 60_000;
@@ -53,7 +54,7 @@ export interface CreatePayment {
   allowDuplicate?: boolean;
 }
 
-type Source = 'client' | 'gateway' | 'webhook' | 'reconciler';
+type Source = 'client' | 'gateway' | 'webhook' | 'reconciler' | 'matching';
 
 export class PaymentService {
   constructor(
@@ -61,6 +62,7 @@ export class PaymentService {
     private readonly gateway: PspGateway,
     private readonly now: () => number,
     private readonly gatewayTimeout: number,
+    private readonly ledger: Ledger,
   ) {}
 
   /** Creates an intent. Nothing is sent to the gateway until `authorize`. */
@@ -233,7 +235,8 @@ export class PaymentService {
     });
   }
 
-  private flag(id: string) {
+  /** Marks a payment for a person to look at. */
+  flag(id: string) {
     this.db.prepare('UPDATE payments SET needs_attention = 1 WHERE id = ?').run(id);
   }
 
@@ -255,23 +258,34 @@ export class PaymentService {
   }
 
   private apply(id: string, reply: GatewayReply, source: Source): PaymentRow {
-    return atomically(this.db, () => {
-      const current = this.row(id)!;
-      if (!canTransition(current.status, reply.status)) {
-        // The bank contradicts a closed payment. Never rewrite it quietly, and never ignore it.
-        if (!isInFlight(reply.status) && reply.status !== current.status && current.status !== 'REVERSED')
-          this.flag(id);
-        return this.row(id)!;
-      }
-      const now = this.now();
-      this.db
-        .prepare(
-          'UPDATE payments SET status = ?, reason = ?, bank_reference = coalesce(bank_reference, ?), updated_at = ?, next_check_at = NULL WHERE id = ?',
-        )
-        .run(reply.status, reply.reason ?? null, reply.bankReference ?? null, now, id);
-      this.record(id, reply.status, source, now);
+    return atomically(this.db, () => this.applyWithin(id, reply, source));
+  }
+
+  /** For daily matching, which already holds the transaction. */
+  learn(id: string, reply: GatewayReply): PaymentRow {
+    return this.applyWithin(id, reply, 'matching');
+  }
+
+  find(id: string): PaymentRow | undefined {
+    return this.row(id);
+  }
+
+  private applyWithin(id: string, reply: GatewayReply, source: Source): PaymentRow {
+    const current = this.row(id)!;
+    if (!canTransition(current.status, reply.status)) {
+      // The bank contradicts a closed payment. Never rewrite it quietly, and never ignore it.
+      if (!isInFlight(reply.status) && reply.status !== current.status && current.status !== 'REVERSED') this.flag(id);
       return this.row(id)!;
-    });
+    }
+    const now = this.now();
+    this.db
+      .prepare(
+        'UPDATE payments SET status = ?, reason = ?, bank_reference = coalesce(bank_reference, ?), updated_at = ?, next_check_at = NULL WHERE id = ?',
+      )
+      .run(reply.status, reply.reason ?? null, reply.bankReference ?? null, now, id);
+    this.record(id, reply.status, source, now);
+    this.ledger.settle(current, reply.status);
+    return this.row(id)!;
   }
 
   private findReplay(userId: string, key: string, fingerprint: string): PaymentRow | undefined {

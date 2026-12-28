@@ -7,7 +7,7 @@ const RECONCILE_EVERY = 15_000;
 
 const config = loadConfig(process.env);
 const db = openDb(config.DATABASE_PATH);
-const { app, payments } = buildApp({
+const { app, payments, matching } = buildApp({
   db,
   gateway: new SimulatedGateway(),
   webhookSecret: config.WEBHOOK_SECRET,
@@ -21,6 +21,11 @@ const timer = setInterval(async () => {
   try {
     const result = await payments.reconcile();
     if (result.checked || result.expired) app.log.info(result, 'reconciled');
+    for (const run of await matching.catchUp()) {
+      // Errors are what the alerting watches. Kinds and counts only: no names, UPI IDs or amounts.
+      if (run.result === 'matched') app.log.info(run, 'day matched with the bank');
+      else app.log.error(run, run.result === 'failed' ? 'bank records unavailable' : 'differences with the bank');
+    }
   } catch (error) {
     app.log.error({ name: (error as Error).name }, 'reconcile failed');
   } finally {

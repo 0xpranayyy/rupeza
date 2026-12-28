@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Added Hindi across the whole app: every screen, error, receipt, date, amount in words and screen-reader label. It
+  follows the phone's language, and can be changed on the first screen or in Look and feel. A native speaker has not
+  reviewed it yet.
+- Hindi uses Anek Devanagari, the sibling of the app's English typeface. Notes written in Hindi use it in either language.
+- "On Tuesday" style reminders on the amount screen now read "Last paid: ₹250, Tuesday".
+- The Activity filter for money you sent now says "Sent" instead of "Paid".
+- Fixed amounts being cut off on the pay screen when the phone is set to very large text.
+- Added a ledger on the server. Each movement of money is one entry with both its sides. Entries cannot be changed or
+  deleted, and a correction is a new entry with a reason and two people's names.
+- Added daily matching: each finished day is compared with the bank's own records. Payments still open are settled from
+  them, and any difference is flagged for a person. If the bank does not answer, the day waits and is never skipped.
+- The amount, payee and account of a payment can no longer be changed in the database after it is made.
+
 ## 0.3.0 (27 December 2026)
 
 - Rebuilt every screen in the Mint design, light and dark: fine engraved seals like the patterns on banknotes, grouped

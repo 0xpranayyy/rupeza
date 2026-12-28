@@ -6,6 +6,8 @@ import { AuthService } from './auth';
 import type { Db } from './db';
 import { ApiError } from './errors';
 import type { PspGateway } from './gateway';
+import { Ledger } from './ledger';
+import { DailyMatching } from './matching';
 import { PaymentService, type PaymentRow } from './payments';
 import { verifyWebhook } from './webhook';
 
@@ -38,7 +40,9 @@ const webhookBody = z.object({ eventId: z.string().min(1).max(100), paymentId: z
 export function buildApp(options: AppOptions) {
   const now = options.now ?? Date.now;
   const auth = new AuthService(options.db, now);
-  const payments = new PaymentService(options.db, options.gateway, now, options.gatewayTimeout ?? 8_000);
+  const ledger = new Ledger(options.db, now);
+  const payments = new PaymentService(options.db, options.gateway, now, options.gatewayTimeout ?? 8_000, ledger);
+  const matching = new DailyMatching(options.db, options.gateway, payments, ledger, now);
 
   const app = Fastify({
     bodyLimit: 16 * 1024,
@@ -175,5 +179,5 @@ export function buildApp(options: AppOptions) {
     });
   });
 
-  return { app, payments };
+  return { app, payments, ledger, matching };
 }

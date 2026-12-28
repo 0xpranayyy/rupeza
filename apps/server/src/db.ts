@@ -8,6 +8,8 @@ export function openDb(path: string): Db {
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
     PRAGMA busy_timeout = 3000;
+    -- Without this, INSERT OR REPLACE deletes a row without waking the triggers that forbid it.
+    PRAGMA recursive_triggers = ON;
 
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY, phone TEXT NOT NULL UNIQUE, name TEXT NOT NULL
@@ -53,6 +55,59 @@ export function openDb(path: string): Db {
       BEGIN SELECT RAISE(ABORT, 'payment history cannot be deleted'); END;
     CREATE TRIGGER IF NOT EXISTS payments_kept BEFORE DELETE ON payments
       BEGIN SELECT RAISE(ABORT, 'payments cannot be deleted'); END;
+
+    -- Who is paid, how much and from where is settled when a payment is made.
+    CREATE TRIGGER IF NOT EXISTS payments_fixed
+      BEFORE UPDATE OF id, user_id, idempotency_key, fingerprint, payee_vpa, payee_name, amount, account_id, created_at ON payments
+      BEGIN SELECT RAISE(ABORT, 'the terms of a payment cannot be changed'); END;
+
+    -- Each row is one movement with both its sides, so the ledger cannot be out of balance.
+    CREATE TABLE IF NOT EXISTS ledger_entries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, payment_id TEXT NOT NULL REFERENCES payments (id),
+      kind TEXT NOT NULL CHECK (kind IN ('payment', 'refund', 'correction')),
+      from_account TEXT NOT NULL, to_account TEXT NOT NULL CHECK (to_account != from_account),
+      amount INTEGER NOT NULL CHECK (amount > 0),
+      corrects INTEGER UNIQUE REFERENCES ledger_entries (id),
+      reason TEXT, made_by TEXT, approved_by TEXT, at INTEGER NOT NULL,
+      -- A correction needs a reason and two different people.
+      CHECK ((kind = 'correction') = (reason IS NOT NULL AND made_by IS NOT NULL AND approved_by IS NOT NULL)),
+      CHECK (kind != 'correction' OR (length(reason) > 0 AND made_by != approved_by))
+    ) STRICT;
+    CREATE UNIQUE INDEX IF NOT EXISTS ledger_once ON ledger_entries (payment_id, kind) WHERE kind != 'correction';
+    CREATE INDEX IF NOT EXISTS ledger_payment ON ledger_entries (payment_id);
+    CREATE INDEX IF NOT EXISTS ledger_at ON ledger_entries (at);
+    CREATE TRIGGER IF NOT EXISTS ledger_entries_fixed BEFORE UPDATE ON ledger_entries
+      BEGIN SELECT RAISE(ABORT, 'ledger entries cannot be changed'); END;
+    CREATE TRIGGER IF NOT EXISTS ledger_entries_kept BEFORE DELETE ON ledger_entries
+      BEGIN SELECT RAISE(ABORT, 'ledger entries cannot be deleted'); END;
+
+    -- What the bank's daily records said, kept as received.
+    CREATE TABLE IF NOT EXISTS bank_records (
+      payment_id TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('PAID', 'RETURNED')),
+      amount INTEGER NOT NULL, reference TEXT NOT NULL, at INTEGER NOT NULL,
+      UNIQUE (payment_id, kind, reference, amount)
+    ) STRICT;
+    CREATE TRIGGER IF NOT EXISTS bank_records_fixed BEFORE UPDATE ON bank_records
+      BEGIN SELECT RAISE(ABORT, 'bank records cannot be changed'); END;
+    CREATE TRIGGER IF NOT EXISTS bank_records_kept BEFORE DELETE ON bank_records
+      BEGIN SELECT RAISE(ABORT, 'bank records cannot be deleted'); END;
+
+    CREATE TABLE IF NOT EXISTS matching_runs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, result TEXT NOT NULL,
+      bank_records INTEGER NOT NULL, settled INTEGER NOT NULL, differences INTEGER NOT NULL, at INTEGER NOT NULL
+    ) STRICT;
+    CREATE TRIGGER IF NOT EXISTS matching_runs_fixed BEFORE UPDATE ON matching_runs
+      BEGIN SELECT RAISE(ABORT, 'matching runs cannot be changed'); END;
+    CREATE TRIGGER IF NOT EXISTS matching_runs_kept BEFORE DELETE ON matching_runs
+      BEGIN SELECT RAISE(ABORT, 'matching runs cannot be deleted'); END;
+
+    CREATE TABLE IF NOT EXISTS differences (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, payment_id TEXT NOT NULL, kind TEXT NOT NULL, day TEXT NOT NULL,
+      found_at INTEGER NOT NULL, resolved_at INTEGER, resolved_by TEXT, resolution TEXT
+    ) STRICT;
+    CREATE UNIQUE INDEX IF NOT EXISTS differences_open ON differences (payment_id, kind) WHERE resolved_at IS NULL;
+    CREATE TRIGGER IF NOT EXISTS differences_kept BEFORE DELETE ON differences
+      BEGIN SELECT RAISE(ABORT, 'differences cannot be deleted'); END;
 
     CREATE TABLE IF NOT EXISTS webhook_events (
       id TEXT PRIMARY KEY, payment_id TEXT NOT NULL, received_at INTEGER NOT NULL

@@ -2,6 +2,31 @@
 
 Newest first. Each entry says what we chose and why, in a few lines.
 
+## 28 December 2026: the ledger records movements, and people correct it
+
+Rupeza never holds money, so the ledger is a record of what banks told us, not a set of balances. One row is one movement
+with a from and a to, so it cannot be out of balance. Open and failed payments write nothing. Rows cannot be changed or
+deleted. A correction is a new row that needs a reason and two different names.
+
+Every finished Indian day is compared with the bank's own list. That list may close a payment that was still open, because
+it is the bank's answer. Anything that contradicts what we recorded becomes a difference for a person, and is never fixed
+automatically. A bank that does not answer is a failed run, not an empty day.
+
+Not done: what the person sees when a payment we showed as failed turns out to be paid, a screen for staff to handle
+differences, and an alert that reaches someone's phone. The format, timing and delivery of the bank's list must come from
+the bank. `PspGateway.records` is our guess at the least we need. Corrections name two people, but nothing proves who they
+are until staff sign-in exists.
+
+## 28 December 2026: English in the code is the key to every translation
+
+`t('Pay again')` looks up the Hindi in `src/i18n/hi.ts`. Screens stay readable, there are no invented key names, and a
+phrase without Hindi does not compile. Tests check that names and amounts keep their places, and that nothing unused is
+left behind. Another language is one more file, its number words and its dates. Names of people and banks are not translated.
+
+The Hindi is everyday speech with the words people already use, such as पेमेंट and बैलेंस, and digits stay 1, 2, 3. It was
+not written by a native speaker and needs one's review before release. The camera and Face ID questions on iPhone are
+still in English.
+
 ## 27 December 2026: the design is Mint, replacing Line
 
 Line was built and turned down: too plain, with no colour or depth. Mint draws on the engraving on banknotes. Every person

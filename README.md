@@ -86,6 +86,12 @@ packages/core    Shared rules: money, UPI IDs, QR parsing, payment states, provi
   cannot change, except success → reversed.
 - **A timeout is never shown as a failure.** It stays pending until a status check answers.
 
+### Languages
+
+English is written in the screens, as `t('Pay again')`. Hindi lives in `apps/mobile/src/i18n/hi.ts`. A phrase without
+Hindi fails the type check. To add a language, add a file like it, its name in `i18n/index.ts`, its number words in
+`packages/core/src/money.ts` and its dates in `apps/mobile/src/data/time.ts`.
+
 ### Backend
 
 | Concern        | Approach                                                                                              |
@@ -95,6 +101,8 @@ packages/core    Shared rules: money, UPI IDs, QR parsing, payment states, provi
 | Truth          | Status comes from the gateway. Neither the app nor a webhook can set it                               |
 | Webhooks       | HMAC over timestamp and body, constant-time compare, replay window. A valid one only triggers a check |
 | Timeouts       | Unresolved payments are rechecked with backoff, then flagged `needs_attention` for a person           |
+| Ledger         | One row per movement, added only. Corrections need a reason and two names (`ledger.ts`)               |
+| Daily matching | Each Indian day is compared with the bank's records. Differences wait for a person (`matching.ts`)    |
 | Logs           | No phone numbers, tokens, UPI IDs or request bodies                                                   |
 
 ### Security
