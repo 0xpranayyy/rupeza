@@ -5,6 +5,8 @@ import SwiftUI
 enum Place: Hashable {
     case activity, you
     case payment(Payment.ID)
+    case spending(Month)
+    case kind(SpendingKind, Month)
 }
 
 struct Home: View {
@@ -20,6 +22,8 @@ struct Home: View {
                     case .activity: Activity(path: $path)
                     case .you: You()
                     case .payment(let id): PaymentDetail(id: id, paying: $paying)
+                    case .spending(let month): SpendingScreen(month: month, path: $path)
+                    case .kind(let kind, let month): KindScreen(kind: kind, month: month)
                     }
                 }
         }
@@ -47,6 +51,7 @@ private struct HomeScreen: View {
                 }
                 people
                 comingBack
+                SpendingLine(path: $path)
                 Recent(path: $path)
             }
             .padding(.horizontal, Metrics.gutter)

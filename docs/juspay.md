@@ -97,4 +97,5 @@ Questions to send Juspay:
 8. Which daily limits apply to payments, balance checks and account searches, after a new phone or SIM, and by category?
    Does the SDK or the bank enforce them, and which error says a limit was reached?
 9. Are we told about money people receive, with the sender's UPI ID and amount, and how soon? Bill splitting needs it.
-10. What do the sandbox, integration support, QA and production cost, and how long does each usually take?
+10. Does each payment carry the merchant category code, so spending can be sorted by kind of shop?
+11. What do the sandbox, integration support, QA and production cost, and how long does each usually take?

@@ -162,9 +162,9 @@ final class SplitTests: XCTestCase {
     func testSplitsAreKeptApartForEachPerson() throws {
         let store = MemoryStore()
         let split = split(900_00, among: ["tara"])
-        try SplitBook(store: store).save([split], of: "aarohi@rupezatest")
-        XCTAssertEqual(SplitBook(store: store).splits(of: "aarohi@rupezatest"), [split])
-        XCTAssertEqual(SplitBook(store: store).splits(of: "kabir@rupezatest"), [])
+        try Notebook<[Split]>(store: store).save([split], of: "aarohi@rupezatest")
+        XCTAssertEqual(Notebook<[Split]>(store: store).note(of: "aarohi@rupezatest"), [split])
+        XCTAssertNil(Notebook<[Split]>(store: store).note(of: "kabir@rupezatest"))
     }
 
     func testTheSimulatorCanPayYouBack() async throws {

@@ -20,7 +20,10 @@ final class Session {
     private(set) var allowance: Allowance?
     /// Newest first. Kept on this phone only.
     private(set) var splits: [Split] = []
-    private let book = SplitBook(store: FileStore(name: "splits.json"))
+    private let book = Notebook<[Split]>(store: FileStore(name: "splits.json"))
+    /// Shops someone put under another kind of spending. Kept on this phone only.
+    private(set) var moves: Spending.Moves = [:]
+    private let moved = Notebook<Spending.Moves>(store: FileStore(name: "kinds.json"))
     /// Why the last load failed. What was loaded before it stays on screen.
     private(set) var problem: UPIError?
 
@@ -42,6 +45,7 @@ final class Session {
             await pretendOffline(false)
             try? await simulator.reset()
             try? book.clear()
+            try? moved.clear()
             forget()
         }
     #else
@@ -78,6 +82,23 @@ final class Session {
             problem = UPIError(error)
         }
         settleSplits()
+        if let profile { moves = moved.note(of: profile.upiID) ?? [:] }
+    }
+
+    // MARK: Spending
+
+    /// Nil until the history has loaded.
+    func spending(in month: Month) -> Spending? {
+        history.map { Spending(in: month, history: $0, splits: splits, moves: moves) }
+    }
+
+    /// Throws when the phone couldn't save it, and then nothing has changed.
+    func move(_ payee: Payee, to kind: SpendingKind) throws {
+        guard let profile else { return }
+        var new = moves
+        new[payee.upiID] = kind
+        try moved.save(new, of: profile.upiID)
+        moves = new
     }
 
     // MARK: Splits
@@ -99,7 +120,7 @@ final class Session {
     /// Finds shares that have arrived since. Worked out again each time, so failing to save it loses nothing.
     private func settleSplits() {
         guard let profile else { return }
-        let saved = book.splits(of: profile.upiID)
+        let saved = book.note(of: profile.upiID) ?? []
         splits = Split.settle(saved, with: history ?? [])
         if splits != saved { try? book.save(splits, of: profile.upiID) }
     }
@@ -116,6 +137,7 @@ final class Session {
         history = nil
         allowance = nil
         splits = []
+        moves = [:]
         problem = nil
     }
 

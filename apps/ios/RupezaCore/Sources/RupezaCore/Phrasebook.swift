@@ -35,6 +35,12 @@ public struct Phrasebook: Sendable {
         Tongue.english: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(separator: " "),
         .hindi: "जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर".split(separator: " "),
     ]
+    private static let wholeMonths = [
+        Tongue.english:
+            "January February March April May June July August September October November December".split(
+                separator: " "),
+        .hindi: months[.hindi]!,
+    ]
     private static let days = [
         Tongue.english: "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(separator: " "),
         .hindi: "रविवार सोमवार मंगलवार बुधवार गुरुवार शुक्रवार शनिवार".split(separator: " "),
@@ -54,6 +60,18 @@ public struct Phrasebook: Sendable {
     private func date(_ date: Date, year: Bool) -> String {
         let parts = Self.calendar.dateComponents([.day, .month, .year], from: date)
         return "\(parts.day!) \(Self.months[tongue]![parts.month! - 1])" + (year ? " \(parts.year!)" : "")
+    }
+
+    /// "December", with its year once that could be more than one.
+    public func month(_ month: Month, now: Month = Month(of: Date())) -> String {
+        let name = String(Self.wholeMonths[tongue]![month.number - 1])
+        let ago = (now.year - month.year) * 12 + now.number - month.number
+        return (0..<12).contains(ago) ? name : "\(name) \(month.year)"
+    }
+
+    /// "14 December"
+    public func day(_ day: Int, of month: Month) -> String {
+        "\(day) \(Self.wholeMonths[tongue]![month.number - 1])"
     }
 
     public func day(_ date: Date, now: Date = Date()) -> String {

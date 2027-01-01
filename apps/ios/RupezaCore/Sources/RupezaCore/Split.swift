@@ -221,29 +221,12 @@ public struct Split: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
-extension Sequence<Split.Part> {
-    public var sum: Paise { reduce(.zero) { $0 + $1.amount } }
+extension Sequence<Paise> {
+    var sum: Paise { reduce(.zero, +) }
 }
 
-/// Keeps splits on this phone, apart for each person who signs in.
-public struct SplitBook: Sendable {
-    private let store: any Store
-
-    public init(store: any Store) { self.store = store }
-
-    private func all() -> [String: [Split]] {
-        store.read().flatMap { try? JSONDecoder().decode([String: [Split]].self, from: $0) } ?? [:]
-    }
-
-    public func splits(of owner: String) -> [Split] { all()[owner] ?? [] }
-
-    public func save(_ splits: [Split], of owner: String) throws {
-        var all = all()
-        all[owner] = splits
-        try store.write(JSONEncoder().encode(all))
-    }
-
-    public func clear() throws { try store.clear() }
+extension Sequence<Split.Part> {
+    public var sum: Paise { reduce(.zero) { $0 + $1.amount } }
 }
 
 // MARK: Asking

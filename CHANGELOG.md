@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a spending screen to the iPhone app. This month rises as a wave with last month dotted behind it; slide along it
+  to compare any day. Home and Activity lead to it.
+- Shops are sorted into kinds such as groceries and eating out. Move a shop once and it stays moved.
+- Money sent to people is shown but not counted as spending, and what friends pay back from a split is taken off.
+- Test mode now starts with about three months of made-up payments, so there is something to compare.
 - The light in the iPhone app now follows the time of day: soft at dawn, marigold by day, deep at dusk and plum at
   night. It goes by the phone's clock and fades over an hour. Green, blue and grey answers look the same at any hour.
 - Added splitting a bill to the iPhone app. Each person is a band as tall as their share; drag an edge to change it, or

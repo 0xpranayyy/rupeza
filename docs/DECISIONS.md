@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what we chose and why, in a few lines.
 
+## 1 January 2027: what counts as spending
+
+- **Only money that left and stayed gone.** Pending, failed and returned payments don't count, and neither does the part
+  of a split that friends have paid back.
+- **Money sent to people is shown apart.** It may be rent, a loan or a gift, and the app can't know. Someone who takes
+  money for their shop as a person can be moved to a kind, and then it counts.
+- **Months are compared day for day** while one is still going, and only when the history reaches back past the start of
+  the month before. A month joined halfway would make the next one look dear.
+- **Everything is worked out on the phone** from payments already there. Nothing about habits is sent anywhere. Where
+  shops were moved to stays on this phone, out of backups.
+- **Kinds are a guess** from the test shops' own labels. Real payments need the merchant codes the bank partner sends.
+
 ## 1 January 2027: the brand colour follows the time of day
 
 Chosen over a colour people pick and a colour for each payee, because it is always warm and so always looks like Rupeza.

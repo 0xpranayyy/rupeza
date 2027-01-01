@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MemoryStore, MockUpiProvider, TEST_CODE, paise, type BindingStep, type PaymentRequest } from '../src';
+import { SEED_HISTORY } from '../src/simulation/fixtures';
 
 const SAFFRON = 'acc-saffron-4821';
 const OPENING = 48_250_00;
@@ -132,12 +133,16 @@ describe('MockUpiProvider', () => {
     ]);
     const first = await provider.listTransactions({ limit: 10 });
     const second = await provider.listTransactions({ limit: 10, cursor: first.nextCursor });
-    expect([first.items.length, second.items.length, second.nextCursor]).toEqual([10, 5, undefined]);
+    expect([first.items.length, second.items.length]).toEqual([10, 10]);
+    const rest = await provider.listTransactions({ limit: 100, cursor: second.nextCursor });
+    expect([rest.items.length, rest.nextCursor]).toEqual([SEED_HISTORY.length - 20, undefined]);
+    const ids = [...first.items, ...second.items, ...rest.items].map((item) => item.id);
+    expect(new Set(ids).size).toBe(SEED_HISTORY.length);
   });
 
   it('keeps abandoned intents out of history', async () => {
-    await provider.initiatePayment(request('tara', 77));
-    expect((await provider.listTransactions({ search: '77' })).items).toHaveLength(0);
+    await provider.initiatePayment(request('tara', 9317));
+    expect((await provider.listTransactions({ search: '9317' })).items).toHaveLength(0);
   });
 
   it('survives a restart', async () => {

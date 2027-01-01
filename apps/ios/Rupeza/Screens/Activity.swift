@@ -55,6 +55,7 @@ struct Activity: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
                 controls
+                if search.isEmpty && filter == .all { SpendingLine(path: $path) }
                 if let problem = session.problem {
                     Notice(
                         message: t.message(for: problem), action: (t("Try again"), { Task { await session.load() } }))
