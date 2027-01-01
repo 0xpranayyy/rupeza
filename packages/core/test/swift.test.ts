@@ -6,8 +6,7 @@ import { expect, test } from 'vitest';
 import { hi } from '../../../apps/mobile/src/i18n/hi';
 import { hiSamples } from '../../../apps/mobile/src/i18n/hi-samples';
 import { NOTES } from '../../../apps/mobile/src/theme/notes';
-import type {
-  UpiError,
+import {
   canTransition,
   formatPaise,
   isValidVpa,
@@ -23,6 +22,7 @@ import type {
   TEST_QRS,
   toUpiAmount,
   type PaymentStatus,
+  type UpiError,
 } from '../src';
 import { SEED_HISTORY } from '../src/simulation/fixtures';
 
