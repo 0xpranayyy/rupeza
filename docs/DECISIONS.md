@@ -2,6 +2,20 @@
 
 Newest first. Each entry says what we chose and why, in a few lines.
 
+## 1 January 2027: a native iPhone app in SwiftUI, beside the React Native one
+
+Asked for by the owner. SwiftUI gives the iPhone its own rolling digits, springs, sheets and accessibility, which is most
+of what makes an app feel made for it. The cost is real: two iPhone codebases until one is retired, and every change to
+a payment rule made twice. We should pick one before launch.
+
+- **The rules are copied, and held equal by a test.** `packages/core/test/swift.test.ts` writes down what the TypeScript
+  answers for money, codes, statuses and every test payment, and the Swift tests must answer the same. The Hindi is
+  copied the same way.
+- **All money logic is in `RupezaCore`**, which has no screens in it and is tested without a Mac.
+- **The simulator is only in Debug builds.** A Release build has no provider, so it stops and says payments aren't set up.
+- **Paying is one screen that changes**, not several, so the rosette can carry someone from the amount to the result. The
+  idea of one thing staying on screen throughout came from a reference the owner sent. Nothing else was taken from it.
+
 ## 28 December 2026: the design is Note, replacing Mint
 
 Mint still looked like a template: the same white boxes on every screen, and seals that were mostly decoration. In Note,

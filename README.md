@@ -86,6 +86,21 @@ packages/core    Shared rules: money, UPI IDs, QR parsing, payment states, provi
   cannot change, except success → reversed.
 - **A timeout is never shown as a failure.** It stays pending until a status check answers.
 
+### Native iPhone app
+
+`apps/ios` is a separate iPhone app in SwiftUI, for iOS 17 and later. It needs a Mac with Xcode 16 or later:
+
+1. Open `apps/ios/Rupeza.xcodeproj`.
+2. Choose an iPhone simulator and press Run. To run it on your own iPhone, first choose your team under Signing.
+
+It has its own simulator and the same test people and codes as above. A simulator has no camera, so use **Use a test
+code** on the scanner. Payment rules live in `apps/ios/RupezaCore`; `swift test` runs its tests on a Mac or Linux. They
+check Swift against answers written by `packages/core`, so after changing a rule there, run
+`npm test -w @rupeza/core -- -u` and then make the same change in Swift.
+
+It does not have these yet: app lock, help, reporting a problem, editing your name, more than one UPI ID, and removing
+an account.
+
 ### Languages
 
 English is written in the screens, as `t('Pay again')`. Hindi lives in `apps/mobile/src/i18n/hi.ts`. A phrase without

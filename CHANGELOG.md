@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Started a native iPhone app in SwiftUI, in `apps/ios`, in the Note design: sign-up, home, scanning, paying, receipts,
+  activity, accounts and settings, in English and Hindi. It is simulated only. It has not been built in Xcode yet.
+- In the iPhone app one engraved rosette runs through every screen. It turns as you type, spins while money is sent and
+  opens when it arrives. Paying is one continuous screen, so the name and amount never leave it.
+- The iPhone app's payment rules are tested against the same answers as the existing app's.
 - Rebuilt paying in the new Note design: the whole screen takes the colour of the amount, following India's banknotes, and
   changes as you type. The other screens still have the Mint design.
 - The result screen is printed on the same note. Its engraving turns while money is sent and opens out when it is paid.

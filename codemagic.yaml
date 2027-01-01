@@ -74,3 +74,28 @@ workflows:
             CODE_SIGNING_ALLOWED=NO build | tee /tmp/xcodebuild.log | xcbeautify
     artifacts:
       - /tmp/xcodebuild.log
+
+  native-ios:
+    # The SwiftUI app in apps/ios. Started by hand, for the same reason as above.
+    name: Native iPhone app
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Test the payment rules
+        working_directory: apps/ios/RupezaCore
+        script: swift test
+      - name: Build for the simulator
+        working_directory: apps/ios
+        script: |
+          set -o pipefail
+          xcodebuild -project Rupeza.xcodeproj -scheme Rupeza -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tee /tmp/native-ios.log | xcbeautify
+      - name: Zip the simulator app
+        working_directory: apps/ios/build/Build/Products/Debug-iphonesimulator
+        script: zip -qr /tmp/Rupeza-simulator.zip Rupeza.app
+    artifacts:
+      - /tmp/native-ios.log
+      - /tmp/Rupeza-simulator.zip

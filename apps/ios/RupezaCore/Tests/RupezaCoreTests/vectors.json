@@ -1,0 +1,826 @@
+{
+ "amounts": [
+  {
+   "value": 0,
+   "formatted": "₹0",
+   "upi": "0.00",
+   "spoken": "0 rupees",
+   "spokenHindi": "0 रुपये",
+   "spelled": "Zero rupees",
+   "spelledHindi": "शून्य रुपये"
+  },
+  {
+   "value": 1,
+   "formatted": "₹0.01",
+   "upi": "0.01",
+   "spoken": "0 rupees and 1 paise",
+   "spokenHindi": "0 रुपये 1 पैसे",
+   "spelled": "Zero rupees one paise",
+   "spelledHindi": "शून्य रुपये एक पैसा"
+  },
+  {
+   "value": 50,
+   "formatted": "₹0.50",
+   "upi": "0.50",
+   "spoken": "0 rupees and 50 paise",
+   "spokenHindi": "0 रुपये 50 पैसे",
+   "spelled": "Zero rupees fifty paise",
+   "spelledHindi": "शून्य रुपये पचास पैसे"
+  },
+  {
+   "value": 99,
+   "formatted": "₹0.99",
+   "upi": "0.99",
+   "spoken": "0 rupees and 99 paise",
+   "spokenHindi": "0 रुपये 99 पैसे",
+   "spelled": "Zero rupees ninety-nine paise",
+   "spelledHindi": "शून्य रुपये निन्यानवे पैसे"
+  },
+  {
+   "value": 100,
+   "formatted": "₹1",
+   "upi": "1.00",
+   "spoken": "1 rupees",
+   "spokenHindi": "1 रुपया",
+   "spelled": "One rupee",
+   "spelledHindi": "एक रुपया"
+  },
+  {
+   "value": 101,
+   "formatted": "₹1.01",
+   "upi": "1.01",
+   "spoken": "1 rupees and 1 paise",
+   "spokenHindi": "1 रुपया 1 पैसे",
+   "spelled": "One rupee one paise",
+   "spelledHindi": "एक रुपया एक पैसा"
+  },
+  {
+   "value": 1000,
+   "formatted": "₹10",
+   "upi": "10.00",
+   "spoken": "10 rupees",
+   "spokenHindi": "10 रुपये",
+   "spelled": "Ten rupees",
+   "spelledHindi": "दस रुपये"
+  },
+  {
+   "value": 1999,
+   "formatted": "₹19.99",
+   "upi": "19.99",
+   "spoken": "19 rupees and 99 paise",
+   "spokenHindi": "19 रुपये 99 पैसे",
+   "spelled": "Nineteen rupees ninety-nine paise",
+   "spelledHindi": "उन्नीस रुपये निन्यानवे पैसे"
+  },
+  {
+   "value": 2000,
+   "formatted": "₹20",
+   "upi": "20.00",
+   "spoken": "20 rupees",
+   "spokenHindi": "20 रुपये",
+   "spelled": "Twenty rupees",
+   "spelledHindi": "बीस रुपये"
+  },
+  {
+   "value": 4999,
+   "formatted": "₹49.99",
+   "upi": "49.99",
+   "spoken": "49 rupees and 99 paise",
+   "spokenHindi": "49 रुपये 99 पैसे",
+   "spelled": "Forty-nine rupees ninety-nine paise",
+   "spelledHindi": "उनचास रुपये निन्यानवे पैसे"
+  },
+  {
+   "value": 5000,
+   "formatted": "₹50",
+   "upi": "50.00",
+   "spoken": "50 rupees",
+   "spokenHindi": "50 रुपये",
+   "spelled": "Fifty rupees",
+   "spelledHindi": "पचास रुपये"
+  },
+  {
+   "value": 9999,
+   "formatted": "₹99.99",
+   "upi": "99.99",
+   "spoken": "99 rupees and 99 paise",
+   "spokenHindi": "99 रुपये 99 पैसे",
+   "spelled": "Ninety-nine rupees ninety-nine paise",
+   "spelledHindi": "निन्यानवे रुपये निन्यानवे पैसे"
+  },
+  {
+   "value": 10000,
+   "formatted": "₹100",
+   "upi": "100.00",
+   "spoken": "100 rupees",
+   "spokenHindi": "100 रुपये",
+   "spelled": "One hundred rupees",
+   "spelledHindi": "एक सौ रुपये"
+  },
+  {
+   "value": 19999,
+   "formatted": "₹199.99",
+   "upi": "199.99",
+   "spoken": "199 rupees and 99 paise",
+   "spokenHindi": "199 रुपये 99 पैसे",
+   "spelled": "One hundred ninety-nine rupees ninety-nine paise",
+   "spelledHindi": "एक सौ निन्यानवे रुपये निन्यानवे पैसे"
+  },
+  {
+   "value": 20000,
+   "formatted": "₹200",
+   "upi": "200.00",
+   "spoken": "200 rupees",
+   "spokenHindi": "200 रुपये",
+   "spelled": "Two hundred rupees",
+   "spelledHindi": "दो सौ रुपये"
+  },
+  {
+   "value": 49999,
+   "formatted": "₹499.99",
+   "upi": "499.99",
+   "spoken": "499 rupees and 99 paise",
+   "spokenHindi": "499 रुपये 99 पैसे",
+   "spelled": "Four hundred ninety-nine rupees ninety-nine paise",
+   "spelledHindi": "चार सौ निन्यानवे रुपये निन्यानवे पैसे"
+  },
+  {
+   "value": 50000,
+   "formatted": "₹500",
+   "upi": "500.00",
+   "spoken": "500 rupees",
+   "spokenHindi": "500 रुपये",
+   "spelled": "Five hundred rupees",
+   "spelledHindi": "पाँच सौ रुपये"
+  },
+  {
+   "value": 99900,
+   "formatted": "₹999",
+   "upi": "999.00",
+   "spoken": "999 rupees",
+   "spokenHindi": "999 रुपये",
+   "spelled": "Nine hundred ninety-nine rupees",
+   "spelledHindi": "नौ सौ निन्यानवे रुपये"
+  },
+  {
+   "value": 100000,
+   "formatted": "₹1,000",
+   "upi": "1000.00",
+   "spoken": "1,000 rupees",
+   "spokenHindi": "1,000 रुपये",
+   "spelled": "One thousand rupees",
+   "spelledHindi": "एक हज़ार रुपये"
+  },
+  {
+   "value": 123456,
+   "formatted": "₹1,234.56",
+   "upi": "1234.56",
+   "spoken": "1,234 rupees and 56 paise",
+   "spokenHindi": "1,234 रुपये 56 पैसे",
+   "spelled": "One thousand two hundred thirty-four rupees fifty-six paise",
+   "spelledHindi": "एक हज़ार दो सौ चौंतीस रुपये छप्पन पैसे"
+  },
+  {
+   "value": 199999,
+   "formatted": "₹1,999.99",
+   "upi": "1999.99",
+   "spoken": "1,999 rupees and 99 paise",
+   "spokenHindi": "1,999 रुपये 99 पैसे",
+   "spelled": "One thousand nine hundred ninety-nine rupees ninety-nine paise",
+   "spelledHindi": "एक हज़ार नौ सौ निन्यानवे रुपये निन्यानवे पैसे"
+  },
+  {
+   "value": 200000,
+   "formatted": "₹2,000",
+   "upi": "2000.00",
+   "spoken": "2,000 rupees",
+   "spokenHindi": "2,000 रुपये",
+   "spelled": "Two thousand rupees",
+   "spelledHindi": "दो हज़ार रुपये"
+  },
+  {
+   "value": 1250050,
+   "formatted": "₹12,500.50",
+   "upi": "12500.50",
+   "spoken": "12,500 rupees and 50 paise",
+   "spokenHindi": "12,500 रुपये 50 पैसे",
+   "spelled": "Twelve thousand five hundred rupees fifty paise",
+   "spelledHindi": "बारह हज़ार पाँच सौ रुपये पचास पैसे"
+  },
+  {
+   "value": 9999999,
+   "formatted": "₹99,999.99",
+   "upi": "99999.99",
+   "spoken": "99,999 rupees and 99 paise",
+   "spokenHindi": "99,999 रुपये 99 पैसे",
+   "spelled": "Ninety-nine thousand nine hundred ninety-nine rupees ninety-nine paise",
+   "spelledHindi": "निन्यानवे हज़ार नौ सौ निन्यानवे रुपये निन्यानवे पैसे"
+  },
+  {
+   "value": 10000000,
+   "formatted": "₹1,00,000",
+   "upi": "100000.00",
+   "spoken": "1,00,000 rupees",
+   "spokenHindi": "1,00,000 रुपये",
+   "spelled": "One lakh rupees",
+   "spelledHindi": "एक लाख रुपये"
+  },
+  {
+   "value": 12345650,
+   "formatted": "₹1,23,456.50",
+   "upi": "123456.50",
+   "spoken": "1,23,456 rupees and 50 paise",
+   "spokenHindi": "1,23,456 रुपये 50 पैसे",
+   "spelled": "One lakh twenty-three thousand four hundred fifty-six rupees fifty paise",
+   "spelledHindi": "एक लाख तेईस हज़ार चार सौ छप्पन रुपये पचास पैसे"
+  },
+  {
+   "value": 999999999,
+   "formatted": "₹99,99,999.99",
+   "upi": "9999999.99",
+   "spoken": "99,99,999 rupees and 99 paise",
+   "spokenHindi": "99,99,999 रुपये 99 पैसे",
+   "spelled": "Ninety-nine lakh ninety-nine thousand nine hundred ninety-nine rupees ninety-nine paise",
+   "spelledHindi": "निन्यानवे लाख निन्यानवे हज़ार नौ सौ निन्यानवे रुपये निन्यानवे पैसे"
+  },
+  {
+   "value": 1234567890,
+   "formatted": "₹1,23,45,678.90",
+   "upi": "12345678.90",
+   "spoken": "1,23,45,678 rupees and 90 paise",
+   "spokenHindi": "1,23,45,678 रुपये 90 पैसे",
+   "spelled": "One crore twenty-three lakh forty-five thousand six hundred seventy-eight rupees ninety paise",
+   "spelledHindi": "एक करोड़ तेईस लाख पैंतालीस हज़ार छह सौ अठहत्तर रुपये नब्बे पैसे"
+  }
+ ],
+ "typed": [
+  {
+   "text": "",
+   "value": null
+  },
+  {
+   "text": "0",
+   "value": 0
+  },
+  {
+   "text": "1",
+   "value": 100
+  },
+  {
+   "text": "12.",
+   "value": null
+  },
+  {
+   "text": "12.5",
+   "value": 1250
+  },
+  {
+   "text": "12.50",
+   "value": 1250
+  },
+  {
+   "text": "12.505",
+   "value": null
+  },
+  {
+   "text": ".5",
+   "value": null
+  },
+  {
+   "text": "1,000",
+   "value": null
+  },
+  {
+   "text": "-5",
+   "value": null
+  },
+  {
+   "text": "+5",
+   "value": null
+  },
+  {
+   "text": "1e3",
+   "value": null
+  },
+  {
+   "text": " 7 ",
+   "value": 700
+  },
+  {
+   "text": "٣",
+   "value": null
+  },
+  {
+   "text": "1234567890",
+   "value": null
+  },
+  {
+   "text": "999999999",
+   "value": 99999999900
+  },
+  {
+   "text": "00012",
+   "value": 1200
+  },
+  {
+   "text": "1.2.3",
+   "value": null
+  },
+  {
+   "text": "०",
+   "value": null
+  }
+ ],
+ "addresses": [
+  {
+   "text": "a@b",
+   "valid": false
+  },
+  {
+   "text": "ab@b1",
+   "valid": true
+  },
+  {
+   "text": "Tara@rupezatest",
+   "valid": true
+  },
+  {
+   "text": " tara@rupezatest ",
+   "valid": true
+  },
+  {
+   "text": "a b@bank",
+   "valid": false
+  },
+  {
+   "text": "tara@1bank",
+   "valid": false
+  },
+  {
+   "text": ".ab@bank",
+   "valid": false
+  },
+  {
+   "text": "tara",
+   "valid": false
+  },
+  {
+   "text": "tara@@b",
+   "valid": false
+  },
+  {
+   "text": "tara@bank.x",
+   "valid": false
+  }
+ ],
+ "codes": [
+  {
+   "data": "upi://pay?pa=meghdoot.chai%40rupezatest&pn=Meghdoot%20Chai&am=30.00&cu=INR&tn=Two%20cutting%20chai",
+   "payee": "meghdoot.chai@rupezatest",
+   "name": "Meghdoot Chai",
+   "amount": 3000,
+   "note": "Two cutting chai"
+  },
+  {
+   "data": "upi://pay?pa=sunday.sabzi%40rupezatest&pn=Sunday%20Sabzi&cu=INR",
+   "payee": "sunday.sabzi@rupezatest",
+   "name": "Sunday Sabzi"
+  },
+  {
+   "data": "upi://pay?pa=monsoon.books%40rupezatest&pn=Monsoon%20Books&am=499.00&cu=INR",
+   "payee": "monsoon.books@rupezatest",
+   "name": "Monsoon Books",
+   "amount": 49900
+  },
+  {
+   "data": "upi://pay?pa=nightowl.meds%40rupezatest&pn=Night%20Owl%20Medicals&am=180.00&cu=INR",
+   "payee": "nightowl.meds@rupezatest",
+   "name": "Night Owl Medicals",
+   "amount": 18000
+  },
+  {
+   "data": "upi://pay?pa=copper.kettle%40rupezatest&pn=Copper%20Kettle&am=220.00&cu=INR",
+   "payee": "copper.kettle@rupezatest",
+   "name": "Copper Kettle",
+   "amount": 22000
+  },
+  {
+   "data": "upi://pay?pa=paper.lantern%40rupezatest&pn=Paper%20Lantern&am=1450.00&cu=INR",
+   "payee": "paper.lantern@rupezatest",
+   "name": "Paper Lantern",
+   "amount": 145000
+  },
+  {
+   "data": "upi://pay?pa=hilltop.fuel%40rupezatest&pn=Hilltop%20Fuel&am=500.00&cu=INR",
+   "payee": "hilltop.fuel@rupezatest",
+   "name": "Hilltop Fuel",
+   "amount": 50000
+  },
+  {
+   "data": "upi://pay?pa=bluebird.cabs%40rupezatest&pn=Bluebird%20Cabs&am=340.00&cu=INR",
+   "payee": "bluebird.cabs@rupezatest",
+   "name": "Bluebird Cabs",
+   "amount": 34000
+  },
+  {
+   "data": "upi://pay?pa=nobody.here@rupezatest&pn=Unknown%20shop&cu=INR",
+   "payee": "nobody.here@rupezatest",
+   "name": "Unknown shop"
+  },
+  {
+   "data": "upi://pay?pa=someone@examplebank&pn=Someone&cu=INR",
+   "payee": "someone@examplebank",
+   "name": "Someone"
+  },
+  {
+   "data": "upi://pay?pa=meghdoot.chai@rupezatest&pn=Meghdoot%20Chai&pa=copper.kettle@rupezatest",
+   "error": "DUPLICATE_FIELD"
+  },
+  {
+   "data": "https://example.com/menu",
+   "error": "NOT_UPI"
+  },
+  {
+   "data": "",
+   "error": "EMPTY"
+  },
+  {
+   "data": "   ",
+   "error": "EMPTY"
+  },
+  {
+   "data": "upi://pay",
+   "error": "NOT_UPI"
+  },
+  {
+   "data": "upi://pay?",
+   "error": "NOT_UPI"
+  },
+  {
+   "data": "UPI://PAY?pa=tara@rupezatest",
+   "payee": "tara@rupezatest"
+  },
+  {
+   "data": "upi://pay/?pa=tara@rupezatest&am=0",
+   "payee": "tara@rupezatest"
+  },
+  {
+   "data": "upi://pay?pa=Tara@RupezaTest&pn=Tara+K&am=12.5&tn=two%20words",
+   "payee": "tara@rupezatest",
+   "name": "Tara K",
+   "amount": 1250,
+   "note": "two words"
+  },
+  {
+   "data": "upi://pay?pn=Nobody",
+   "error": "MISSING_PAYEE"
+  },
+  {
+   "data": "upi://pay?pa=&pn=Nobody",
+   "error": "MISSING_PAYEE"
+  },
+  {
+   "data": "upi://pay?pa=nope",
+   "error": "INVALID_PAYEE"
+  },
+  {
+   "data": "upi://pay?pa=tara@rupezatest&PA=noor@rupezatest",
+   "error": "DUPLICATE_FIELD"
+  },
+  {
+   "data": "upi://pay?pa=tara@rupezatest&cu=USD",
+   "error": "UNSUPPORTED_CURRENCY"
+  },
+  {
+   "data": "upi://pay?pa=tara@rupezatest&cu=inr",
+   "payee": "tara@rupezatest"
+  },
+  {
+   "data": "upi://pay?pa=tara@rupezatest&am=100000.01",
+   "error": "INVALID_AMOUNT"
+  },
+  {
+   "data": "upi://pay?pa=tara@rupezatest&am=-5",
+   "error": "INVALID_AMOUNT"
+  },
+  {
+   "data": "upi://pay?pa=tara@rupezatest&pn=%E0%A4",
+   "error": "MALFORMED"
+  },
+  {
+   "data": "upi://pay?pa=tara@rupezatest&pn=%E2%80%AEevil%00",
+   "payee": "tara@rupezatest",
+   "name": "evil"
+  },
+  {
+   "data": "upi://pay?pa=tara@rupezatest&&tn=a=b",
+   "payee": "tara@rupezatest",
+   "note": "a=b"
+  },
+  {
+   "data": "upi://pay?pa=tara@rupezatest&tn=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "payee": "tara@rupezatest",
+   "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "data": "upi://pay?pa=tara@rupezatest&tn=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "error": "TOO_LONG"
+  },
+  {
+   "data": "upi://mandate?pa=tara@rupezatest",
+   "error": "NOT_UPI"
+  }
+ ],
+ "moves": [
+  "CREATED>AWAITING_PIN",
+  "CREATED>PENDING",
+  "CREATED>SUCCESS",
+  "CREATED>FAILED",
+  "CREATED>DECLINED",
+  "AWAITING_PIN>PENDING",
+  "AWAITING_PIN>SUCCESS",
+  "AWAITING_PIN>FAILED",
+  "AWAITING_PIN>DECLINED",
+  "AWAITING_PIN>REVERSED",
+  "PENDING>SUCCESS",
+  "PENDING>FAILED",
+  "PENDING>DECLINED",
+  "PENDING>REVERSED",
+  "SUCCESS>REVERSED"
+ ],
+ "notes": [
+  {
+   "from": 200000,
+   "tone": "#C02E7B",
+   "ink": "#FFF0F7",
+   "deep": "#2A0A1B",
+   "glow": "#FF8CC6"
+  },
+  {
+   "from": 50000,
+   "tone": "#A9B3AC",
+   "ink": "#17201B",
+   "deep": "#151A17",
+   "glow": "#C3CEC6"
+  },
+  {
+   "from": 20000,
+   "tone": "#FFA62B",
+   "ink": "#331C00",
+   "deep": "#251500",
+   "glow": "#FFB44D"
+  },
+  {
+   "from": 10000,
+   "tone": "#B3A7EA",
+   "ink": "#1C1440",
+   "deep": "#17112F",
+   "glow": "#C2B8F5"
+  },
+  {
+   "from": 5000,
+   "tone": "#58B9E8",
+   "ink": "#06222F",
+   "deep": "#051C27",
+   "glow": "#74CBF5"
+  },
+  {
+   "from": 2000,
+   "tone": "#D3DB4B",
+   "ink": "#23260A",
+   "deep": "#191B07",
+   "glow": "#DCE45C"
+  },
+  {
+   "from": 1,
+   "tone": "#8A5A3C",
+   "ink": "#FFF3E6",
+   "deep": "#23150C",
+   "glow": "#E8B08A"
+  }
+ ],
+ "banks": [
+  "saffron Saffron Test Bank",
+  "neem Neem Test Bank",
+  "deccan Deccan Demo Bank",
+  "harbour Harbour Sample Bank"
+ ],
+ "people": [
+  "5550000001 Aarohi Mehta, Two banks, payment history: acc-saffron-4821 SAVINGS 4825000, acc-neem-0937 SAVINGS 640000, acc-saffron-7710 CURRENT 18200000",
+  "5550000002 Kabir Nair, New user with only ₹40 at Neem: acc-neem-2214 SAVINGS 4000",
+  "5550000003 Zoya Fernandes, No bank account on this number: ",
+  "5550000004 Rohan Das, Device check fails once: acc-deccan-5602 SAVINGS 1250000"
+ ],
+ "payees": [
+  "meghdoot.chai@rupezatest Meghdoot Chai, Tea stall: Payment succeeds",
+  "ishaan@rupezatest Ishaan Verma, -: Payment succeeds",
+  "tara@rupezatest Tara Kulkarni, -: Payment succeeds",
+  "noor@rupezatest Noor Siddiqui, -: Payment succeeds",
+  "devika@rupezatest Devika Rao, -: Payment succeeds",
+  "sunday.sabzi@rupezatest Sunday Sabzi, Vegetables: Payment succeeds",
+  "monsoon.books@rupezatest Monsoon Books, Bookshop: Stays pending, then succeeds when you check",
+  "nightowl.meds@rupezatest Night Owl Medicals, Pharmacy: Stays pending for good",
+  "copper.kettle@rupezatest Copper Kettle, Cafe: Fails: receiving bank is down",
+  "paper.lantern@rupezatest Paper Lantern, Restaurant: Your bank declines it",
+  "hilltop.fuel@rupezatest Hilltop Fuel, Fuel: Times out, then resolves as not charged",
+  "bluebird.cabs@rupezatest Bluebird Cabs, Transport: Money leaves, then comes back"
+ ],
+ "testCodes": [
+  "Meghdoot Chai: Payment succeeds upi://pay?pa=meghdoot.chai%40rupezatest&pn=Meghdoot%20Chai&am=30.00&cu=INR&tn=Two%20cutting%20chai",
+  "Sunday Sabzi: Payment succeeds upi://pay?pa=sunday.sabzi%40rupezatest&pn=Sunday%20Sabzi&cu=INR",
+  "Monsoon Books: Stays pending, then succeeds when you check upi://pay?pa=monsoon.books%40rupezatest&pn=Monsoon%20Books&am=499.00&cu=INR",
+  "Night Owl Medicals: Stays pending for good upi://pay?pa=nightowl.meds%40rupezatest&pn=Night%20Owl%20Medicals&am=180.00&cu=INR",
+  "Copper Kettle: Fails: receiving bank is down upi://pay?pa=copper.kettle%40rupezatest&pn=Copper%20Kettle&am=220.00&cu=INR",
+  "Paper Lantern: Your bank declines it upi://pay?pa=paper.lantern%40rupezatest&pn=Paper%20Lantern&am=1450.00&cu=INR",
+  "Hilltop Fuel: Times out, then resolves as not charged upi://pay?pa=hilltop.fuel%40rupezatest&pn=Hilltop%20Fuel&am=500.00&cu=INR",
+  "Bluebird Cabs: Money leaves, then comes back upi://pay?pa=bluebird.cabs%40rupezatest&pn=Bluebird%20Cabs&am=340.00&cu=INR",
+  "Unknown shop: Address does not exist upi://pay?pa=nobody.here@rupezatest&pn=Unknown%20shop&cu=INR",
+  "Code from outside the test directory: Refused in simulation upi://pay?pa=someone@examplebank&pn=Someone&cu=INR",
+  "Tampered code: Refused: two payees in one code upi://pay?pa=meghdoot.chai@rupezatest&pn=Meghdoot%20Chai&pa=copper.kettle@rupezatest",
+  "Website link: Refused: not a UPI code https://example.com/menu"
+ ],
+ "history": [
+  "meghdoot.chai@rupezatest 4000 SENT SUCCESS -",
+  "ishaan@rupezatest 120000 RECEIVED SUCCESS Concert tickets",
+  "sunday.sabzi@rupezatest 31200 SENT SUCCESS -",
+  "copper.kettle@rupezatest 26000 SENT FAILED -",
+  "tara@rupezatest 85000 SENT SUCCESS Dinner on Saturday",
+  "bluebird.cabs@rupezatest 41800 SENT REVERSED -",
+  "noor@rupezatest 240000 RECEIVED SUCCESS Electricity share",
+  "monsoon.books@rupezatest 69900 SENT SUCCESS -",
+  "devika@rupezatest 500000 SENT SUCCESS Rent, my half",
+  "paper.lantern@rupezatest 189000 SENT DECLINED -",
+  "meghdoot.chai@rupezatest 6000 SENT SUCCESS -",
+  "ishaan@rupezatest 35000 SENT SUCCESS Badminton court",
+  "noor@rupezatest 78000 SENT SUCCESS -",
+  "sunday.sabzi@rupezatest 27400 SENT SUCCESS -",
+  "tara@rupezatest 160000 RECEIVED SUCCESS Trip settle up"
+ ],
+ "journeys": [
+  {
+   "payee": "meghdoot.chai@rupezatest",
+   "answers": [
+    "CREATED",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "balance": 4812655
+  },
+  {
+   "payee": "ishaan@rupezatest",
+   "answers": [
+    "CREATED",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "balance": 4812655
+  },
+  {
+   "payee": "tara@rupezatest",
+   "answers": [
+    "CREATED",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "balance": 4812655
+  },
+  {
+   "payee": "noor@rupezatest",
+   "answers": [
+    "CREATED",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "balance": 4812655
+  },
+  {
+   "payee": "devika@rupezatest",
+   "answers": [
+    "CREATED",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "balance": 4812655
+  },
+  {
+   "payee": "sunday.sabzi@rupezatest",
+   "answers": [
+    "CREATED",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "balance": 4812655
+  },
+  {
+   "payee": "monsoon.books@rupezatest",
+   "answers": [
+    "CREATED",
+    "PENDING",
+    "PENDING",
+    "PENDING",
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "balance": 4812655
+  },
+  {
+   "payee": "nightowl.meds@rupezatest",
+   "answers": [
+    "CREATED",
+    "PENDING",
+    "PENDING",
+    "PENDING",
+    "PENDING",
+    "PENDING"
+   ],
+   "balance": 4812655
+  },
+  {
+   "payee": "copper.kettle@rupezatest",
+   "answers": [
+    "CREATED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED",
+    "FAILED"
+   ],
+   "balance": 4825000
+  },
+  {
+   "payee": "paper.lantern@rupezatest",
+   "answers": [
+    "CREATED",
+    "DECLINED",
+    "DECLINED",
+    "DECLINED",
+    "DECLINED",
+    "DECLINED"
+   ],
+   "balance": 4825000
+  },
+  {
+   "payee": "hilltop.fuel@rupezatest",
+   "answers": [
+    "CREATED",
+    "NETWORK_TIMEOUT",
+    "PENDING",
+    "PENDING",
+    "FAILED",
+    "FAILED"
+   ],
+   "balance": 4825000
+  },
+  {
+   "payee": "bluebird.cabs@rupezatest",
+   "answers": [
+    "CREATED",
+    "PENDING",
+    "PENDING",
+    "PENDING",
+    "REVERSED",
+    "REVERSED"
+   ],
+   "balance": 4825000
+  },
+  {
+   "payee": "nobody@rupezatest",
+   "answers": [
+    "VPA_NOT_FOUND"
+   ],
+   "balance": 4825000
+  },
+  {
+   "payee": "aarohi@rupezatest",
+   "answers": [
+    "SELF_PAYMENT"
+   ],
+   "balance": 4825000
+  },
+  {
+   "payee": "someone@realbank",
+   "answers": [
+    "VPA_NOT_SIMULATED"
+   ],
+   "balance": 4825000
+  }
+ ]
+}

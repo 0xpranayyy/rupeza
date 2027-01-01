@@ -1,0 +1,36 @@
+/// Everything that can go wrong, in the same words the server and the other app use.
+public enum UPIError: String, Error, CaseIterable, Sendable {
+    case offline = "OFFLINE"
+    case networkTimeout = "NETWORK_TIMEOUT"
+    case notConfigured = "NOT_CONFIGURED"
+    case invalidPhone = "INVALID_PHONE"
+    case invalidCode = "INVALID_CODE"
+    case codeExpired = "CODE_EXPIRED"
+    case tooManyAttempts = "TOO_MANY_ATTEMPTS"
+    case bindingFailed = "BINDING_FAILED"
+    case deviceNotBound = "DEVICE_NOT_BOUND"
+    case noAccounts = "NO_ACCOUNTS"
+    case accountNotFound = "ACCOUNT_NOT_FOUND"
+    case lastAccount = "LAST_ACCOUNT"
+    case invalidVpa = "INVALID_VPA"
+    case vpaNotFound = "VPA_NOT_FOUND"
+    case vpaNotSimulated = "VPA_NOT_SIMULATED"
+    case vpaTaken = "VPA_TAKEN"
+    case primaryVpa = "PRIMARY_VPA"
+    case selfPayment = "SELF_PAYMENT"
+    case invalidAmount = "INVALID_AMOUNT"
+    case limitExceeded = "LIMIT_EXCEEDED"
+    case dailyLimit = "DAILY_LIMIT"
+    case dailyCount = "DAILY_COUNT"
+    case balanceCheckLimit = "BALANCE_CHECK_LIMIT"
+    case accountLookupLimit = "ACCOUNT_LOOKUP_LIMIT"
+    case duplicateSuspected = "DUPLICATE_SUSPECTED"
+    case idempotencyConflict = "IDEMPOTENCY_CONFLICT"
+    case alreadyStarted = "ALREADY_STARTED"
+    case paymentNotFound = "PAYMENT_NOT_FOUND"
+    case sessionExpired = "SESSION_EXPIRED"
+    case unknown = "UNKNOWN"
+
+    /// Anything unexpected is unknown, never a guess.
+    public init(_ error: any Error) { self = error as? UPIError ?? .unknown }
+}
