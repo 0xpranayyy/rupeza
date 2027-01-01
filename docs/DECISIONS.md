@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what we chose and why, in a few lines.
 
+## 1 January 2027: the brand colour follows the time of day
+
+Chosen over a colour people pick and a colour for each payee, because it is always warm and so always looks like Rupeza.
+
+- **Only the everyday light changes.** Paid, checking and not paid look the same at any hour. A test compares them with
+  the sky every five minutes, so no hour can drift towards an answer. It caught dawn turning greyish at 6 am.
+- **It goes by the phone's clock**, not real sunrise, which would need location.
+- **The app icon stays marigold.** iPhones don't let an app change its icon by itself.
+
 ## 1 January 2027: a split is the app's own note, and asking is a message
 
 UPI requests between people ended on 1 October 2025, so a split moves no money and sends nothing by itself. The person

@@ -88,7 +88,7 @@ private struct Band: View {
     let height: CGFloat
 
     var body: some View {
-        let colors = Spectrum.wash(mood).map { Color(hex: $0) }
+        let colors = Spectrum.wash(mood, hour: Sky.hour(of: .now)).map { Color(hex: $0) }
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(name).face(.strong).lineLimit(1)

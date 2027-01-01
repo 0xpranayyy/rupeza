@@ -49,7 +49,7 @@ private struct SeaView: View {
         GeometryReader { box in
             if still {
                 let light = sea.tide.destination
-                paint(Tide.Frame(from: light, to: light, progress: 1), at: 0, in: box.size)
+                paint(Tide.Frame(from: light, to: light, progress: 1), at: 0, hour: Sky.hour(of: .now), in: box.size)
                     .id("\(light)")
                     .transition(.opacity)
                     .animation(.easeOut(duration: 0.2), value: light)
@@ -57,7 +57,7 @@ private struct SeaView: View {
                 TimelineView(.animation(minimumInterval: sea.isLively ? nil : 1 / 15, paused: phase != .active)) {
                     timeline in
                     let time = sea.time(timeline.date)
-                    paint(sea.tide.frame(at: time), at: time, in: box.size)
+                    paint(sea.tide.frame(at: time), at: time, hour: Sky.hour(of: timeline.date), in: box.size)
                 }
             }
         }
@@ -65,11 +65,12 @@ private struct SeaView: View {
         .accessibilityHidden(true)
     }
 
-    private func paint(_ frame: Tide.Frame, at time: Double, in size: CGSize) -> some View {
+    private func paint(_ frame: Tide.Frame, at time: Double, hour: Double, in size: CGSize) -> some View {
         let isDark = scheme == .dark
         let page = Spectrum.page(dark: isDark)
         let colors =
-            Spectrum.of(frame.from.mood, dark: isDark).values + Spectrum.of(frame.to.mood, dark: isDark).values
+            Spectrum.of(frame.from.mood, dark: isDark, hour: hour).values
+            + Spectrum.of(frame.to.mood, dark: isDark, hour: hour).values
             + [16, 8, 0].map { Float((page >> UInt32($0)) & 0xFF) / 255 }
         return Rectangle().fill(Color(hex: page)).colorEffect(
             ShaderLibrary.tide(

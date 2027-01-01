@@ -218,12 +218,9 @@ public struct Spectrum: Equatable, Sendable {
     public static func page(dark: Bool) -> UInt32 { dark ? 0x0B0A09 : 0xFBF9F4 }
 
     /// By day the top is pale and by night it is deep, so the clock reads against it in either.
-    public static func of(_ mood: Light.Mood, dark: Bool) -> Spectrum {
+    public static func of(_ mood: Light.Mood, dark: Bool, hour: Double) -> Spectrum {
         switch mood {
-        case .day:
-            Spectrum(
-                cap: dark ? 0x3A0D05 : 0xFFE9B8, band: dark ? 0xC9381A : 0xFFC04A, side: 0xE8502A, body: 0xFF8B2B,
-                heart: 0xFFF3D2, glow: 0xFFC93A)
+        case .day: Sky.spectrum(at: hour, dark: dark)
         case .moving:
             Spectrum(
                 cap: dark ? 0x4A0A1E : 0xFFE3CF, band: dark ? 0xC92A52 : 0xFFB08A, side: 0xEE4F70, body: 0xFF9A4A,
@@ -244,12 +241,12 @@ public struct Spectrum: Equatable, Sendable {
     }
 
     /// The same light on something small, from its pale heart outwards. Dark ink reads on all of it.
-    public static func wash(_ mood: Light.Mood?) -> [UInt32] {
-        switch mood {
-        case .paid: [0xF4FBD6, 0xB9E68A, 0x6CCB5F]
-        case nil: [0xEFE9DD, 0xDDD5C6, 0xCBC2B1]
-        default: [0xFFF3D2, 0xFFC46A, 0xFF8B2B]
-        }
+    public static func wash(_ mood: Light.Mood?, hour: Double) -> [UInt32] {
+        guard let mood else { return [0xEFE9DD, 0xDDD5C6, 0xCBC2B1] }
+        if mood == .paid { return [0xF4FBD6, 0xB9E68A, 0x6CCB5F] }
+        // Light and dark themes differ only in the colours at the top of a screen, which aren't used here.
+        let colors = of(mood, dark: true, hour: hour)
+        return [colors.heart, colors.glow, colors.body]
     }
 
     /// Six colours as red, green and blue from 0 to 1, in the order above.

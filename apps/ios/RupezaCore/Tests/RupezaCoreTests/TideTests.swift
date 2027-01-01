@@ -95,13 +95,12 @@ final class TideTests: XCTestCase {
         XCTAssertEqual(Light.result(of: nil).mood, .unpaid)
     }
 
-    /// Words are readable in every light: the bar at the top, and the heart with the colours beside it.
+    private let hours = stride(from: 0.0, to: 24, by: 1.0 / 12).map { $0 }
+
+    /// Words are readable in every light and at every hour: the bar at the top, and the heart with what is beside it.
     func testWordsStandOut() {
         func luminance(_ color: UInt32) -> Double {
-            let parts = [16, 8, 0].map { shift -> Double in
-                let part = Double((color >> UInt32(shift)) & 0xFF) / 255
-                return part <= 0.04045 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4)
-            }
+            let parts = linear(color)
             return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
         }
         func contrast(_ a: UInt32, _ b: UInt32) -> Double {
@@ -109,16 +108,74 @@ final class TideTests: XCTestCase {
             return (light + 0.05) / (dark + 0.05)
         }
         for mood in Light.Mood.allCases {
-            for dark in [true, false] {
-                let colors = Spectrum.of(mood, dark: dark)
+            for (dark, hour) in hours.flatMap({ [(true, $0), (false, $0)] }) {
+                let colors = Spectrum.of(mood, dark: dark, hour: hour)
+                let place = "\(mood), \(dark ? "dark" : "light"), \(hour)"
                 for ground in [colors.cap, colors.band] {
-                    XCTAssertGreaterThan(contrast(Spectrum.barInk(dark: dark), ground), 4.5, "\(mood) bar \(dark)")
+                    XCTAssertGreaterThan(contrast(Spectrum.barInk(dark: dark), ground), 4.5, "bar, \(place)")
                 }
-                XCTAssertGreaterThan(contrast(Spectrum.ink, colors.heart), 7, "\(mood) heart")
-                for ground in [colors.side, colors.body, colors.glow] {
-                    XCTAssertGreaterThan(contrast(Spectrum.ink, ground), 4.5, "\(mood) \(String(ground, radix: 16))")
+                XCTAssertGreaterThan(contrast(Spectrum.ink, colors.heart), 7, "heart, \(place)")
+                for ground in [colors.side, colors.body, colors.glow] + Spectrum.wash(mood, hour: hour) {
+                    XCTAssertGreaterThan(contrast(Spectrum.ink, ground), 4.5, "\(String(ground, radix: 16)), \(place)")
                 }
             }
         }
+        for ground in Spectrum.wash(nil, hour: 0) { XCTAssertGreaterThan(contrast(Spectrum.ink, ground), 4.5) }
+    }
+
+    private func linear(_ color: UInt32) -> [Double] {
+        [16, 8, 0].map { shift in
+            let part = Double((color >> UInt32(shift)) & 0xFF) / 255
+            return part <= 0.04045 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4)
+        }
+    }
+
+    /// How different two colours look (OKLab). Under 0.02 is hard to see side by side; 0.15 is plainly another colour.
+    private func difference(_ a: UInt32, _ b: UInt32) -> Double {
+        func lab(_ color: UInt32) -> [Double] {
+            let c = linear(color)
+            let l = cbrt(0.4122214708 * c[0] + 0.5363325363 * c[1] + 0.0514459929 * c[2])
+            let m = cbrt(0.2119034982 * c[0] + 0.6806995451 * c[1] + 0.1073969566 * c[2])
+            let s = cbrt(0.0883024619 * c[0] + 0.2817188376 * c[1] + 0.6299787005 * c[2])
+            return [
+                0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+                1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+                0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+            ]
+        }
+        return sqrt(zip(lab(a), lab(b)).reduce(0) { $0 + pow($1.0 - $1.1, 2) })
+    }
+
+    func testTheSkyNeverLooksLikeAnAnswer() {
+        for hour in hours {
+            let sky = Spectrum.of(.day, dark: true, hour: hour)
+            for mood in [Light.Mood.paid, .checking, .unpaid] {
+                let answer = Spectrum.of(mood, dark: true, hour: hour)
+                XCTAssertEqual(answer, Spectrum.of(mood, dark: true, hour: 13), "An answer is the same at any hour")
+                XCTAssertGreaterThan(difference(sky.body, answer.body), 0.15, "\(mood) at \(hour)")
+                XCTAssertGreaterThan(difference(sky.side, answer.side), 0.12, "\(mood) sides at \(hour)")
+            }
+        }
+    }
+
+    /// Through a whole day, midnight included, no minute looks different from the one before it.
+    func testTheSkyNeverJumps() {
+        for dark in [true, false] {
+            for minute in 0..<1440 {
+                let now = Spectrum.of(.day, dark: dark, hour: Double(minute) / 60)
+                let next = Spectrum.of(.day, dark: dark, hour: Double((minute + 1) % 1440) / 60)
+                for part in [\Spectrum.cap, \.band, \.side, \.body, \.heart, \.glow] {
+                    XCTAssertLessThan(difference(now[keyPath: part], next[keyPath: part]), 0.02, "minute \(minute)")
+                }
+            }
+        }
+    }
+
+    func testTheSkyGoesByThePhonesClock() {
+        let date = Date(timeIntervalSince1970: 1_800_000_000)  // 08:00 in London, 13:30 in India
+        XCTAssertEqual(Sky.hour(of: date, in: TimeZone(identifier: "Asia/Kolkata")!), 13.5)
+        XCTAssertEqual(Sky.hour(of: date, in: TimeZone(identifier: "UTC")!), 8)
+        let bodies = [8.0, 13.5, 19, 23, 2].map { Spectrum.of(.day, dark: true, hour: $0).body }
+        XCTAssertEqual(bodies, [0xFF825C, 0xFF8B2B, 0xFF6A4C, 0xE2558C, 0xE2558C])
     }
 }

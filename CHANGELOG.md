@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The light in the iPhone app now follows the time of day: soft at dawn, marigold by day, deep at dusk and plum at
+  night. It goes by the phone's clock and fades over an hour. Green, blue and grey answers look the same at any hour.
 - Added splitting a bill to the iPhone app. Each person is a band as tall as their share; drag an edge to change it, or
   tap to type an exact amount. Big groups, very large text and VoiceOver get a list with plus and minus instead.
 - You ask for the money with a message you send yourself, or a code to scan. In this test version the message says first
