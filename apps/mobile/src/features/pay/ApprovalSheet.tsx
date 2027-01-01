@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useTheme } from '@/theme/ThemeProvider';
+import { OnNote, useTheme } from '@/theme/ThemeProvider';
 import { RADIUS } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
@@ -15,7 +15,8 @@ interface Props {
   title: string;
   summary: ReactNode;
   approveLabel: string;
-  slide?: boolean;
+  /** Approved by sliding, on a strip of the note this amount belongs to. */
+  slide?: number;
   busy: boolean;
   onApprove: () => void;
 }
@@ -38,7 +39,9 @@ export function ApprovalSheet({ visible, onClose, title, summary, approveLabel, 
         </Text>
       </View>
       {slide ? (
-        <SlideToApprove label={approveLabel} busy={busy} onApprove={onApprove} />
+        <OnNote amount={slide}>
+          <SlideToApprove label={approveLabel} busy={busy} onApprove={onApprove} />
+        </OnNote>
       ) : (
         <Button label={approveLabel} onPress={onApprove} loading={busy} />
       )}

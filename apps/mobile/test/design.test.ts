@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { formatPaise, paise, type PaymentStatus } from '@rupeza/core';
 import { contrast, mix } from '@/theme/color';
+import { noteFor, NOTES, printOn } from '@/theme/notes';
 import { themes } from '@/theme/tokens';
 import { initials, sealFor, statusColor } from '@/ui/Seal';
 import { INKS, sealOf } from '@/ui/engraving';
@@ -26,6 +29,31 @@ describe.each(Object.values(themes))('$name theme', (theme) => {
   });
 });
 
+describe.each(Object.values(themes))('notes in the $name theme', (page) => {
+  it.each(NOTES.map((note) => [formatPaise(paise(note.from)), note] as const))('are readable from %s', (_, note) => {
+    const theme = printOn(note, page, page.name);
+    for (const ground of [theme.background, theme.surface])
+      for (const color of [theme.ink, theme.muted, theme.positive, theme.negative])
+        expect(contrast(color, ground)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(theme.onAction, theme.action)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('leaves the page plain until an amount is typed', () => {
+    expect(printOn(noteFor(0), page, page.name)).toBe(page);
+  });
+});
+
+it('prints an amount on the largest note it reaches', () => {
+  const from = (rupees: number) => (noteFor(paise(Math.round(rupees * 100)))?.from ?? 0) / 100;
+  expect([0.01, 19.99, 20, 49.99, 50, 100, 250, 500, 1999.99, 2000, 99_99_999.99].map(from)).toEqual([
+    0.01, 0.01, 20, 20, 50, 100, 200, 500, 500, 2000, 2000,
+  ]);
+});
+
+it('changes colour when a zero is added by mistake, except between two small or two very large amounts', () => {
+  for (const rupees of [2, 5, 10, 20, 30, 50, 99, 100, 150, 199])
+    expect(noteFor(paise(rupees * 1000))).not.toBe(noteFor(paise(rupees * 100)));
+});
+
 it('completes the seal only when money has arrived', () => {
   expect(sealFor('SUCCESS')).toBe('paid');
   for (const status of ['CREATED', 'AWAITING_PIN', 'PENDING', 'FAILED', 'DECLINED', 'REVERSED'] as const)
@@ -38,6 +66,16 @@ it('shrinks long amounts until they fit', () => {
   const size = fitAmount(formatPaise(paise(99_99_999_99)), 280, 96);
   expect(size).toBeGreaterThan(40);
   expect(size).toBeLessThan(62);
+});
+
+it('draws amounts in a font whose characters never change width beside each other', () => {
+  // Spacing rules between pairs once made ₹1,250 wider than its characters add up to, and it was cut to "₹1,2…".
+  const font = readFileSync(join(__dirname, '../assets/font/RupezaNumerals.ttf'));
+  const tables = Array.from({ length: font.readUInt16BE(4) }, (_, index) =>
+    font.toString('latin1', 12 + index * 16, 16 + index * 16),
+  );
+  expect(tables).toContain('hmtx');
+  expect(tables.filter((name) => ['GPOS', 'GSUB', 'kern'].includes(name))).toEqual([]);
 });
 
 it('types only valid rupee amounts', () => {

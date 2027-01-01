@@ -5,15 +5,17 @@ import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import type { RootScreen } from '@/app/navigation';
 import { describeError, describeOutcome } from '@/data/copy';
 import { usePayees, usePayment } from '@/data/queries';
-import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER } from '@/theme/tokens';
+import { OnNote, useTheme } from '@/theme/ThemeProvider';
+import { GUTTER, RADIUS } from '@/theme/tokens';
 import { Row } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
-import { Icon } from '@/ui/Icon';
+import { CLEAR, Rosette } from '@/ui/Engraving';
+import { Icon, type IconName } from '@/ui/Icon';
 import { Money } from '@/ui/Money';
 import { Stage } from '@/ui/Page';
-import { CLEAR, Seal, sealFor } from '@/ui/Seal';
-import { Text } from '@/ui/Text';
+import { Press } from '@/ui/Press';
+import { sealFor, type SealState } from '@/ui/Seal';
+import { FONT, Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
 import { Receipt, shareReceipt } from './Receipt';
 import { useAuthorization } from './useAuthorization';
@@ -33,9 +35,10 @@ const SHORT = {
   returned: msg('Returned'),
 };
 
+const ICONS: Partial<Record<SealState, IconName>> = { waiting: 'activity', failed: 'alert' };
+
 export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   const { paymentId } = route.params;
-  const theme = useTheme();
   const still = useReducedMotion();
   const { width, height, short } = useFrame();
   const { progress, send, check } = useAuthorization(paymentId);
@@ -70,116 +73,149 @@ export function Outcome({ navigation, route }: RootScreen<'Outcome'>) {
   const failed = unsent || status === 'FAILED' || status === 'DECLINED';
   const paid = status === 'SUCCESS' && !sending && !unsent;
   const state = sending ? 'sending' : unsent ? 'failed' : sealFor(status);
-  const size = Math.min(width - 24, height * (short ? 0.37 : 0.43), 372);
+  const size = Math.min(width * 1.06, height * (short ? 0.4 : 0.42));
   const word = sending ? t('Sending') : unsent ? t('Not sent') : t(SHORT[state]);
 
+  // A payment that took nothing, or was handed back, is no longer a note.
+  const printed = state === 'sending' || state === 'waiting' || state === 'paid';
+
   return (
-    <Stage
-      back="none"
-      footer={
-        sending ? null : (
-          <>
-            {pending ? (
-              <Button
-                label={t('Check again')}
-                onPress={() => void check(progress.payment)}
-                loading={progress.checking}
-              />
-            ) : limit ? null : unsent ? (
-              <Button label={t('Try again')} onPress={() => void send()} />
-            ) : failed && payment && payee ? (
-              <Button
-                label={t('Try again')}
-                onPress={() =>
-                  // Back to the amount, for a new payment that needs its own approval.
-                  navigation.replace('Amount', { payee, amount: payment.amount, note: payment.note })
-                }
-              />
-            ) : paid ? (
-              <Button label={t('Share receipt')} onPress={() => shareReceipt(progress.payment)} />
-            ) : null}
-            <Button
-              label={t('Done')}
-              kind={status === 'REVERSED' || limit || (failed && !unsent && !payee) ? 'primary' : 'quiet'}
-              onPress={done}
-            />
-          </>
-        )
-      }
-    >
-      <View
-        accessible
-        accessibilityLiveRegion="assertive"
-        accessibilityLabel={
-          sending
-            ? t('Sending {amount}', { amount: payment ? speak(payment.amount) : '' })
-            : `${words.title}. ${payment ? speak(payment.amount) : ''}. ${words.body}`
+    <OnNote amount={printed ? (payment?.amount ?? 0) : 0}>
+      <Stage
+        back="none"
+        footer={
+          sending ? null : (
+            <>
+              {pending ? (
+                <Button
+                  label={t('Check again')}
+                  onPress={() => void check(progress.payment)}
+                  loading={progress.checking}
+                />
+              ) : limit ? null : unsent ? (
+                <Button label={t('Try again')} onPress={() => void send()} />
+              ) : failed && payment && payee ? (
+                <Button
+                  label={t('Try again')}
+                  onPress={() =>
+                    // Back to the amount, for a new payment that needs its own approval.
+                    navigation.replace('Amount', { payee, amount: payment.amount, note: payment.note })
+                  }
+                />
+              ) : null}
+              <View style={styles.actions}>
+                <Button
+                  label={t('Done')}
+                  kind={paid || status === 'REVERSED' || limit || (failed && !unsent && !payee) ? 'primary' : 'quiet'}
+                  onPress={done}
+                  style={styles.fill}
+                />
+                {paid ? <ShareButton onPress={() => shareReceipt(progress.payment)} /> : null}
+              </View>
+            </>
+          )
         }
       >
-        <Seal id={payment?.counterparty.vpa ?? paymentId} size={size} state={state}>
-          <Animated.View
-            key={word}
-            entering={still ? undefined : FadeIn.duration(sending ? 200 : 260).delay(sending ? 0 : 180)}
-            style={styles.word}
-          >
-            {paid ? <Icon name="verified" filled color={theme.positive} size={20} /> : null}
-            <Text
-              variant="strong"
-              maxFontSizeMultiplier={1.15}
-              color={paid ? theme.positive : failed && !sending ? theme.negative : theme.ink}
-            >
-              {word}
-            </Text>
-          </Animated.View>
-          {payment ? <Money amount={payment.amount} max={size * 0.165} within={size * CLEAR} align="center" /> : null}
-        </Seal>
-        <View style={styles.words}>
-          {payment ? (
-            <Text variant="heading" align="center">
-              {payment.counterparty.name}
-            </Text>
-          ) : null}
-          {sending || paid ? null : (
-            <>
-              {words.title === word ? null : (
-                <Text variant="strong" align="center">
-                  {words.title}
-                </Text>
-              )}
-              <Text align="center" muted={!pending}>
-                {words.body}
+        <View
+          accessible
+          accessibilityLiveRegion="assertive"
+          accessibilityLabel={
+            sending
+              ? t('Sending {amount}', { amount: payment ? speak(payment.amount) : '' })
+              : `${words.title}. ${payment ? speak(payment.amount) : ''}. ${words.body}`
+          }
+        >
+          <View style={styles.rosette}>
+            <Rosette size={size} state={state}>
+              <Animated.View
+                key={word}
+                entering={still ? undefined : FadeIn.duration(sending ? 200 : 260).delay(sending ? 0 : 180)}
+              >
+                <Word text={word} state={state} />
+              </Animated.View>
+              {payment ? <Money amount={payment.amount} max={size * 0.2} within={size * CLEAR} align="center" /> : null}
+            </Rosette>
+          </View>
+          <View style={styles.words}>
+            {payment ? (
+              <Text variant="heading" maxFontSizeMultiplier={1.4} style={styles.name}>
+                {payment.counterparty.name}
               </Text>
-            </>
-          )}
-          {progress.stage === 'known' && progress.checkFailed ? (
-            <Text variant="strong" align="center">
-              {t('We couldn’t check just now. Try once you’re connected.')}
-            </Text>
-          ) : null}
-          {sending ? null : (
-            <Text variant="small" muted align="center">
-              {t('Test payment. No real money moved.')}
-            </Text>
-          )}
+            ) : null}
+            {sending || paid ? null : (
+              <>
+                {words.title === word ? null : <Text variant="strong">{words.title}</Text>}
+                <Text>{words.body}</Text>
+              </>
+            )}
+            {progress.stage === 'known' && progress.checkFailed ? (
+              <Text variant="strong">{t('We couldn’t check just now. Try once you’re connected.')}</Text>
+            ) : null}
+            {sending ? null : (
+              <Text variant="small" muted>
+                {t('Test payment. No real money moved.')}
+              </Text>
+            )}
+          </View>
         </View>
-      </View>
-      {!sending && payment ? (
-        <Animated.View entering={still ? undefined : FadeIn.duration(260).delay(320)} style={styles.facts}>
-          {unsent ? null : (
-            <Receipt payment={payment}>
-              {paid ? null : (
-                <Row title={t('See details')} chevron onPress={() => navigation.replace('Payment', { paymentId })} />
-              )}
-            </Receipt>
-          )}
-        </Animated.View>
-      ) : null}
-    </Stage>
+        {!sending && payment ? (
+          <Animated.View entering={still ? undefined : FadeIn.duration(260).delay(320)} style={styles.facts}>
+            {unsent ? null : (
+              <Receipt payment={payment} bare>
+                {paid ? null : (
+                  <Row title={t('See details')} chevron onPress={() => navigation.replace('Payment', { paymentId })} />
+                )}
+              </Receipt>
+            )}
+          </Animated.View>
+        ) : null}
+      </Stage>
+    </OnNote>
+  );
+}
+
+/** The result, in a word and a shape, so it never rests on colour. */
+function Word({ text, state }: { text: string; state: SealState }) {
+  const theme = useTheme();
+  const color = state === 'paid' ? theme.positive : state === 'failed' ? theme.negative : theme.ink;
+  const icon = ICONS[state];
+  return (
+    <View style={styles.word}>
+      {state === 'paid' ? <Icon name="done" filled color={color} size={22} /> : null}
+      {icon ? <Icon name={icon} color={color} size={21} /> : null}
+      <Text variant="strong" maxFontSizeMultiplier={1.15} color={color} style={styles.wordText}>
+        {text}
+      </Text>
+    </View>
+  );
+}
+
+function ShareButton({ onPress }: { onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Press onPress={onPress} accessibilityLabel={t('Share receipt')} style={[styles.share, { borderColor: theme.ink }]}>
+      <Icon name="share" color={theme.ink} size={25} />
+    </Press>
   );
 }
 
 const styles = StyleSheet.create({
-  word: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  words: { gap: 3, paddingHorizontal: GUTTER + 8, paddingTop: 4 },
-  facts: { paddingTop: 14 },
+  fill: { flex: 1 },
+  actions: { flexDirection: 'row', gap: 10 },
+  share: {
+    width: 60,
+    minHeight: 60,
+    borderWidth: 1.5,
+    borderRadius: RADIUS.control,
+    borderCurve: 'continuous',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rosette: { alignItems: 'center', marginHorizontal: -20 },
+  // The ring is round, so there is more room above the amount than beside it.
+  word: { flexDirection: 'row', alignItems: 'center', gap: 5, marginHorizontal: -18 },
+  wordText: { fontFamily: FONT.semibold },
+  words: { gap: 3, paddingHorizontal: GUTTER, paddingTop: 10 },
+  name: { fontFamily: FONT.semibold, fontSize: 27, lineHeight: 32, letterSpacing: -0.6 },
+  facts: { paddingTop: 12 },
 });

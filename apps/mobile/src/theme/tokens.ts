@@ -23,6 +23,8 @@ export interface Theme {
   negative: string;
   /** The tick beside a name the bank has confirmed. */
   verified: string;
+  /** Printed on a note, with engraving behind the words. */
+  engraved?: boolean;
 }
 
 export const themes: Record<SchemeName, Theme> = {

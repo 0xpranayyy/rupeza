@@ -60,9 +60,11 @@ interface IconButtonProps {
   selected?: boolean;
   /** Without a ground of its own, for use inside a field. */
   plain?: boolean;
+  /** Moves the drawing itself to the screen's margin, where a plain icon would look indented. */
+  edge?: boolean;
 }
 
-export function IconButton({ icon, label, onPress, color, size = TOUCH, plain, selected }: IconButtonProps) {
+export function IconButton({ icon, label, onPress, color, size = TOUCH, plain, edge, selected }: IconButtonProps) {
   const theme = useTheme();
   return (
     <Press
@@ -74,6 +76,7 @@ export function IconButton({ icon, label, onPress, color, size = TOUCH, plain, s
       style={[
         styles.icon,
         { width: size, height: size, borderRadius: size / 2 },
+        edge && styles.edge,
         !plain && { backgroundColor: selected ? theme.ink : theme.surface, borderColor: theme.rule, borderWidth: 1 },
       ]}
     >
@@ -95,5 +98,6 @@ const styles = StyleSheet.create({
   },
   content: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   label: { flexShrink: 1 },
+  edge: { marginLeft: -13 },
   icon: { alignItems: 'center', justifyContent: 'center' },
 });

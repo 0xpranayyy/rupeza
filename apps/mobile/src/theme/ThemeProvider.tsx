@@ -1,6 +1,7 @@
-import { createContext, useContext, type PropsWithChildren } from 'react';
+import { createContext, useContext, useMemo, type PropsWithChildren } from 'react';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 import { usePreferences } from '@/data/preferences';
+import { noteFor, printOn } from './notes';
 import { themes, type Theme } from './tokens';
 
 const styles = StyleSheet.create({ ground: { flex: 1 } });
@@ -19,6 +20,13 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 }
 
 export const useTheme = () => useContext(ThemeContext);
+
+/** Everything inside is printed on the note this amount belongs to. No amount leaves the page as it is. */
+export function OnNote({ amount, children }: PropsWithChildren<{ amount: number }>) {
+  const page = useTheme();
+  const theme = useMemo(() => printOn(noteFor(amount), page, page.name), [amount, page]);
+  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+}
 
 export function AlwaysDark({ children }: PropsWithChildren) {
   return <ThemeContext.Provider value={themes.dark}>{children}</ThemeContext.Provider>;

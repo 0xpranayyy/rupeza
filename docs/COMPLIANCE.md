@@ -58,6 +58,8 @@ to be v1.0 of 18 September 2026, merging circulars up to 31 July 2026. It should
 
 - **Lawyer:** company structure, contract with the sponsor bank, privacy policy and terms, data protection duties, trademark
   search in classes 9, 36 and 42 (including closeness to RuPay and M-Pesa).
+  Also whether the Note design, which uses banknote colours and abstract engraving but no picture of a note, is clear of
+  the rules on reproducing currency (not checked yet).
 - **Sponsor bank:** NPCI application, certification, call limits, transaction limits, disputes, KYC duties, how the unique
   factor is met.
 - **CERT-In empanelled auditor:** the data storage audit and the security audit the bank and NPCI ask for.

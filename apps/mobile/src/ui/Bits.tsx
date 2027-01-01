@@ -2,7 +2,7 @@ import { Children, type PropsWithChildren, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { simulator } from '@/providers';
 import { useTheme } from '@/theme/ThemeProvider';
-import { GUTTER, RADIUS, TOUCH } from '@/theme/tokens';
+import { GUTTER, RADIUS } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
 import { FONT, Text } from './Text';
@@ -12,8 +12,20 @@ import { t } from '@/i18n';
 export const INSET = 16;
 
 /** One row of a group. In a long list, `first` and `last` round off its ends. */
-export function Cell({ first, last, children }: PropsWithChildren<{ first?: boolean; last?: boolean }>) {
+export function Cell({
+  first,
+  last,
+  bare,
+  children,
+}: PropsWithChildren<{ first?: boolean; last?: boolean; bare?: boolean }>) {
   const theme = useTheme();
+  if (bare)
+    return (
+      <View style={styles.bare}>
+        <View style={[styles.hairline, { backgroundColor: theme.rule }]} />
+        {children}
+      </View>
+    );
   return (
     <View
       style={[
@@ -29,12 +41,13 @@ export function Cell({ first, last, children }: PropsWithChildren<{ first?: bool
   );
 }
 
-export function Group({ children }: PropsWithChildren) {
+/** `bare` rows sit straight on the page, between lines. */
+export function Group({ bare, children }: PropsWithChildren<{ bare?: boolean }>) {
   const items = Children.toArray(children);
   return (
     <View>
       {items.map((item, index) => (
-        <Cell key={index} first={index === 0} last={index === items.length - 1}>
+        <Cell key={index} bare={bare} first={index === 0} last={index === items.length - 1}>
           {item}
         </Cell>
       ))}
@@ -241,6 +254,8 @@ export function Notice({
 }
 
 const styles = StyleSheet.create({
+  // Text lines up with the page's own edge.
+  bare: { marginHorizontal: GUTTER - INSET },
   cell: { marginHorizontal: GUTTER, borderLeftWidth: 1, borderRightWidth: 1, overflow: 'hidden' },
   first: { borderTopWidth: 1, borderTopLeftRadius: RADIUS.group, borderTopRightRadius: RADIUS.group, paddingTop: 4 },
   last: {
@@ -271,7 +286,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: INSET,
     paddingVertical: 11,
-    minHeight: TOUCH,
+    minHeight: 44,
   },
   factLabel: { flexShrink: 0 },
   factValue: { flex: 1, fontFamily: FONT.medium },

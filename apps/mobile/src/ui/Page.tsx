@@ -8,6 +8,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { GUTTER, RADIUS } from '@/theme/tokens';
 import { TestBadge } from './Bits';
 import { IconButton } from './Button';
+import { Ground } from './Engraving';
 import { Icon } from './Icon';
 import { useTabSpace } from './TabBar';
 import { Text } from './Text';
@@ -18,7 +19,7 @@ interface HeaderProps {
   onBack?: () => void;
 }
 
-export function Header({ back = 'back', onBack, title }: HeaderProps & { title?: string }) {
+export function Header({ back = 'back', onBack, title, bare }: HeaderProps & { title?: string; bare?: boolean }) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   return (
@@ -30,6 +31,8 @@ export function Header({ back = 'back', onBack, title }: HeaderProps & { title?:
       ) : (
         <IconButton
           icon={back}
+          edge={bare}
+          plain={bare}
           label={back === 'close' ? t('Close') : t('Back')}
           onPress={onBack ?? (() => navigation.canGoBack() && navigation.goBack())}
         />
@@ -115,12 +118,10 @@ export function Stage({ footer, children, ...header }: PropsWithChildren<StagePr
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.fill, { backgroundColor: theme.background }]}
-    >
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
       <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
-      <Header {...header} />
+      <Ground />
+      <Header {...header} bare />
       <OfflineBar />
       <ScrollView
         contentContainerStyle={styles.scroll}

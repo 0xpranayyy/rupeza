@@ -2,6 +2,24 @@
 
 Newest first. Each entry says what we chose and why, in a few lines.
 
+## 28 December 2026: the design is Note, replacing Mint
+
+Mint still looked like a template: the same white boxes on every screen, and seals that were mostly decoration. In Note,
+colour carries the one thing that matters, the amount. Every payment takes the colour of its size, as notes in a wallet
+do, so many slips of an extra zero change the whole screen. Not all do: ₹2,000 and ₹20,000 are the same pink.
+
+- **Colour is never the only signal.** The amount, words and an icon always say the same thing. On a note, results are in
+  the note's one ink, because green and red would be lost. Failed and returned payments go back to plain paper, where
+  red means failed.
+- **Every ink is tested** for contrast of at least 4.5 to 1 on its note, day and night.
+- **Only colours and abstract patterns** are borrowed from banknotes, never a picture of one. A lawyer should still check
+  RBI's rules on reproducing notes before launch.
+- **Engraving is ready-made pictures**, tinted by the phone, for the reason given under Mint below.
+- **Amounts use figures cut from Anek with no spacing rules between pairs.** Those rules made ₹1,250 wider than the space
+  worked out for it, and it was cut off.
+
+The pay flow is built first. Other screens keep Mint until it is approved.
+
 ## 28 December 2026: daily limits belong to the server, and to the person
 
 The server checks the limits when a payment is made and again when it is approved, in the same step that starts it, so

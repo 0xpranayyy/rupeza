@@ -13,6 +13,8 @@ export const FONT = {
   regular: 'AnekLatin_400Regular',
   medium: 'AnekLatin_500Medium',
   semibold: 'AnekLatin_600SemiBold',
+  /** Wide figures, for amounts only: it holds no letters. */
+  numerals: 'RupezaNumerals',
 } as const;
 
 const DEVANAGARI = /[\u0900-\u097F]/;

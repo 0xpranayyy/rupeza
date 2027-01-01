@@ -36,6 +36,7 @@ export default function App() {
     AnekDevanagari_600SemiBold,
     AnekLatin_500Medium,
     AnekLatin_600SemiBold,
+    RupezaNumerals: require('./assets/font/RupezaNumerals.ttf') as number,
   });
   const [booted, setBooted] = useState(false);
 

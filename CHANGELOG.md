@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Rebuilt paying in the new Note design: the whole screen takes the colour of the amount, following India's banknotes, and
+  changes as you type. The other screens still have the Mint design.
+- The result screen is printed on the same note. Its engraving turns while money is sent and opens out when it is paid.
+  A failed or returned payment loses its colour.
+- In dark mode, notes are deep, and their colour becomes the ink.
+- Amounts are set in larger, wider figures. Suggested amounts show the colour they will turn the screen.
+- Typing up to a bigger note can be felt as a light tick.
 - Added Hindi across the whole app: every screen, error, receipt, date, amount in words and screen-reader label. It
   follows the phone's language, and can be changed on the first screen or in Look and feel. A native speaker has not
   reviewed it yet.

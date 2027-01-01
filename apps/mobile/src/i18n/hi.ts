@@ -83,6 +83,7 @@ export const hi = {
   'Paying from {bank}, ending {digits}. Change': '{bank} से, खाते के आखिरी अंक {digits}। बदलें',
   'Choose an account': 'खाता चुनें',
   'Accounts didn’t load. Try again': 'खाते लोड नहीं हुए। फिर कोशिश करें',
+  'From {account}': '{account} से',
   'Loading accounts': 'खाते लोड हो रहे हैं',
   'Pay {amount}': '{amount} भेजें',
   Pay: 'भेजें',

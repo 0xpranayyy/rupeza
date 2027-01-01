@@ -101,7 +101,10 @@ export function SlideToApprove({ label, onApprove, busy }: { label: string; onAp
         accessibilityActions={[{ name: 'activate' }]}
         onAccessibilityAction={approve}
         onLayout={(event) => setTrack(event.nativeEvent.layout.width)}
-        style={[styles.track, { backgroundColor: theme.surface, borderColor: theme.rule }]}
+        style={[
+          styles.track,
+          { backgroundColor: theme.engraved ? theme.background : theme.surface, borderColor: theme.rule },
+        ]}
       >
         <Animated.View style={[styles.words, words]}>
           <Text variant="strong" color={theme.ink} maxFontSizeMultiplier={1.3}>

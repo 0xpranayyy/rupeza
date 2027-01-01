@@ -142,7 +142,10 @@ simulation: payments stay in test mode.
 
 ## Design
 
-The design is called **Mint**. Everyone you pay has a seal: fine woven lines, like the engraving on a banknote, worked
+The design is moving to **Note**: every payment takes the colour of its size, like India's banknotes. Paying and its result
+are built in it. The colours are in `apps/mobile/src/theme/notes.ts`, and `design/note` makes the engraving and figures.
+
+Every other screen still uses the earlier design, **Mint**. Everyone you pay has a seal: fine woven lines, like the engraving on a banknote, worked
 out from their UPI ID so it is always the same. The seal also shows what happened to the money.
 
 | Payment  | The seal                    |

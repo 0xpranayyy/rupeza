@@ -29,16 +29,17 @@ import { useIsOffline } from '@/data/network';
 import { queryClient, useAccounts, useAllowance } from '@/data/queries';
 import { formatDay } from '@/data/time';
 import { getProvider } from '@/providers';
-import { useTheme } from '@/theme/ThemeProvider';
+import { noteFor } from '@/theme/notes';
+import { OnNote, useTheme } from '@/theme/ThemeProvider';
 import { GUTTER, RADIUS } from '@/theme/tokens';
 import { Group, Monogram, Row, Verified } from '@/ui/Bits';
 import { Button } from '@/ui/Button';
+import { RosetteAhead } from '@/ui/Engraving';
 import { Icon } from '@/ui/Icon';
 import { Keypad, typeAmount } from '@/ui/Keypad';
 import { Money } from '@/ui/Money';
 import { Stage } from '@/ui/Page';
 import { Press } from '@/ui/Press';
-import { Avatar, SealAhead } from '@/ui/Seal';
 import { Confirm, Sheet } from '@/ui/Sheet';
 import { FONT, fontFor, Text } from '@/ui/Text';
 import { useFrame } from '@/ui/useFrame';
@@ -53,11 +54,102 @@ function display(typed: string): string {
 
 const typedFrom = (amount: Paise) => toUpiAmount(amount).replace(/\.00$/, '');
 
+// Each of these reads the theme for itself, because it is inside the note and the screen is not.
+
+function From({ name }: { name: string }) {
+  const theme = useTheme();
+  return (
+    <>
+      <Text variant="small" numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.shrink}>
+        {t('From {account}', { account: name })}
+      </Text>
+      <Icon name="chevron" color={theme.ink} size={16} />
+    </>
+  );
+}
+
+function Aside({ trouble, words }: { trouble: string | null; words: string }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.aside} accessibilityRole={trouble ? 'alert' : undefined}>
+      {trouble ? (
+        <View style={styles.sign}>
+          <Icon name="alert" color={theme.negative} size={19} />
+        </View>
+      ) : null}
+      <Text variant="small" muted={!trouble} color={trouble ? theme.negative : undefined} style={styles.shrink}>
+        {trouble ?? words}
+      </Text>
+    </View>
+  );
+}
+
+function Usual({ amount }: { amount: Paise }) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.usual, { backgroundColor: theme.background, borderColor: theme.rule }]}>
+      <Text variant="strong" maxFontSizeMultiplier={1.3} style={styles.usualText}>
+        {formatPaise(amount)}
+      </Text>
+    </View>
+  );
+}
+
+function NoteField({
+  note,
+  onChange,
+  onWriting,
+  widest,
+}: {
+  note: string;
+  onChange: (text: string) => void;
+  onWriting: (writing: boolean) => void;
+  widest: number;
+}) {
+  const theme = useTheme();
+  return (
+    <>
+      <View style={{ maxWidth: widest }}>
+        {/* Never seen: it gives the field the exact width of what is written, so the pencil stays beside it. */}
+        <Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.3}
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          aria-hidden
+          style={styles.sizer}
+        >
+          {note || t('Add a note')}
+        </Text>
+        <TextInput
+          value={note}
+          onFocus={() => onWriting(true)}
+          onBlur={() => onWriting(false)}
+          onChangeText={onChange}
+          placeholder={t('Add a note')}
+          placeholderTextColor={theme.muted}
+          accessibilityLabel={t('Note, optional')}
+          selectionColor={theme.ink}
+          maxFontSizeMultiplier={1.3}
+          returnKeyType="done"
+          style={[
+            StyleSheet.absoluteFill,
+            styles.note,
+            styles.noRing,
+            { color: theme.ink, fontFamily: fontFor(note || t('Add a note')) },
+          ]}
+        />
+      </View>
+      <Icon name="edit" color={theme.ink} size={19} />
+    </>
+  );
+}
+
 /** Everything about a payment on one screen, so approving it is the very next step. */
 export function Amount({ navigation, route }: RootScreen<'Amount'>) {
   const { payee, amount: preset, note: presetNote } = route.params;
   const theme = useTheme();
-  const { short, width } = useFrame();
+  const { short, width, height } = useFrame();
   const still = useReducedMotion();
   const offline = useIsOffline();
   const accounts = useAccounts();
@@ -118,6 +210,9 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
   const begin = (allowDuplicate = false) => account && start.mutate({ from: account, allowDuplicate });
 
   const type = (next: string) => {
+    // A step up to a bigger note is felt as well as seen.
+    const rupees = (parseRupees(next.replace(/\.$/, '')) ?? 0) as Paise;
+    if ((noteFor(rupees)?.from ?? 0) > (noteFor(amount)?.from ?? 0) && amount > 0) haptic.tick();
     setTyped(next);
     if (start.error) start.reset();
   };
@@ -147,136 +242,107 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
         ? t('Last paid: {amount}, {day}', { amount: formatPaise(latest.amount), day: formatDay(latest.createdAt) })
         : ' ';
 
+  const from = account
+    ? `${account.bankName} ${account.maskedNumber.slice(-4)}`
+    : accounts.isError
+      ? t('Accounts didn’t load. Try again')
+      : t('Loading accounts');
+
   return (
     <>
-      <Stage
-        footer={
-          <>
-            <Press
-              give={0.985}
-              onPress={() => (accounts.data ? setChoosing(true) : void accounts.refetch())}
-              accessibilityLabel={
-                account
-                  ? t('Paying from {bank}, ending {digits}. Change', {
-                      bank: account.bankName,
-                      digits: account.maskedNumber.slice(-4),
-                    })
-                  : t('Choose an account')
-              }
-              style={styles.from}
-            >
-              <Icon name="accounts" color={theme.muted} size={21} />
-              <Text numberOfLines={1} style={styles.fill} maxFontSizeMultiplier={1.3}>
-                {account
-                  ? `${account.bankName} ${account.maskedNumber.slice(-4)}`
-                  : accounts.isError
-                    ? t('Accounts didn’t load. Try again')
-                    : t('Loading accounts')}
-              </Text>
-              <Icon name="chevron" color={theme.muted} size={19} />
-            </Press>
-            {/* Fixed here, so no name or text size can push a key off the screen. */}
-            {writing ? null : <Keypad compact={short} onKey={press} onClear={() => type('')} />}
-            <Button
-              label={ready ? t('Pay {amount}', { amount: formatPaise(amount) }) : t('Pay')}
-              onPress={() => begin()}
-              loading={start.isPending}
-              disabled={!ready || !account || offline}
-              hint={t('Opens approval. Nothing is sent until you approve.')}
-            />
-          </>
-        }
-      >
-        <View
-          style={[styles.payee, short && styles.beside]}
-          accessible
-          accessibilityLabel={t('Paying {name}, bank-verified name, {vpa}', {
-            name: payee.verifiedName,
-            vpa: payee.vpa,
-          })}
+      <OnNote amount={amount}>
+        <Stage
+          footer={
+            <>
+              {/* Fixed here, so no name or text size can push a key off the screen. */}
+              {writing ? null : <Keypad compact={short} onKey={press} onClear={() => type('')} />}
+              <Button
+                label={ready ? t('Pay {amount}', { amount: formatPaise(amount) }) : t('Pay')}
+                onPress={() => begin()}
+                loading={start.isPending}
+                disabled={!ready || !account || offline}
+                hint={t('Opens approval. Nothing is sent until you approve.')}
+              />
+              <Press
+                give={0.985}
+                onPress={() => (accounts.data ? setChoosing(true) : void accounts.refetch())}
+                accessibilityLabel={
+                  account
+                    ? t('Paying from {bank}, ending {digits}. Change', {
+                        bank: account.bankName,
+                        digits: account.maskedNumber.slice(-4),
+                      })
+                    : t('Choose an account')
+                }
+                style={styles.from}
+              >
+                <From name={from} />
+              </Press>
+            </>
+          }
         >
-          <Avatar id={payee.vpa} name={payee.verifiedName} size={short ? 52 : 74} />
-          <View style={short && styles.shrink}>
+          <View
+            style={styles.payee}
+            accessible
+            accessibilityLabel={t('Paying {name}, bank-verified name, {vpa}', {
+              name: payee.verifiedName,
+              vpa: payee.vpa,
+            })}
+          >
             <Text
-              variant={short && payee.verifiedName.length > 22 ? 'strong' : 'heading'}
-              align={short ? 'left' : 'center'}
+              variant="heading"
               numberOfLines={2}
               maxFontSizeMultiplier={1.4}
-              style={!short && styles.name}
+              style={[styles.name, (short || payee.verifiedName.length > 22) && styles.longName]}
             >
               {payee.verifiedName}
             </Text>
-            <Verified align={short ? 'left' : 'center'} />
+            <Verified />
           </View>
-        </View>
 
-        <SealAhead id={payee.vpa} />
+          <RosetteAhead />
 
-        <View style={styles.middle}>
-          <Animated.View style={shaking} accessibilityLiveRegion="polite">
-            <Money
-              amount={amount}
-              text={display(typed)}
-              max={short ? 58 : 96}
-              align="center"
-              color={typed ? theme.ink : theme.muted}
-            />
-          </Animated.View>
-          <Text
-            variant="small"
-            align="center"
-            color={trouble ? theme.negative : theme.muted}
-            numberOfLines={trouble ? 3 : 2}
-            accessibilityRole={trouble ? 'alert' : 'text'}
-          >
-            {trouble ?? aside}
-          </Text>
-          {/* The note takes this place once typing starts, so nothing below it moves. */}
-          <View style={styles.chips}>
-            {!typed && usual.length > 0 ? (
-              usual.map((entry) => (
-                <Press
-                  key={entry}
-                  quiet
-                  accessibilityLabel={t('Use {amount}, as before', { amount: speak(entry) })}
-                  onPress={() => {
-                    haptic.tap();
-                    type(typedFrom(entry));
-                  }}
-                  style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.rule }]}
-                >
-                  <Text variant="strong" figures maxFontSizeMultiplier={1.3}>
-                    {formatPaise(entry)}
-                  </Text>
-                </Press>
-              ))
-            ) : (
-              <View style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.rule }]}>
-                <TextInput
-                  value={note}
-                  onFocus={() => setWriting(true)}
-                  onBlur={() => setWriting(false)}
-                  onChangeText={(text) => setNote(text.slice(0, 80))}
-                  placeholder={t('Add a note')}
-                  placeholderTextColor={theme.muted}
-                  accessibilityLabel={t('Note, optional')}
-                  selectionColor={theme.ink}
-                  maxFontSizeMultiplier={1.3}
-                  returnKeyType="done"
-                  style={[
-                    styles.note,
-                    styles.noRing,
-                    // Grows with what is written, up to the width of the screen.
-                    { color: theme.ink, fontFamily: fontFor(note || t('Add a note')) },
-                    { width: Math.min(width - 110, Math.max(84, note.length * 8.4 + 14)) },
-                  ]}
+          <View style={styles.middle}>
+            <Animated.View style={shaking} accessibilityLiveRegion="polite">
+              <Money
+                amount={amount}
+                text={display(typed)}
+                max={short ? 66 : height < 800 ? 112 : 138}
+                color={typed ? undefined : theme.muted}
+              />
+            </Animated.View>
+            <Aside trouble={trouble} words={aside} />
+            {/* The note takes this place once typing starts, so nothing below it moves. */}
+            <View style={styles.chips}>
+              {!typed && usual.length > 0 ? (
+                usual.map((entry) => (
+                  <Press
+                    key={entry}
+                    quiet
+                    accessibilityLabel={t('Use {amount}, as before', { amount: speak(entry) })}
+                    onPress={() => {
+                      haptic.tap();
+                      type(typedFrom(entry));
+                    }}
+                  >
+                    {/* Each in its own colour, as it will turn the screen. */}
+                    <OnNote amount={entry}>
+                      <Usual amount={entry} />
+                    </OnNote>
+                  </Press>
+                ))
+              ) : (
+                <NoteField
+                  note={note}
+                  onChange={(text) => setNote(text.slice(0, 80))}
+                  onWriting={setWriting}
+                  widest={width - GUTTER * 2 - 40}
                 />
-                <Icon name="edit" color={theme.muted} size={18} />
-              </View>
-            )}
+              )}
+            </View>
           </View>
-        </View>
-      </Stage>
+        </Stage>
+      </OnNote>
 
       <Sheet visible={choosing} onClose={() => setChoosing(false)} title={t('Pay from')}>
         <View style={styles.bleed}>
@@ -321,7 +387,7 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
           </>
         }
         approveLabel={t('Approve {amount}', { amount: formatPaise(amount) })}
-        slide
+        slide={amount}
         busy={false}
         onApprove={() => {
           if (!paymentId) return;
@@ -335,25 +401,33 @@ export function Amount({ navigation, route }: RootScreen<'Amount'>) {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  payee: { alignItems: 'center', paddingHorizontal: GUTTER },
-  // Side by side on a small phone, which leaves room for the note.
-  beside: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
+  payee: { paddingHorizontal: GUTTER, paddingTop: 4, gap: 2 },
+  name: { fontFamily: FONT.semibold, fontSize: 30, lineHeight: 35, letterSpacing: -0.7 },
+  longName: { fontSize: 23, lineHeight: 28, letterSpacing: -0.4 },
+  middle: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: GUTTER, paddingVertical: 4 },
+  aside: { flexDirection: 'row', gap: 7, minHeight: 21 },
+  sign: { flexShrink: 0, paddingTop: 1 },
   shrink: { flexShrink: 1 },
-  name: { paddingTop: 7 },
-  middle: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: GUTTER, paddingVertical: 6 },
-  chips: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingTop: 10 },
-  chip: {
+  chips: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 },
+  usual: {
+    minHeight: 44,
+    marginTop: 8,
+    borderWidth: 1,
+    borderRadius: RADIUS.tile,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+  },
+  usualText: { fontFamily: FONT.semibold },
+  sizer: { opacity: 0, paddingRight: 10 },
+  note: { padding: 0, fontFamily: FONT.regular, fontSize: 17.5 },
+  noRing: Platform.select({ web: { outlineStyle: 'none' } as object, default: {} }),
+  from: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
+    gap: 4,
     minHeight: 44,
-    borderWidth: 1,
-    borderRadius: RADIUS.control,
-    paddingHorizontal: 15,
+    marginBottom: -8,
   },
-  note: { height: 42, padding: 0, fontFamily: FONT.regular, fontSize: 16.5 },
-  noRing: Platform.select({ web: { outlineStyle: 'none' } as object, default: {} }),
-  from: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, paddingHorizontal: 6 },
   bleed: { marginHorizontal: -GUTTER },
 });
