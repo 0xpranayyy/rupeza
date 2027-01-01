@@ -10,7 +10,9 @@ struct Scan: View {
     }
 
     @Environment(Session.self) private var session
+    @Environment(\.page) private var page
     @Environment(\.words) private var t
+    @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.openURL) private var openURL
     let onClose: () -> Void
     let onFind: () -> Void
@@ -21,27 +23,14 @@ struct Scan: View {
     @State private var problem: Message?
     @State private var showsSamples = false
 
-    private let ink = Color(hex: 0xF6F4EC)
-
     var body: some View {
-        ZStack {
-            Color(hex: 0x101110).ignoresSafeArea()
-            if case .on(let capture) = camera {
-                Viewfinder(capture: capture).ignoresSafeArea().accessibilityHidden(true)
-                Color.black.opacity(0.35).ignoresSafeArea()
-            }
-            VStack(spacing: 20) {
-                TopBar(exit: .close, onExit: onClose)
-                Spacer(minLength: 0)
-                window
-                words
-                Spacer(minLength: 0)
-                footer
-            }
+        VStack(spacing: 20) {
+            TopBar(exit: .close, onExit: onClose)
+            words
+            window
+            Spacer(minLength: 0)
+            footer
         }
-        .foregroundStyle(ink)
-        .environment(\.page, .paper(dark: true))
-        .environment(\.colorScheme, .dark)
         .task { await open() }
         .onDisappear { close() }
         .sheet(isPresented: $showsSamples) {
@@ -52,22 +41,31 @@ struct Scan: View {
         }
     }
 
-    /// The rosette is the frame you point with. It turns while the name is being checked.
+    /// What the camera sees. Its edge thickens while the name is being checked.
     private var window: some View {
-        Rosette(mood: isChecking ? .sending : problem == nil ? .waiting : .faded)
-            .frame(maxWidth: 340)
-            .overlay {
-                if case .on = camera {
-                } else {
-                    Image(systemName: "qrcode").font(.system(size: 56, weight: .light)).accessibilityHidden(true)
-                }
+        let shape = RoundedRectangle(cornerRadius: 32, style: .continuous)
+        return ZStack {
+            page.ink.opacity(0.07)
+            if case .on(let capture) = camera {
+                Viewfinder(capture: capture).accessibilityHidden(true)
+            } else {
+                Image(systemName: "qrcode").font(.system(size: 64, weight: .light)).foregroundStyle(page.muted)
+                    .accessibilityHidden(true)
             }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: 340, maxHeight: 340)
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(isChecking ? page.ink : page.rule, lineWidth: isChecking ? 4 : 1.5) }
+        .scaleEffect(isChecking && !still ? 0.96 : 1)
+        .animation(still ? nil : .settle, value: isChecking)
+        .padding(.horizontal, 28)
     }
 
     private var words: some View {
         VStack(spacing: 4) {
-            Text(title).face(.heading)
-            if let detail { Text(detail).face(.body).opacity(0.8) }
+            Text(title).face(.title).minimumScaleFactor(0.7)
+            if let detail { Text(detail).face(.body).foregroundStyle(page.muted) }
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, Metrics.gutter)

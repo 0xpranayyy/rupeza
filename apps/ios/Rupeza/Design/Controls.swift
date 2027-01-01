@@ -75,96 +75,6 @@ private struct Sweep: View {
     }
 }
 
-/// Money moves only when it is moved: a tap never pays. With VoiceOver, Switch Control or reduced motion it is a
-/// plain button that does the same thing.
-struct SlideToApprove: View {
-    @Environment(\.page) private var page
-    @Environment(\.words) private var t
-    @Environment(\.accessibilityReduceMotion) private var still
-    @Environment(\.accessibilityVoiceOverEnabled) private var hasVoiceOver
-    @Environment(\.accessibilitySwitchControlEnabled) private var hasSwitchControl
-    let label: String
-    let onApprove: () -> Void
-    @State private var offset: CGFloat = 0
-    @State private var step = 0
-    @State private var isDone = false
-
-    private let knob: CGFloat = 56
-    private let inset: CGFloat = 4
-    private static let armed = 0.86
-    private static let steps = 5
-
-    var body: some View {
-        if still || hasVoiceOver || hasSwitchControl {
-            MainButton(title: label, action: approve)
-        } else {
-            track
-        }
-    }
-
-    private func approve() {
-        guard !isDone else { return }
-        isDone = true
-        Feedback.sent()
-        onApprove()
-    }
-
-    private var track: some View {
-        GeometryReader { box in
-            let end = max(box.size.width - knob - inset * 2, 1)
-            ZStack(alignment: .leading) {
-                shape.fill(page.ground).overlay { shape.strokeBorder(page.rule) }
-                Text(t("Slide to approve"))
-                    .face(.strong)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(maxWidth: .infinity)
-                    .padding(.leading, knob + inset)
-                    .padding(.trailing, 12)
-                    .opacity(1 - Double(offset / (end * 0.5)))
-                shape.fill(page.ink).frame(width: offset + knob + inset * 2)
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(page.ground)
-                    .frame(width: knob, height: knob)
-                    .offset(x: offset + inset)
-            }
-            .contentShape(shape)
-            .gesture(slide(to: end))
-        }
-        .frame(height: knob + inset * 2)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction(.default, approve)
-    }
-
-    private func slide(to end: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 4)
-            .onChanged { drag in
-                guard !isDone else { return }
-                offset = min(max(drag.translation.width, 0), end)
-                // Four light detents on the way, then a firmer one where letting go approves.
-                let share = Double(offset / end) / Self.armed
-                let reached = min(Self.steps, Int(share * Double(Self.steps)))
-                if reached > step { reached == Self.steps ? Feedback.armed() : Feedback.tick() }
-                step = reached
-            }
-            .onEnded { _ in
-                guard !isDone else { return }
-                if step == Self.steps {
-                    withAnimation(.easeOut(duration: 0.09)) { offset = end }
-                    approve()
-                } else {
-                    step = 0
-                    withAnimation(.settle) { offset = 0 }
-                }
-            }
-    }
-
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: Metrics.control, style: .continuous) }
-}
-
 struct Keypad: View {
     @Environment(\.words) private var t
     var height: CGFloat = 62
@@ -199,7 +109,7 @@ struct Keypad: View {
                 case .delete: Image(systemName: "delete.left").font(.system(size: 23))
                 }
             }
-            .font(.custom("RupezaNumerals", fixedSize: 29))
+            .font(.custom("HostGrotesk-Medium", fixedSize: 29))
             .frame(maxWidth: .infinity)
             .frame(height: height)
         }
@@ -230,7 +140,7 @@ struct Chip: View {
             if let icon = Self.icons[payee.category ?? ""] {
                 Image(systemName: icon).font(.system(size: 18, weight: .medium))
             } else {
-                Text(String(payee.name.prefix(1))).font(.custom("AnekLatin-SemiBold", fixedSize: 20))
+                Text(String(payee.name.prefix(1))).font(.custom("HostGrotesk-SemiBold", fixedSize: 20))
             }
         }
         .foregroundStyle(page.ink)
@@ -312,6 +222,7 @@ struct TestMode: View {
 /// The top of every screen: a way out, and the test notice.
 struct TopBar: View {
     enum Exit { case back, close }
+    static let height: CGFloat = 48
 
     @Environment(\.words) private var t
     var title: String?
@@ -333,7 +244,7 @@ struct TopBar: View {
             Spacer(minLength: 0)
             TestMode()
         }
-        .frame(minHeight: 48)
+        .frame(minHeight: Self.height)
         .padding(.horizontal, Metrics.gutter)
     }
 }

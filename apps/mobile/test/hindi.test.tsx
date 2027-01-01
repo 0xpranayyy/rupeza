@@ -20,7 +20,7 @@ const sources = (folder: string): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
     entry.isDirectory()
       ? sources(join(folder, entry.name))
-      : /\.tsx?$/.test(entry.name) && !entry.name.startsWith('hi')
+      : /\.(tsx?|swift)$/.test(entry.name) && !entry.name.startsWith('hi')
         ? [readFileSync(join(folder, entry.name), 'utf8')]
         : [],
   );
@@ -42,8 +42,10 @@ it('is written in Hindi, apart from names and addresses', () => {
   expect(same.map(([english]) => english).sort()).toEqual(['UPI ID', 'UPI IDs', 'name@{handle}']);
 });
 
-it('has no phrase the app no longer uses', () => {
-  const code = [...sources(join(__dirname, '../src')), readFileSync(join(__dirname, '../App.tsx'), 'utf8')].join('\n');
+// The iPhone app in `apps/ios` takes its Hindi from here too.
+it('has no phrase that neither app uses', () => {
+  const folders = ['../src', '../../ios/Rupeza'].map((folder) => join(__dirname, folder));
+  const code = [...folders.flatMap(sources), readFileSync(join(__dirname, '../App.tsx'), 'utf8')].join('\n');
   expect(Object.keys(hi).filter((phrase) => !code.includes(phrase))).toEqual([]);
 });
 

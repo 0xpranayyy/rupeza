@@ -2,6 +2,21 @@
 
 Newest first. Each entry says what we chose and why, in a few lines.
 
+## 1 January 2027: the design is Tide, replacing Note
+
+One live light sits behind the screen, and a wave of it goes up as money leaves. It was chosen from three working
+prototypes. The iPhone app's payment flow has it first. The other screens, and the Android app, follow once it has been
+seen on a phone.
+
+- **The light has a job.** Its colour is the state of the payment: orange normal, green paid, blue checking, grey not
+  paid. Words and an icon repeat it, and a test holds all of them to a contrast of 4.5 to 1 or better.
+- **Timing is in `RupezaCore`, drawing is in `Tide.metal`.** So waves, interruptions and the finger are all tested. A wave
+  under way is never cut off: it hurries, and the next one follows.
+- **Cost.** It is drawn at full speed only while something moves, and 15 times a second at rest. Battery use and
+  smoothness on older phones have not been measured.
+- **Approving is a swipe up** on a full screen, in place of a slider on a sheet. In the real app the bank's own PIN screen
+  follows it, which must be settled with Juspay.
+
 ## 1 January 2027: a native iPhone app in SwiftUI, beside the React Native one
 
 Asked for by the owner. SwiftUI gives the iPhone its own rolling digits, springs, sheets and accessibility, which is most
@@ -16,7 +31,7 @@ a payment rule made twice. We should pick one before launch.
 - **Paying is one screen that changes**, not several, so the rosette can carry someone from the amount to the result. The
   idea of one thing staying on screen throughout came from a reference the owner sent. Nothing else was taken from it.
 
-## 28 December 2026: the design is Note, replacing Mint
+## 28 December 2026: the design is Note, replacing Mint (since replaced by Tide)
 
 Mint still looked like a template: the same white boxes on every screen, and seals that were mostly decoration. In Note,
 colour carries the one thing that matters, the amount. Every payment takes the colour of its size, as notes in a wallet

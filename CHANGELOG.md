@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Chose the Tide design. Rebuilt paying in the iPhone app in it: one light runs from scanning to the receipt, and a wave
+  goes up as the money leaves. Orange is normal, green is paid, blue is checking with the bank and grey is not paid.
+  Words and an icon always say the same. Its other screens still have the old look.
+- The iPhone app now approves a payment with a swipe up, on a full screen with the verified name, UPI ID and account. A
+  short swipe does nothing. With VoiceOver, Switch Control or reduced motion it is a plain button.
+- The iPhone app's English typeface is now Host Grotesk. Hindi stays in Anek Devanagari.
 - Started a native iPhone app in SwiftUI, in `apps/ios`, in the Note design: sign-up, home, scanning, paying, receipts,
   activity, accounts and settings, in English and Hindi. It is simulated only. It has not been built in Xcode yet.
 - In the iPhone app one engraved rosette runs through every screen. It turns as you type, spins while money is sent and

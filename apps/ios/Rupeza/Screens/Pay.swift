@@ -1,8 +1,8 @@
 import RupezaCore
 import SwiftUI
 
-/// One payment, from finding someone to the receipt. It is a single screen that changes, not a stack of them, so the
-/// name, the amount and the rosette are never lost on the way.
+/// One payment, from finding someone to the receipt. It is a single screen that changes, not a stack of them, over one
+/// light that is never cut: it goes up as the money leaves and comes to rest in the colour of the answer.
 struct Pay: View {
     enum Start: Identifiable, Hashable {
         case scan, find
@@ -20,6 +20,7 @@ struct Pay: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var still
     @Namespace private var space
+    @State private var sea = Sea()
     @State private var step: Step
     @State private var amount = Paise.zero
 
@@ -37,25 +38,34 @@ struct Pay: View {
         ZStack {
             switch step {
             case .scan:
-                Scan(onClose: { dismiss() }, onFind: { step = .find }, onFound: found).transition(.opacity)
+                Scan(onClose: { dismiss() }, onFind: { step = .find }, onFound: found).transition(.swap(still))
             case .find:
-                Find(onClose: { dismiss() }, onFound: { found($0, nil, nil) }).transition(.opacity)
+                Find(onClose: { dismiss() }, onFound: { found($0, nil, nil) }).transition(.swap(still))
             case .amount(let payee, let preset, let note):
                 AmountStep(
                     payee: payee, preset: preset, presetNote: note, amount: $amount, space: space,
                     onClose: { dismiss() }, onApproved: { step = .result($0) }
                 )
-                .transition(.opacity)
+                .transition(.swap(still))
             case .result(let payment):
-                Result(payment: payment, space: space, amount: $amount, onDone: { dismiss() }) {
+                Result(payment: payment, space: space, onDone: { dismiss() }) {
                     // A new payment, which needs its own approval.
                     found(payment.payee, payment.amount, payment.note)
                 }
-                .transition(.opacity)
+                .transition(.swap(still))
             }
         }
-        .printed(on: amount)
+        .afloat(on: sea)
         .animation(still ? .easeOut(duration: 0.15) : .settle, value: step)
+        .onChange(of: step, initial: true) { _, step in
+            switch step {
+            // Just showing over the edge, out of the way of the camera.
+            case .scan: sea.wait(toward: .amount, height: 0.13)
+            case .find: sea.turn(to: .none)
+            case .amount: sea.turn(to: .amount)
+            case .result: break
+            }
+        }
     }
 
     private func found(_ payee: Payee, _ amount: Paise?, _ note: String?) {
@@ -67,6 +77,7 @@ struct Pay: View {
 /// Everything about a payment in one place, so approving it is the very next step.
 private struct AmountStep: View {
     @Environment(Session.self) private var session
+    @Environment(Sea.self) private var sea
     @Environment(\.page) private var page
     @Environment(\.words) private var t
     @Environment(\.accessibilityReduceMotion) private var still
@@ -80,7 +91,6 @@ private struct AmountStep: View {
 
     @State private var typed = ""
     @State private var note = ""
-    @State private var notches = 0
     @State private var shakes = 0
     @State private var chosen: Account?
     @State private var isStarting = false
@@ -106,52 +116,29 @@ private struct AmountStep: View {
     private var isReady: Bool { amount >= .leastPayment && limit == nil && account != nil }
 
     var body: some View {
-        GeometryReader { box in
-            let isShort = box.size.height < 640
-            ZStack(alignment: .topTrailing) {
-                Rosette(mood: .resting, notches: notches)
-                    .matchedGeometryEffect(id: "rosette", in: space)
-                    .frame(width: 300, height: 300)
-                    .offset(x: 150, y: 30)
-                    .opacity(page.isNote ? 0.55 : 0.16)
-                VStack(spacing: 0) {
-                    TopBar(exit: .close, onExit: onClose)
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 0) {
-                            name
-                            Spacer(minLength: 12)
-                            AmountText(amount: amount, typed: Key.shown(typed), size: isShort ? 68 : 118)
-                                .opacity(typed.isEmpty ? 0.34 : 1)
-                                .matchedGeometryEffect(id: "amount", in: space, properties: .position)
-                                .modifier(Shake(times: CGFloat(shakes)))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            aside.frame(minHeight: 24, alignment: .top)
-                            belowAmount.frame(minHeight: 52)
-                            Spacer(minLength: 8)
-                        }
-                        .padding(.horizontal, Metrics.gutter)
-                        .frame(minHeight: max(0, box.size.height - (isShort ? 372 : 436)))
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .scrollDismissesKeyboard(.interactively)
-                    footer(isShort: isShort)
-                }
+        ZStack {
+            // Kept while approving, so going back finds everything as it was.
+            form
+                .opacity(waiting == nil ? 1 : 0)
+                .disabled(waiting != nil)
+                .accessibilityHidden(waiting != nil)
+            if let payment = waiting {
+                Review(
+                    payment: payment, account: account, space: space,
+                    warning: past.flatMap { t.secondLook(payment.amount, past: $0) },
+                    onBack: {
+                        waiting = nil
+                        sea.turn(to: .amount)
+                    }, onApprove: { onApproved(payment) }
+                )
+                .transition(.swap(still))
             }
         }
+        .animation(still ? .easeOut(duration: 0.15) : .settle, value: waiting?.id)
         .onAppear {
             guard typed.isEmpty, note.isEmpty else { return }
             if let preset { typed = preset.typed }
             note = presetNote ?? ""
-        }
-        .sheet(item: $waiting) { payment in
-            Approval(
-                title: t("{amount} to {name}", ["amount": payment.amount.formatted, "name": payee.name]),
-                detail: payee.upiID, warning: past.flatMap { t.secondLook(payment.amount, past: $0) },
-                label: t("Approve {amount}", ["amount": payment.amount.formatted]), amount: payment.amount
-            ) {
-                waiting = nil
-                onApproved(payment)
-            }
         }
         .confirmationDialog(t("Pay from"), isPresented: $isChoosing, titleVisibility: .visible) {
             ForEach(session.accounts) { account in
@@ -169,12 +156,36 @@ private struct AmountStep: View {
         }
     }
 
+    private var form: some View {
+        Lit(light: .amount) {
+            TopBar(exit: .close, onExit: onClose)
+        } heart: {
+            VStack(spacing: 2) {
+                name
+                AmountText(amount: amount, typed: Key.shown(typed), size: 84)
+                    .opacity(typed.isEmpty ? 0.45 : 1)
+                    .matchedGeometryEffect(id: "amount", in: space, properties: .position, isSource: waiting == nil)
+                    .modifier(Shake(times: CGFloat(shakes)))
+            }
+            .multilineTextAlignment(.center)
+        } rest: { isShort in
+            VStack(spacing: 0) {
+                VStack(spacing: 0) {
+                    aside.frame(minHeight: 22, alignment: .top).multilineTextAlignment(.center)
+                    Spacer(minLength: 0)
+                    belowAmount.frame(minHeight: 46)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, Metrics.gutter)
+                footer(isShort: isShort)
+            }
+        }
+    }
+
     private var name: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(payee.name).face(.title).lineLimit(2).minimumScaleFactor(0.7)
-            Label(t("Bank-verified name"), systemImage: "checkmark.seal.fill").face(.small).foregroundStyle(
-                page.verified)
-            Text(payee.upiID).face(.small).foregroundStyle(page.muted).lineLimit(1).truncationMode(.middle)
+        VStack(spacing: 1) {
+            Text(payee.name).face(.heading).lineLimit(2).minimumScaleFactor(0.7)
+            Label(t("Bank-verified name"), systemImage: "checkmark.seal.fill").face(.small)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
@@ -190,7 +201,7 @@ private struct AmountStep: View {
             Text(
                 t("Last paid: {amount}, {day}", ["amount": last.amount.formatted, "day": t.day(last.createdAt)])
             )
-            .face(.small).foregroundStyle(page.muted)
+            .face(.small)
         }
     }
 
@@ -227,7 +238,7 @@ private struct AmountStep: View {
     private func footer(isShort: Bool) -> some View {
         VStack(spacing: 0) {
             if !isWriting {
-                Keypad(height: isShort ? 48 : 62, onKey: { press($0) }, onClear: { set("") }).disabled(isStarting)
+                Keypad(height: isShort ? 44 : 58, onKey: { press($0) }, onClear: { set("") }).disabled(isStarting)
             }
             MainButton(
                 title: isReady ? t("Pay {amount}", ["amount": amount.formatted]) : t("Pay"), isWorking: isStarting
@@ -264,14 +275,13 @@ private struct AmountStep: View {
 
     private func set(_ next: String) {
         let before = amount
-        notches += next.count >= typed.count ? 1 : -1
         withAnimation(still ? nil : .spring(response: 0.3, dampingFraction: 0.8)) {
             typed = next
             amount = Key.amount(next)
         }
         problem = nil
-        // A step up to a bigger note is felt as well as seen.
-        if let now = Note.on(amount), let then = Note.on(before), now.from > then.from { Feedback.tick() }
+        // One digit more is ten times the money, so that is felt.
+        if amount >= .rupees(1000), before < .rupees(1000) { Feedback.tick() }
     }
 
     private func begin(again: Bool) {
@@ -287,6 +297,7 @@ private struct AmountStep: View {
         Task {
             do {
                 waiting = try await session.provider.start(request)
+                sea.wait(toward: .moving)
             } catch {
                 if UPIError(error) == .duplicateSuspected {
                     asksAgain = true
@@ -301,29 +312,32 @@ private struct AmountStep: View {
     }
 }
 
-/// An amount they've been paid before, in the colour it will turn the screen.
+/// An amount they've been paid before.
 private struct Usual: View {
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.page) private var page
     @Environment(\.words) private var t
     let amount: Paise
     let action: () -> Void
 
     var body: some View {
-        let page = Page.on(Note.on(amount), dark: scheme == .dark)
         Button {
             Feedback.key()
             action()
         } label: {
             Text(amount.formatted)
-                .font(.custom("RupezaNumerals", fixedSize: 18))
-                .foregroundStyle(page.ink)
+                .face(.strong)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 44)
-                .background(page.ground, in: RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous))
+                .background(page.ink.opacity(0.1), in: RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous))
         }
         .buttonStyle(Pressable(give: 0.93))
         .accessibilityLabel(t("Use {amount}, as before", ["amount": amount.spoken(t.tongue)]))
     }
+}
+
+extension AnyTransition {
+    /// One set of words gives way to the next through a blur, as if the wave had washed over them.
+    static func swap(_ still: Bool) -> AnyTransition { still ? .opacity : AnyTransition(.blurReplace) }
 }
 
 /// No, not that key.
@@ -338,19 +352,152 @@ private struct Shake: GeometryEffect {
     }
 }
 
-/// The moment the app is for. The same rosette comes to the middle, turns while the money is on its way, and opens
-/// when it has arrived.
+/// The last look before money moves. The wave waits at the bottom and follows the finger: nothing is paid by a tap.
+private struct Review: View {
+    @Environment(Sea.self) private var sea
+    @Environment(\.page) private var page
+    @Environment(\.words) private var t
+    let payment: Payment
+    let account: Account?
+    let space: Namespace.ID
+    let warning: String?
+    let onBack: () -> Void
+    let onApprove: () -> Void
+
+    var body: some View {
+        Lit(light: .moving, isLit: false) {
+            TopBar(exit: .back, onExit: onBack)
+        } heart: {
+            VStack(spacing: 3) {
+                Text(t("You’re paying")).face(.small).foregroundStyle(page.muted)
+                Text(payment.payee.name).face(.title).lineLimit(2).minimumScaleFactor(0.6)
+                    .accessibilityAddTraits(.isHeader)
+                Label(t("Bank-verified name"), systemImage: "checkmark.seal.fill").face(.small)
+                AmountText(amount: payment.amount, size: 104)
+                    .matchedGeometryEffect(id: "amount", in: space, properties: .position)
+                Text(payment.payee.upiID).face(.small).foregroundStyle(page.muted).lineLimit(1).truncationMode(.middle)
+                if let account {
+                    Text(t("From {account}", ["account": "\(account.bankName) \(account.last4)"])).face(.small)
+                        .foregroundStyle(page.muted)
+                }
+            }
+            .multilineTextAlignment(.center)
+        } rest: { isShort in
+            SwipeToPay(
+                label: t("Approve {amount}", ["amount": payment.amount.formatted]), height: isShort ? 104 : 168,
+                onPay: pay
+            ) {
+                VStack(spacing: 12) {
+                    if let warning { Label(warning, systemImage: "exclamationmark.triangle").face(.strong) }
+                    Text(
+                        t(
+                            "This is a test approval. In the live app your bank’s own secure screen opens here for your UPI PIN. Don’t type your PIN anywhere in this build."
+                        )
+                    )
+                    .face(.small)
+                    .foregroundStyle(page.muted)
+                }
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
+            }
+        }
+    }
+
+    private func pay() {
+        Feedback.sent()
+        sea.carry(.moving, and: .following)
+        onApprove()
+    }
+}
+
+/// The lower part of the screen, all of it a handle. With VoiceOver, Switch Control or reduced motion it is a plain
+/// button that does the same thing.
+private struct SwipeToPay<Above: View>: View {
+    @Environment(Sea.self) private var sea
+    @Environment(\.words) private var t
+    @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.accessibilityVoiceOverEnabled) private var hasVoiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var hasSwitchControl
+    let label: String
+    let height: CGFloat
+    let onPay: () -> Void
+    @ViewBuilder var above: Above
+    @State private var step = 0
+    @State private var isDone = false
+
+    /// Points from the start of a swipe to where letting go pays, and how many ticks are felt on the way.
+    private static var far: CGFloat { 130 }
+    private static var steps: Int { 4 }
+
+    private var isButton: Bool { still || hasVoiceOver || hasSwitchControl }
+    private var isArmed: Bool { step == Self.steps }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView { above.frame(maxWidth: .infinity) }.scrollBounceBehavior(.basedOnSize)
+            if isButton {
+                MainButton(title: label, action: pay).padding(Metrics.gutter)
+            } else {
+                VStack(spacing: 6) {
+                    Image(systemName: isArmed ? "checkmark" : "chevron.up").font(.system(size: 22, weight: .semibold))
+                        .frame(height: 26)
+                    Text(t(isArmed ? "Let go to pay" : "Swipe up to pay")).face(.strong)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: height, alignment: .bottom)
+                .padding(.bottom, 20)
+                .contentShape(Rectangle())
+                .gesture(swipe)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction(.default, pay)
+            }
+        }
+    }
+
+    private var swipe: some Gesture {
+        DragGesture(minimumDistance: 4)
+            .onChanged { drag in
+                guard !isDone else { return }
+                let up = max(0, -drag.translation.height)
+                sea.pull(Double(up / (Self.far * 2)))
+                let reached = min(Self.steps, Int(up / Self.far * CGFloat(Self.steps)))
+                if reached > step { reached == Self.steps ? Feedback.armed() : Feedback.tick() }
+                step = reached
+            }
+            .onEnded { _ in
+                guard !isDone else { return }
+                if isArmed {
+                    pay()
+                } else {
+                    step = 0
+                    sea.letGo()
+                }
+            }
+    }
+
+    private func pay() {
+        guard !isDone else { return }
+        isDone = true
+        onPay()
+    }
+}
+
+/// The moment the app is for. Waves go up while the money is on its way. The last one leaves the colour of the answer.
 private struct Result: View {
     @Environment(Session.self) private var session
+    @Environment(Sea.self) private var sea
     @Environment(\.page) private var page
     @Environment(\.words) private var t
     @Environment(\.accessibilityReduceMotion) private var still
     let payment: Payment
     let space: Namespace.ID
-    @Binding var amount: Paise
     let onDone: () -> Void
     let onAgain: () -> Void
     @State private var run: PaymentRun?
+    /// The first wave has passed the words, so they can be in the ink for light.
+    @State private var isLit = false
 
     private var stage: PaymentRun.Stage { run?.stage ?? .sending }
     private var latest: Payment { if case .known(let payment, _) = stage { payment } else { payment } }
@@ -358,19 +505,11 @@ private struct Result: View {
     private var isSending: Bool { stage == .sending }
     private var isUnsent: Bool { if case .unsent = stage { true } else { false } }
     private var limit: UPIError? { if case .unsent(let limit) = stage { limit } else { nil } }
+    private var light: Light { .result(of: isUnsent ? nil : latest.status) }
 
-    private var mood: Rosette.Mood {
-        if isSending { return .sending }
-        if isUnsent { return .faded }
-        return switch latest.status {
-        case .success: .open
-        case .created, .awaitingPin, .pending: .waiting
-        case .failed, .declined, .reversed: .faded
-        }
-    }
-
-    /// Short enough for the middle of the rosette. The full words are underneath.
+    /// Short enough for the heart of the light. The full words are underneath.
     private var word: (text: String, icon: String?, color: Color) {
+        let page = Page.heart
         if isSending { return (t("Sending"), nil, page.ink) }
         if isUnsent { return (t("Not sent"), "exclamationmark.triangle", page.negative) }
         return switch latest.status {
@@ -392,34 +531,40 @@ private struct Result: View {
     }
 
     var body: some View {
-        GeometryReader { box in
-            let size = min(box.size.width * 1.06, box.size.height * 0.46)
-            VStack(spacing: 0) {
-                TopBar()
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Rosette(mood: mood)
-                            .matchedGeometryEffect(id: "rosette", in: space)
-                            .frame(width: size, height: size)
-                            .overlay { middle(size) }
-                            .frame(maxWidth: .infinity)
-                            .padding(.horizontal, -Metrics.gutter)
-                        words
-                        if !isSending, !isUnsent { Receipt(payment: latest).transition(.opacity) }
+        Lit(light: isSending ? .moving : light, isLit: isLit) {
+            TopBar()
+        } heart: {
+            if isSending { sending.transition(.swap(still)) } else { answer.transition(.swap(still)) }
+        } rest: { _ in
+            if !isSending {
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(spacing: 14) {
+                            words
+                            Receipt(payment: latest, showsPayee: true)
+                        }
+                        .padding(.horizontal, Metrics.gutter)
                     }
-                    .padding(.horizontal, Metrics.gutter)
+                    .scrollIndicators(.hidden)
+                    .scrollBounceBehavior(.basedOnSize)
+                    footer
                 }
-                .scrollIndicators(.hidden)
-                if !isSending { footer.transition(.move(edge: .bottom).combined(with: .opacity)) }
+                .transition(still ? .opacity : .opacity.combined(with: .offset(y: 24)))
             }
         }
         .animation(still ? .easeOut(duration: 0.15) : .settle, value: stage)
         .task {
             guard run == nil else { return }
+            withAnimation(still ? nil : .easeOut(duration: 0.2).delay(0.12)) { isLit = true }
+            // With reduced motion nothing was waiting, so the light is set here.
+            if still { sea.carry(.moving, and: .moving) }
             let run = PaymentRun(provider: session.provider, id: payment.id)
             self.run = run
             await run.send()
             land()
+        }
+        .onChange(of: stage) { _, stage in
+            if stage != .sending { sea.turn(to: light) }
         }
         // Leaving halfway through would leave someone wondering. It lasts seconds.
         .interactiveDismissDisabled()
@@ -427,45 +572,50 @@ private struct Result: View {
 
     /// Sound and touch arrive with the picture, not before it.
     private func land() {
-        // A payment that took nothing, or was handed back, is no longer a note.
-        if mood == .faded { amount = .zero }
         if isUnsent { Feedback.refuse() } else { Feedback.result(latest.status) }
         AccessibilityNotification.Announcement("\(message.title). \(message.body)").post()
         Task { await session.load() }
     }
 
-    private func middle(_ size: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 5) {
-                if let icon = word.icon { Image(systemName: icon) }
-                Text(word.text).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .face(.strong)
-            .foregroundStyle(word.color)
-            .id(word.text)
-            .transition(.opacity)
-            AmountText(amount: payment.amount, size: size * 0.2)
-                .matchedGeometryEffect(id: "amount", in: space, properties: .position)
+    private var sending: some View {
+        VStack(spacing: 4) {
+            figure(104)
+            Text(t("Sending to {name}", ["name": payment.payee.name])).face(.strong).lineLimit(2)
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .frame(width: size * Rosette.clear)
+        .multilineTextAlignment(.center)
         .accessibilityElement(children: .combine)
     }
 
+    private var answer: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 7) {
+                if let icon = word.icon { Image(systemName: icon) }
+                Text(word.text).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .face(.heading)
+            .foregroundStyle(word.color)
+            figure(84)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func figure(_ size: CGFloat) -> some View {
+        AmountText(amount: payment.amount, size: size)
+            .matchedGeometryEffect(id: "amount", in: space, properties: .position)
+    }
+
     private var words: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(payment.payee.name).face(.title).lineLimit(2).minimumScaleFactor(0.7)
-            if mood != .open, !isSending {
+        VStack(spacing: 4) {
+            if latest.status != .success || isUnsent {
                 if message.title != word.text { Text(message.title).face(.strong) }
                 Text(message.body).face(.body)
             }
             if run?.checkFailed == true {
                 Text(t("We couldn’t check just now. Try once you’re connected.")).face(.strong)
             }
-            if !isSending {
-                Text(t("Test payment. No real money moved.")).face(.small).foregroundStyle(page.muted)
-            }
+            Text(t("Test payment. No real money moved.")).face(.small).foregroundStyle(page.muted)
         }
+        .multilineTextAlignment(.center)
     }
 
     @ViewBuilder private var footer: some View {
@@ -480,7 +630,7 @@ private struct Result: View {
                 MainButton(title: t("Done"), kind: .quiet, action: onDone)
             } else if isUnsent, limit == nil {
                 MainButton(title: t("Try again")) {
-                    amount = payment.amount
+                    sea.carry(.moving, and: .following)
                     Task {
                         await run?.send()
                         land()
@@ -519,9 +669,12 @@ struct Receipt: View {
     @Environment(\.page) private var page
     @Environment(\.words) private var t
     let payment: Payment
+    /// Where the name isn't already above it.
+    var showsPayee = false
 
     var body: some View {
         VStack(spacing: 0) {
+            if showsPayee { fact(t(payment.direction == .received ? "From" : "To"), payment.payee.name) }
             fact(t("UPI ID"), payment.payee.upiID, canCopy: true)
             if let account = session.accounts.first(where: { $0.id == payment.accountID }) {
                 fact(t(payment.direction == .received ? "Into" : "From"), "\(account.bankName) \(account.last4)")

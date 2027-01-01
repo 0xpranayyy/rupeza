@@ -277,7 +277,7 @@ struct PaymentLine: View {
                 Chip(payee: payment.payee, amount: isPaid || payment.status.isInFlight ? payment.amount : nil)
             } trailing: {
                 Text((isIn ? "+" : "") + payment.amount.formatted)
-                    .font(.custom("RupezaNumerals", size: 18, relativeTo: .body))
+                    .font(.custom("HostGrotesk-Medium", size: 18, relativeTo: .body))
                     .strikethrough(payment.status == .failed || payment.status == .declined)
                     .foregroundStyle(isIn && isPaid ? page.positive : isPaid ? page.ink : page.muted)
                     .fixedSize()

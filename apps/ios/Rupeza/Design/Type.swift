@@ -10,8 +10,8 @@ enum Face {
         case .hero: 46
         case .title: 32
         case .heading: 23
-        case .strong, .body: 18
-        case .small: 15.5
+        case .strong, .body: 17
+        case .small: 14.5
         }
     }
 
@@ -26,8 +26,8 @@ enum Face {
 
     var tracking: CGFloat {
         switch self {
-        case .hero: -1.4
-        case .title: -0.8
+        case .hero: -1.8
+        case .title: -1
         case .heading: -0.4
         default: 0
         }
@@ -35,7 +35,7 @@ enum Face {
 
     func font(_ tongue: Tongue) -> Font {
         let weight = self == .body || self == .small ? "Medium" : "SemiBold"
-        let family = tongue == .hindi ? "AnekDevanagari" : "AnekLatin"
+        let family = tongue == .hindi ? "AnekDevanagari" : "HostGrotesk"
         return .custom("\(family)-\(weight)", size: size, relativeTo: style)
     }
 }
@@ -65,7 +65,8 @@ struct AmountText: View {
 
     var body: some View {
         Text(typed ?? amount.formatted)
-            .font(.custom("RupezaNumerals", fixedSize: size))
+            .font(.custom("HostGrotesk-Medium", fixedSize: size))
+            .tracking(-size * 0.045)
             .lineLimit(1)
             .minimumScaleFactor(0.15)
             .contentTransition(still ? .identity : .numericText(value: Double(amount.value)))

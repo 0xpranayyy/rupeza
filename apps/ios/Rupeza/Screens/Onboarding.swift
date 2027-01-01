@@ -114,7 +114,7 @@ private struct Welcome: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 Mark().fill(page.ink).frame(width: 34, height: 34).padding(.leading, -7)
-                Text(verbatim: "rupeza").font(.custom("AnekLatin-SemiBold", fixedSize: 28)).tracking(-1)
+                Text(verbatim: "rupeza").font(.custom("HostGrotesk-SemiBold", fixedSize: 28)).tracking(-1)
                 Spacer()
                 TestMode()
             }
@@ -177,7 +177,7 @@ private struct Sheaf: View {
             }
             .overlay(alignment: .topLeading) {
                 Text(note.from.formatted)
-                    .font(.custom("RupezaNumerals", fixedSize: 34))
+                    .font(.custom("HostGrotesk-Medium", fixedSize: 34))
                     .foregroundStyle(page.ink)
                     .padding(.leading, 36)
                     .padding(.top, 14)

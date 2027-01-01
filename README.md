@@ -93,7 +93,7 @@ packages/core    Shared rules: money, UPI IDs, QR parsing, payment states, provi
 1. Open `apps/ios/Rupeza.xcodeproj`.
 2. Choose an iPhone simulator and press Run. To run it on your own iPhone, first choose your team under Signing.
 
-It has its own simulator and the same test people and codes as above. A simulator has no camera, so use **Use a test
+Paying is in the Tide design; its other screens still have the old look. It has its own simulator and the same test people and codes as above. A simulator has no camera, so use **Use a test
 code** on the scanner. Payment rules live in `apps/ios/RupezaCore`; `swift test` runs its tests on a Mac or Linux. They
 check Swift against answers written by `packages/core`, so after changing a rule there, run
 `npm test -w @rupeza/core -- -u` and then make the same change in Swift.

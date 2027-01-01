@@ -4,6 +4,8 @@
 <dict>
 	<key>UIAppFonts</key>
 	<array>
+		<string>HostGrotesk_500Medium.ttf</string>
+		<string>HostGrotesk_600SemiBold.ttf</string>
 		<string>AnekDevanagari_500Medium.ttf</string>
 		<string>AnekDevanagari_600SemiBold.ttf</string>
 		<string>AnekLatin_500Medium.ttf</string>

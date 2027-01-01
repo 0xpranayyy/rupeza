@@ -1,23 +1,19 @@
 import RupezaCore
 import SwiftUI
 
-/// Stands where the bank's own PIN screen will open. It never asks for a PIN, and does not imitate the screen that
-/// will.
+/// Asks before showing a balance. It stands where the bank's own PIN screen will open, never asks for a PIN, and does
+/// not imitate the screen that will.
 struct Approval: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.words) private var t
     @Environment(\.dismiss) private var dismiss
     let title: String
     let detail: String
-    /// Something about this payment worth a second look.
-    var warning: String?
     let label: String
-    /// Slid, on a strip of the note the amount belongs to. Looking at a balance only needs a tap.
-    var amount: Paise?
     let onApprove: () -> Void
     @State private var height: CGFloat = 420
 
-    /// A sheet is always plain paper, even over a note, so its colours can't come from the screen beneath it.
+    /// A sheet is always plain paper, so its colours can't come from the screen beneath it.
     private var page: Page { .paper(dark: scheme == .dark) }
 
     var body: some View {
@@ -27,7 +23,6 @@ struct Approval: View {
                     Text(title).face(.heading).accessibilityAddTraits(.isHeader)
                     Text(detail).face(.body).foregroundStyle(page.muted)
                 }
-                if let warning { Label(warning, systemImage: "exclamationmark.triangle").face(.strong) }
                 Label {
                     Text(
                         t(
@@ -39,11 +34,7 @@ struct Approval: View {
                 .face(.small)
                 .padding(16)
                 .background(page.surface, in: RoundedRectangle(cornerRadius: Metrics.control, style: .continuous))
-                if let amount {
-                    Strip(amount: amount, label: label, onApprove: onApprove)
-                } else {
-                    MainButton(title: label, action: onApprove)
-                }
+                MainButton(title: label, action: onApprove)
                 MainButton(title: t("Cancel"), kind: .quiet) { dismiss() }
             }
             .padding(Metrics.gutter)
@@ -58,19 +49,5 @@ struct Approval: View {
         .printed()
         .presentationDetents([.height(height), .large])
         .presentationCornerRadius(32)
-    }
-}
-
-private struct Strip: View {
-    @Environment(\.colorScheme) private var scheme
-    let amount: Paise
-    let label: String
-    let onApprove: () -> Void
-
-    var body: some View {
-        let page = Page.on(Note.on(amount), dark: scheme == .dark)
-        SlideToApprove(label: label, onApprove: onApprove)
-            .foregroundStyle(page.ink)
-            .environment(\.page, page)
     }
 }
