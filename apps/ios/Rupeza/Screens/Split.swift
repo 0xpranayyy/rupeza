@@ -17,7 +17,7 @@ struct SplitScreen: View {
     private var saved: Split? { session.splits.first { $0.id == split.id } }
 
     var body: some View {
-        let page = Page.tide(dark: scheme == .dark)
+        let page = Page.paper(dark: scheme == .dark)
         ZStack {
             switch step ?? (saved == nil ? .shares : .progress) {
             case .shares:

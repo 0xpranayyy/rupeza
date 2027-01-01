@@ -1,51 +1,52 @@
 import RupezaCore
 import SwiftUI
 
-/// From first launch to a linked account, as one movement. The rosette stays on screen throughout and turns with
-/// each thing done; only what surrounds it changes.
+/// From first launch to a linked account, on one light. It sinks to make room for what each step needs, and rises
+/// again when someone is let in.
 struct Onboarding: View {
     enum Step: Int, Comparable {
-        case welcome, number, code, device, bank
+        case welcome, number, code, device, bank, done
         static func < (a: Step, b: Step) -> Bool { a.rawValue < b.rawValue }
     }
 
     @Environment(Session.self) private var session
     @Environment(\.words) private var t
     @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.dynamicTypeSize) private var type
+    @State private var sea = Sea(.welcome)
     @State private var step = Step.welcome
     @State private var phone = ""
-    @State private var notches = 0
+    @State private var code = ""
+    @State private var found: BankStep.Found?
+    @State private var linked: Account?
     @State private var isWorking = false
     @State private var problem: Message?
 
+    private var light: Light {
+        // Large words need more of the plain page under the light.
+        let isLarge = type >= .xxLarge
+        return switch step {
+        case .welcome: isLarge ? .step : .welcome
+        case .number, .code, .bank: .step
+        case .device, .done: isLarge ? .step : .arrival
+        }
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
+        ZStack {
             if step == .welcome {
-                Welcome { go(to: .number) }.transition(.opacity)
+                Welcome { go(to: .number) }.transition(.swap(still))
             } else {
-                TopBar(exit: .back) { back() }
-                Progress(done: step.rawValue, of: Step.bank.rawValue)
-                Rosette(mood: isWorking ? .sending : problem == nil ? .resting : .faded, notches: notches)
-                    .frame(maxWidth: step == .device ? 300 : 148)
-                    .padding(.vertical, 8)
-                Group {
-                    switch step {
-                    case .welcome: EmptyView()
-                    case .number: NumberStep(isWorking: isWorking) { person in await send(to: person) }
-                    case .code:
-                        CodeStep(
-                            phone: phone, notches: $notches, isWorking: isWorking, problem: $problem, submit: verify)
-                    case .device: DeviceStep(isWorking: isWorking) { await checkDevice() }
-                    case .bank: BankStep(isWorking: $isWorking, notches: $notches, problem: $problem)
-                    }
-                }
-                .transition(.opacity.combined(with: .offset(y: still ? 0 : 18)))
-                if let problem { Trouble(message: problem).padding(.bottom, 12) }
+                steps.transition(.swap(still))
             }
         }
-        .printed()
+        .afloat(on: sea)
         .animation(still ? .easeOut(duration: 0.15) : .settle, value: step)
         .animation(.easeOut(duration: 0.2), value: problem)
+        .onChange(of: light) { _, light in sea.turn(to: light) }
+        .onChange(of: isWorking && step == .device) { _, isChecking in
+            if isChecking { sea.carry(.following, and: .arrival) } else { sea.turn(to: light) }
+        }
         .onAppear {
             // Carries on from wherever this person stopped.
             guard let profile = session.profile else { return }
@@ -53,16 +54,71 @@ struct Onboarding: View {
         }
     }
 
+    private var steps: some View {
+        Lit(light: light) {
+            if step == .done { TopBar() } else { TopBar(exit: .back) { back() } }
+        } heart: {
+            VStack(spacing: 10) {
+                Ask(message: question)
+                if step == .code { Dots(count: code.count) }
+            }
+            .id(step)
+            .transition(.swap(still))
+        } rest: { isShort in
+            VStack(spacing: 0) {
+                if step != .done { Progress(done: step.rawValue, of: Step.bank.rawValue) }
+                Group {
+                    switch step {
+                    case .welcome: EmptyView()
+                    case .number: NumberStep(isWorking: isWorking) { person in await send(to: person) }
+                    case .code: CodeStep(isWorking: isWorking, isShort: isShort, code: code) { set($0) }
+                    case .device: DeviceStep(isWorking: isWorking) { await checkDevice() }
+                    case .bank:
+                        BankStep(isWorking: $isWorking, found: $found, problem: $problem) { account in
+                            linked = account
+                            go(to: .done)
+                        }
+                    case .done: Done(account: linked) { await session.refreshProfile() }
+                    }
+                }
+                .transition(.opacity)
+                if let problem { Trouble(message: problem).padding(.vertical, 10) }
+            }
+        }
+    }
+
+    private var question: Message {
+        switch step {
+        case .welcome: Message(title: t("Money in motion"), body: "")
+        case .number:
+            Message(title: t("What’s your number?"), body: t("Test mode only accepts the sample numbers listed below."))
+        case .code: Message(title: t("Enter the code"), body: t("For {phone}", ["phone": phone.spaced]))
+        case .device:
+            Message(
+                title: t("Tie Rupeza to this phone"), body: t("Your UPI IDs will only work here, with your SIM inside.")
+            )
+        case .bank: BankStep.question(found, t)
+        case .done:
+            Message(
+                title: t(
+                    "You’re in, {name}",
+                    ["name": session.profile?.name.split(separator: " ").first.map(String.init) ?? ""]), body: "")
+        }
+    }
+
     private func go(to next: Step) {
         problem = nil
-        notches += 1
         step = next
     }
 
     private func back() {
         guard !isWorking, let before = Step(rawValue: step.rawValue - 1) else { return }
         problem = nil
-        notches -= 1
+        if step == .bank, found != nil {
+            found = nil
+            return
+        }
+        code = ""
         // The phone is checked already, or the number has changed: either way, start from the number.
         step = before > .number ? .number : before
     }
@@ -85,12 +141,21 @@ struct Onboarding: View {
 
     private func send(to phone: String) async {
         self.phone = phone
+        code = ""
         if await work({ try await session.provider.requestCode(phone: phone) }) { go(to: .code) }
     }
 
-    private func verify(_ code: String) async {
+    private func set(_ next: String) {
+        guard !isWorking, next.count <= Samples.code.count else { return }
+        code = next
+        problem = nil
+        // The last digit is the button.
+        if code.count == Samples.code.count { Task { await verify() } }
+    }
+
+    private func verify() async {
         let isRight = await work { session.signedIn(try await session.provider.verify(phone: phone, code: code)) }
-        if isRight { go(to: .device) }
+        if isRight { go(to: .device) } else { code = "" }
     }
 
     private func checkDevice() async {
@@ -102,88 +167,68 @@ struct Onboarding: View {
     }
 }
 
-/// The notes in a wallet, which is what the whole app is made of.
 private struct Welcome: View {
     @Environment(\.page) private var page
     @Environment(\.words) private var t
-    @Environment(\.accessibilityReduceMotion) private var still
-    @State private var isOut = false
+    @Environment(\.colorScheme) private var scheme
     let onStart: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                Mark().fill(page.ink).frame(width: 34, height: 34).padding(.leading, -7)
-                Text(verbatim: "rupeza").font(.custom("HostGrotesk-SemiBold", fixedSize: 28)).tracking(-1)
-                Spacer()
-                TestMode()
+            TopBar().inked(.bar(dark: scheme == .dark))
+            Spacer(minLength: 0)
+            HStack(spacing: 4) {
+                Mark().fill(page.ink).frame(width: 30, height: 30).padding(.leading, -6)
+                Text(verbatim: "Rupeza").font(.custom("HostGrotesk-SemiBold", fixedSize: 21)).tracking(-0.5)
             }
             .accessibilityElement(children: .combine)
-            .padding(.horizontal, Metrics.gutter)
-            .frame(minHeight: 48)
-
-            GeometryReader { box in
-                let gap = box.size.height / CGFloat(Note.all.count + 1)
-                ForEach(Array(Note.all.dropLast().enumerated()), id: \.offset) { place, note in
-                    Sheaf(note: note)
-                        .frame(width: box.size.width * 1.12, height: box.size.height)
-                        .rotationEffect(.degrees(-7))
-                        .offset(
-                            x: -box.size.width * 0.06,
-                            y: isOut || still ? gap * (CGFloat(place) + 0.7) : box.size.height * 1.3
-                        )
-                        .animation(
-                            still ? nil : .spring(response: 0.62, dampingFraction: 0.8).delay(Double(place) * 0.055),
-                            value: isOut)
-                }
-            }
-            .clipped()
-            .accessibilityHidden(true)
-
+            .padding(.bottom, 8)
             Text(t("Money in motion"))
                 .face(.hero)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 24)
+                .minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
             Text(t("Scan, pay and get on with your day."))
                 .face(.body)
-                .foregroundStyle(page.muted)
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.bottom, 22)
-            MainButton(title: t("Get started"), action: onStart)
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.bottom, 12)
+                .padding(.top, 6)
+                .padding(.bottom, 24)
+            MainButton(title: t("Get started"), action: onStart).padding(.bottom, 12)
         }
-        .onAppear { isOut = true }
+        .padding(.horizontal, Metrics.gutter)
     }
 }
 
-/// One note, seen from above in a pile.
-private struct Sheaf: View {
-    @Environment(\.colorScheme) private var scheme
-    let note: Note
+/// The last step: the UPI ID that is now theirs, and where its money goes.
+private struct Done: View {
+    @Environment(Session.self) private var session
+    @Environment(\.page) private var page
+    @Environment(\.words) private var t
+    let account: Account?
+    let onHome: () async -> Void
+    @State private var isOpening = false
 
     var body: some View {
-        let page = Page.on(note, dark: scheme == .dark)
-        RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .fill(page.ground)
-            .overlay(alignment: .topTrailing) {
-                Image(.rosetteInner)
-                    .resizable()
-                    .foregroundStyle(page.ink)
-                    .opacity(0.5)
-                    .frame(width: 230, height: 230)
-                    .offset(x: 24, y: -40)
+        VStack(alignment: .leading, spacing: 4) {
+            Spacer(minLength: 0)
+            Text(t("Your UPI ID")).face(.body)
+            Text(session.profile?.upiID ?? "").face(.heading).lineLimit(1).minimumScaleFactor(0.5)
+            if let account {
+                Text(
+                    t("Money sent here goes to {account}.", ["account": "\(account.bankName) \(account.last4)"])
+                )
+                .face(.body).foregroundStyle(page.muted)
             }
-            .overlay(alignment: .topLeading) {
-                Text(note.from.formatted)
-                    .font(.custom("HostGrotesk-Medium", fixedSize: 34))
-                    .foregroundStyle(page.ink)
-                    .padding(.leading, 36)
-                    .padding(.top, 14)
+            MainButton(title: t("Go to home"), isWorking: isOpening) {
+                isOpening = true
+                Task {
+                    await onHome()
+                    isOpening = false
+                }
             }
-            .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(page.rule) }
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .padding(.top, 22)
+            .padding(.bottom, 12)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Metrics.gutter)
     }
 }
 
@@ -196,10 +241,11 @@ private struct Progress: View {
     var body: some View {
         HStack(spacing: 6) {
             ForEach(1...of, id: \.self) { part in
-                Capsule().fill(part <= done ? page.ink : page.rule).frame(height: 4)
+                Capsule().fill(part <= done ? page.ink : page.ink.opacity(0.25)).frame(height: 4)
             }
         }
         .padding(.horizontal, Metrics.gutter)
+        .padding(.bottom, 6)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(t("Page {page} of {total}", ["page": "\(done)", "total": "\(of)"]))
     }
@@ -207,19 +253,38 @@ private struct Progress: View {
 
 /// The question, then what it's for.
 private struct Ask: View {
-    @Environment(\.page) private var page
-    let title: String
-    let detail: String
+    let message: Message
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(title).face(.title).accessibilityAddTraits(.isHeader)
-            Text(detail).face(.body).foregroundStyle(page.muted)
+            Text(message.title).face(.title).lineLimit(3).accessibilityAddTraits(.isHeader)
+            if !message.body.isEmpty { Text(message.body).face(.body).lineLimit(4) }
         }
+        .minimumScaleFactor(0.7)
         .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, Metrics.gutter)
-        .padding(.bottom, 14)
+        .frame(maxWidth: 300)
+    }
+}
+
+private struct Dots: View {
+    @Environment(\.page) private var page
+    @Environment(\.words) private var t
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 14) {
+            ForEach(0..<Samples.code.count, id: \.self) { place in
+                Circle()
+                    .strokeBorder(page.ink, lineWidth: 1.5)
+                    .background(Circle().fill(place < count ? page.ink : .clear))
+                    .frame(width: 15, height: 15)
+                    .scaleEffect(place == count - 1 ? 1.25 : 1)
+            }
+        }
+        .animation(.spring(response: 0.25, dampingFraction: 0.5), value: count)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(t("Six-digit code"))
+        .accessibilityValue("\(count)")
     }
 }
 
@@ -249,8 +314,6 @@ private struct NumberStep: View {
 
     var body: some View {
         ScrollView {
-            Ask(
-                title: t("What’s your number?"), detail: t("Test mode only accepts the sample numbers listed below."))
             VStack(spacing: 0) {
                 ForEach(Samples.people) { person in
                     Button {
@@ -279,69 +342,46 @@ extension String {
 private struct CodeStep: View {
     @Environment(\.page) private var page
     @Environment(\.words) private var t
-    let phone: String
-    @Binding var notches: Int
     let isWorking: Bool
-    @Binding var problem: Message?
-    let submit: (String) async -> Void
-    @State private var code = ""
+    let isShort: Bool
+    let code: String
+    let onChange: (String) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                Ask(title: t("Enter the code"), detail: t("For {phone}", ["phone": phone.spaced]))
-                HStack(spacing: 14) {
-                    ForEach(0..<Samples.code.count, id: \.self) { place in
-                        Circle()
-                            .strokeBorder(page.ink, lineWidth: 1.5)
-                            .background(Circle().fill(place < code.count ? page.ink : .clear))
-                            .frame(width: 15, height: 15)
-                            .scaleEffect(place == code.count - 1 ? 1.25 : 1)
+                VStack(spacing: 0) {
+                    ViewThatFits {
+                        HStack(spacing: 10) { hint }
+                        VStack(spacing: 0) { hint }
                     }
-                }
-                .animation(.spring(response: 0.25, dampingFraction: 0.5), value: code)
-                .padding(.vertical, 8)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(t("Six-digit code"))
-                .accessibilityValue("\(code.count)")
-                HStack(spacing: 10) {
-                    Text(t("Your test code is {code}", ["code": Samples.code]))
-                    Button(t("Fill it in")) { set(Samples.code) }
-                        .underline()
-                        .frame(minHeight: 44)
-                }
-                .face(.small)
-                Text(t("No SMS is sent in test mode. Never type a real bank OTP here."))
                     .face(.small)
-                    .foregroundStyle(page.muted)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, Metrics.gutter)
+                    Text(t("No SMS is sent in test mode. Never type a real bank OTP here."))
+                        .face(.small)
+                        .foregroundStyle(page.muted)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, Metrics.gutter)
             }
-            Keypad(hasPoint: false) { key in
+            .scrollBounceBehavior(.basedOnSize)
+            Keypad(height: isShort ? 46 : 60, hasPoint: false) { key in
                 switch key {
-                case .digit(let digit): set(code + "\(digit)")
-                case .delete: set(String(code.dropLast()))
+                case .digit(let digit): onChange(code + "\(digit)")
+                case .delete: onChange(String(code.dropLast()))
                 case .point: break
                 }
             } onClear: {
-                set("")
+                onChange("")
             }
             .disabled(isWorking)
             .padding(.horizontal, Metrics.gutter)
         }
     }
 
-    private func set(_ next: String) {
-        guard !isWorking, next.count <= Samples.code.count else { return }
-        notches += next.count - code.count
-        code = next
-        problem = nil
-        guard code.count == Samples.code.count else { return }
-        // The last digit is the button.
-        Task {
-            await submit(code)
-            if problem != nil { code = "" }
-        }
+    @ViewBuilder private var hint: some View {
+        Text(t("Your test code is {code}", ["code": Samples.code]))
+        Button(t("Fill it in")) { onChange(Samples.code) }.underline().frame(minHeight: 44)
     }
 }
 
@@ -352,15 +392,13 @@ private struct DeviceStep: View {
     let onCheck: () async -> Void
 
     var body: some View {
-        ScrollView {
-            Ask(
-                title: t("Tie Rupeza to this phone"),
-                detail: t("Your UPI IDs will only work here, with your SIM inside."))
+        VStack(spacing: 12) {
+            Spacer(minLength: 0)
+            Text(t("In test mode no SMS is sent.")).face(.small).foregroundStyle(page.muted)
+            MainButton(title: t("Verify this phone"), isWorking: isWorking) { Task { await onCheck() } }
         }
-        Text(t("In test mode no SMS is sent.")).face(.small).foregroundStyle(page.muted).padding(.bottom, 12)
-        MainButton(title: t("Verify this phone"), isWorking: isWorking) { Task { await onCheck() } }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.bottom, 12)
+        .padding(.horizontal, Metrics.gutter)
+        .padding(.bottom, 12)
     }
 }
 
@@ -369,16 +407,29 @@ struct BankStep: View {
     @Environment(Session.self) private var session
     @Environment(\.page) private var page
     @Environment(\.words) private var t
+    struct Found {
+        let bank: Bank
+        let accounts: [Account]
+    }
+
     @Binding var isWorking: Bool
-    @Binding var notches: Int
+    @Binding var found: Found?
     @Binding var problem: Message?
-    var onLinked: () -> Void = {}
-    @State private var found: (bank: Bank, accounts: [Account])?
+    let onLinked: (Account) -> Void
+
+    /// What is being asked, shown by whoever shows this list.
+    static func question(_ found: Found?, _ t: Phrasebook) -> Message {
+        if let found {
+            return Message(title: t("Found at {bank}", ["bank": found.bank.name]), body: t("Choose an account"))
+        }
+        return Message(
+            title: t("Choose your bank"),
+            body: t("We’ll look for accounts on your number. These banks are made up for testing."))
+    }
 
     var body: some View {
         ScrollView {
             if let found {
-                Ask(title: t("Found at {bank}", ["bank": found.bank.name]), detail: t("Choose an account"))
                 list(found.accounts) { account in
                     let isLinked = session.accounts.contains(account)
                     row(
@@ -387,18 +438,16 @@ struct BankStep: View {
                     ) {
                         try await session.provider.link(account)
                         Feedback.armed()
-                        await session.refreshProfile()
-                        onLinked()
+                        onLinked(account)
                     }
                     .disabled(isLinked)
                 }
                 MainButton(title: t("Try another bank"), kind: .quiet) { self.found = nil }
             } else {
-                Ask(
-                    title: t("Choose your bank"),
-                    detail: t("We’ll look for accounts on your number. These banks are made up for testing."))
                 list(Samples.banks) { bank in
-                    row(bank.name) { found = (bank, try await session.provider.findAccounts(at: bank)) }
+                    row(bank.name) {
+                        found = Found(bank: bank, accounts: try await session.provider.findAccounts(at: bank))
+                    }
                 }
             }
         }
@@ -425,7 +474,6 @@ struct BankStep: View {
                 problem = nil
                 do {
                     try await work()
-                    notches += 1
                 } catch {
                     problem = t.message(for: error)
                     Feedback.refuse()

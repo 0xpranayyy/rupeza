@@ -18,6 +18,17 @@ public struct Light: Equatable, Sendable {
     }
 
     public static let none = Light(.day, strength: 0)
+    /// The first thing anyone sees, so it has most of the screen.
+    public static let welcome = Light(.day, level: 1)
+    /// Steps with a list or a keypad under them.
+    public static let step = Light(.day, level: 0.68)
+    /// Steps with little under them: checking the phone, and being let in.
+    public static let arrival = Light(.day, level: 0.95)
+    public static let home = Light(.day, level: 0.72)
+    public static let activity = Light(.day, level: 0.62)
+    /// Tall enough to hold a code to scan.
+    public static let you = Light(.day, level: 0.78)
+
     /// While an amount is typed. Short, so the keypad has the plain page to itself.
     public static let amount = Light(.day, level: 0.68)
 

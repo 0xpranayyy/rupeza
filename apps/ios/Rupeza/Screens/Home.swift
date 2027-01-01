@@ -35,34 +35,44 @@ struct Home: View {
 
 private struct HomeScreen: View {
     @Environment(Session.self) private var session
+    @Environment(\.page) private var page
     @Environment(\.words) private var t
     @Binding var path: [Place]
     @Binding var paying: Pay.Start?
+    @State private var sea = Sea(.home)
     @State private var splitting: Split?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                if let account = session.accounts.first {
-                    AccountNote(account: account)
-                } else if session.problem == nil {
-                    RoundedRectangle(cornerRadius: Metrics.group, style: .continuous)
-                        .fill(.quaternary).frame(height: 190)
-                }
-                people
-                comingBack
-                SpendingLine(path: $path)
-                Recent(path: $path)
+        Lit(light: .home) {
+            top
+        } heart: {
+            if let account = session.accounts.first {
+                Balance(account: account)
+            } else if session.problem == nil {
+                ProgressView().accessibilityLabel(t("Loading accounts"))
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.bottom, 16)
+        } rest: { _ in
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        people
+                        VStack(alignment: .leading, spacing: 0) {
+                            SpendingLine(path: $path)
+                            comingBack
+                        }
+                        Recent(path: $path)
+                    }
+                    .padding(.horizontal, Metrics.gutter)
+                    .padding(.vertical, 18)
+                }
+                .scrollIndicators(.hidden)
+                .refreshable { await session.load() }
+                .fadingAtTop()
+                bottom
+            }
         }
-        .scrollIndicators(.hidden)
-        .refreshable { await session.load() }
-        .safeAreaInset(edge: .top, spacing: 0) { top }
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
         .fullScreenCover(item: $splitting) { SplitScreen(split: $0) }
-        .printed()
+        .afloat(on: sea)
         .toolbar(.hidden, for: .navigationBar)
     }
 
@@ -73,8 +83,7 @@ private struct HomeScreen: View {
             TestMode()
         }
         .padding(.horizontal, Metrics.gutter)
-        .frame(minHeight: 48)
-        .modifier(OnGround())
+        .frame(minHeight: TopBar.height)
     }
 
     /// Money others still owe, for as long as they do.
@@ -113,8 +122,8 @@ private struct HomeScreen: View {
                     paying = .find
                 } label: {
                     VStack(spacing: 7) {
-                        Image(systemName: "plus").font(.system(size: 19, weight: .medium)).frame(width: 56, height: 40)
-                            .overlay { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(.tertiary) }
+                        Image(systemName: "plus").font(.system(size: 20, weight: .medium)).frame(width: 56, height: 56)
+                            .overlay { Circle().strokeBorder(page.rule, lineWidth: 1.5) }
                         Text(t("New")).face(.small)
                     }
                 }
@@ -126,7 +135,7 @@ private struct HomeScreen: View {
                         paying = .payee(payee)
                     } label: {
                         VStack(spacing: 7) {
-                            Chip(payee: payee, amount: session.history?.first { $0.payee == payee }?.amount)
+                            Chip(payee: payee, size: 56)
                             Text(payee.name.split(separator: " ").first.map(String.init) ?? payee.name)
                                 .face(.small)
                                 .lineLimit(1)
@@ -144,19 +153,22 @@ private struct HomeScreen: View {
 
     /// The one thing people open the app to do, where a thumb already is.
     private var bottom: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 10) {
             side("clock.arrow.circlepath", t("Activity")) { path.append(.activity) }
             MainButton(title: t("Scan and pay"), icon: "qrcode.viewfinder") { paying = .scan }
             side("person", t("You")) { path.append(.you) }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, Metrics.gutter)
         .padding(.vertical, 10)
-        .modifier(OnGround())
     }
 
     private func side(_ icon: String, _ name: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: 23)).frame(width: 56, height: 56)
+            Image(systemName: icon).font(.system(size: 22)).frame(width: 60, height: 60)
+                .overlay {
+                    RoundedRectangle(cornerRadius: Metrics.control, style: .continuous)
+                        .strokeBorder(page.rule, lineWidth: 1.5)
+                }
         }
         .buttonStyle(Pressable(give: 0.85))
         .accessibilityLabel(name)
@@ -171,14 +183,8 @@ private struct MarkInk: View {
     }
 }
 
-/// Keeps scrolled content from showing through a bar.
-private struct OnGround: ViewModifier {
-    @Environment(\.page) private var page
-    func body(content: Content) -> some View { content.background { page.ground.ignoresSafeArea() } }
-}
-
-/// The account, printed like a note. Its balance is asked for, shown with its time, and hidden again.
-private struct AccountNote: View {
+/// The account in the heart of the light. Its balance is asked for, and hidden again.
+private struct Balance: View {
     @Environment(Session.self) private var session
     @Environment(\.words) private var t
     @Environment(\.accessibilityReduceMotion) private var still
@@ -187,47 +193,39 @@ private struct AccountNote: View {
     @State private var isAsking = false
     @State private var isChecking = false
     @State private var problem: Message?
-    private let ink = Color(hex: 0xE9F3EC)
+
+    private var name: String { "\(account.bankName) \(account.last4)" }
 
     var body: some View {
         Button {
             if balance == nil { isAsking = true } else { balance = nil }
         } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(account.bankName).face(.strong)
-                Text("\(t(account.kind == .savings ? "Savings" : "Current")) \(account.last4)").face(.small).opacity(
-                    0.8)
-                Spacer(minLength: 34)
+            VStack(spacing: 2) {
                 if let balance {
-                    Text(t("Balance, just now")).face(.small).opacity(0.8)
-                    AmountText(amount: balance, size: 44)
+                    Text(t("Balance, just now")).face(.small)
+                    AmountText(amount: balance, size: 72)
+                    Text(name).face(.small)
                 } else {
-                    Text(problem?.title ?? t("Check balance")).face(.heading)
+                    Text(name).face(.body)
+                    if isChecking {
+                        ProgressView().frame(minHeight: 40).accessibilityLabel(t("Checking"))
+                    } else {
+                        Text(problem?.title ?? t("Check balance")).face(.title)
+                        if let problem { Text(problem.body).face(.small) }
+                    }
                 }
             }
-            .foregroundStyle(ink)
-            .padding(20)
-            .frame(maxWidth: .infinity, minHeight: 190, alignment: .leading)
-            .background(alignment: .trailing) {
-                Rosette(mood: isChecking ? .sending : balance == nil ? .resting : .open)
-                    .frame(width: 270, height: 270)
-                    .offset(x: 78)
-                    .opacity(0.75)
-                    .environment(
-                        \.page,
-                        Page(
-                            ground: Color(hex: 0x1F3B34), surface: .clear, ink: ink, muted: ink, rule: ink,
-                            positive: ink,
-                            negative: ink, verified: ink, hasLightInk: true))
-            }
-            .background(Color(hex: 0x1F3B34))
-            .clipShape(RoundedRectangle(cornerRadius: Metrics.group, style: .continuous))
+            .lineLimit(3)
+            .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 112)
         }
-        .buttonStyle(Pressable(give: 0.985))
+        .buttonStyle(Pressable())
+        .disabled(isChecking)
         .animation(still ? nil : .settle, value: balance)
         .accessibilityLabel(
             balance.map { t("Balance {amount}. Hide balance", ["amount": $0.spoken(t.tongue)]) }
-                ?? "\(t("{bank}, ending {digits}", ["bank": account.bankName, "digits": account.last4])). \(t("Check balance"))"
+                ?? "\(t("{bank}, ending {digits}", ["bank": account.bankName, "digits": account.last4])). \(problem.map { "\($0.title). \($0.body)" } ?? t("Check balance"))"
         )
         .sheet(isPresented: $isAsking) {
             Approval(
@@ -297,7 +295,7 @@ private struct Recent: View {
     }
 }
 
-/// A payment in a list: a small note in its own colour, who, and how much.
+/// A payment in a list: who, what for, and how much.
 struct PaymentLine: View {
     @Environment(\.page) private var page
     @Environment(\.words) private var t
@@ -309,9 +307,6 @@ struct PaymentLine: View {
         let isPaid = payment.status == .success
         Button(action: action) {
             Line(title: payment.payee.name, detail: detail) {
-                // What took nothing, or was handed back, is no longer a note.
-                Chip(payee: payment.payee, amount: isPaid || payment.status.isInFlight ? payment.amount : nil)
-            } trailing: {
                 Text((isIn ? "+" : "") + payment.amount.formatted)
                     .font(.custom("HostGrotesk-Medium", size: 18, relativeTo: .body))
                     .strikethrough(payment.status == .failed || payment.status == .declined)

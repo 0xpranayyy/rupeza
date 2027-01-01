@@ -35,7 +35,7 @@ struct RupezaApp: App {
         var body: some View {
             Group {
                 if !session.hasStarted {
-                    Color.clear.printed()
+                    Color.clear.plain()
                 } else if session.isReady {
                     Home().transition(.opacity)
                 } else {
@@ -44,7 +44,7 @@ struct RupezaApp: App {
             }
             .animation(.easeOut(duration: 0.3), value: session.isReady)
             // Sets the page's colours for every screen and sheet that follows.
-            .printed()
+            .plain()
             .environment(session)
             .task {
                 Feedback.prepare()
@@ -60,7 +60,7 @@ struct RupezaApp: App {
             Notice(message: t.message(for: UPIError.notConfigured))
                 .padding(Metrics.gutter)
                 .frame(maxHeight: .infinity)
-                .printed()
+                .plain()
         }
     }
 #endif

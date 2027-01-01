@@ -93,3 +93,11 @@ public struct Payment: Codable, Identifiable, Hashable, Sendable {
         return true
     }
 }
+
+extension [Payment] {
+    /// What has gone out since a moment. Only payments that went through count.
+    public func sent(since start: Date) -> Paise {
+        filter { $0.direction == .sent && $0.status == .success && $0.createdAt >= start }
+            .reduce(.zero) { $0 + $1.amount }
+    }
+}

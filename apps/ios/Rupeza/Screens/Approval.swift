@@ -46,7 +46,7 @@ struct Approval: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .printed()
+        .plain()
         .presentationDetents([.height(height), .large])
         .presentationCornerRadius(32)
     }

@@ -24,8 +24,11 @@ struct Activity: View {
     @Environment(Session.self) private var session
     @Environment(\.words) private var t
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var still
     @Binding var path: [Place]
+    @State private var sea = Sea(.activity)
     @State private var search = ""
+    @FocusState private var isTyping: Bool
     @State private var filter = Filter.all
 
     private func name(_ filter: Filter) -> String {
@@ -52,9 +55,41 @@ struct Activity: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
+        // Looking for something, the answers need the room.
+        let isSearching = isTyping || !search.isEmpty
+        Lit(light: .activity, isLit: !isSearching, isOpen: !isSearching) {
+            TopBar(title: t("Activity"), exit: .back) { dismiss() }
+        } heart: {
+            week
+        } rest: { _ in
+            VStack(spacing: 0) {
                 controls
+                list
+            }
+        }
+        .animation(still ? .easeOut(duration: 0.15) : .settle, value: isSearching)
+        .afloat(on: sea)
+        .onChange(of: isSearching) { _, isSearching in sea.turn(to: isSearching ? .none : .activity) }
+        .toolbar(.hidden, for: .navigationBar)
+        .modifier(SwipeBack())
+    }
+
+    /// Nothing is claimed until the payments have loaded.
+    @ViewBuilder private var week: some View {
+        if let history = session.history {
+            VStack(spacing: 2) {
+                Text(t("Sent in the last 7 days")).face(.body)
+                AmountText(amount: history.sent(since: .now.addingTimeInterval(-7 * 86_400)), size: 60)
+            }
+            .accessibilityElement(children: .combine)
+        } else if session.problem == nil {
+            ProgressView().accessibilityLabel(t("Loading"))
+        }
+    }
+
+    private var list: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 if search.isEmpty && filter == .all { SpendingLine(path: $path) }
                 if let problem = session.problem {
                     Notice(
@@ -81,12 +116,6 @@ struct Activity: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await session.load() }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            TopBar(title: t("Activity"), exit: .back) { dismiss() }
-        }
-        .printed()
-        .toolbar(.hidden, for: .navigationBar)
-        .modifier(SwipeBack())
     }
 
     private var controls: some View {
@@ -94,6 +123,7 @@ struct Activity: View {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").accessibilityHidden(true)
                 TextField(t("Name, note or amount"), text: $search).face(.body).autocorrectionDisabled()
+                    .focused($isTyping)
                 if !search.isEmpty {
                     Button {
                         search = ""
@@ -128,7 +158,8 @@ struct Activity: View {
             }
             .scrollIndicators(.hidden)
         }
-        .padding(.vertical, 8)
+        .padding(.horizontal, Metrics.gutter)
+        .padding(.top, 8)
     }
 }
 
@@ -147,8 +178,8 @@ private struct DayHeader: View {
         }
         .face(.small)
         .foregroundStyle(page.muted)
-        .padding(.vertical, 8)
-        .background(page.ground)
+        .padding(.top, 14)
+        .padding(.bottom, 2)
     }
 }
 
@@ -187,57 +218,61 @@ struct SwipeBack: ViewModifier {
     }
 }
 
+/// One payment, in the light of how it ended.
 struct PaymentDetail: View {
     @Environment(Session.self) private var session
+    @Environment(\.page) private var page
     @Environment(\.words) private var t
     @Environment(\.dismiss) private var dismiss
     let id: Payment.ID
     @Binding var paying: Pay.Start?
+    @State private var sea = Sea()
     @State private var isChecking = false
     @State private var splitting: Split?
     @State private var problem: Message?
 
     var body: some View {
         let payment = session.history?.first { $0.id == id }
-        let isNote = payment.map { $0.status == .success || $0.status.isInFlight } ?? false
-        VStack(spacing: 0) {
+        let light = payment.map { Light.result(of: $0.status) } ?? .none
+        Lit(light: light, isLit: payment != nil, isOpen: payment != nil) {
             TopBar(exit: .back) { dismiss() }
+        } heart: {
             if let payment {
-                ScrollView { facts(payment).padding(.horizontal, Metrics.gutter) }
-                footer(payment)
-            } else {
-                Notice(message: t.message(for: UPIError.paymentNotFound)).padding(.horizontal, Metrics.gutter)
-                Spacer()
+                Verdict(word: payment.verdict(t)) { AmountText(amount: payment.amount, size: 84) }
+            }
+        } rest: { _ in
+            VStack(spacing: 0) {
+                if let payment {
+                    ScrollView { facts(payment).padding(.horizontal, Metrics.gutter) }
+                        .scrollIndicators(.hidden)
+                        .scrollBounceBehavior(.basedOnSize)
+                    footer(payment)
+                } else {
+                    Notice(message: t.message(for: UPIError.paymentNotFound)).padding(.horizontal, Metrics.gutter)
+                    Spacer()
+                }
             }
         }
         .fullScreenCover(item: $splitting) { SplitScreen(split: $0) }
-        .printed(on: isNote ? payment?.amount ?? .zero : .zero)
+        .afloat(on: sea)
+        .onChange(of: light, initial: true) { _, light in sea.turn(to: light) }
         .toolbar(.hidden, for: .navigationBar)
         .modifier(SwipeBack())
     }
 
     private func facts(_ payment: Payment) -> some View {
         let words = t.outcome(of: payment)
-        return VStack(alignment: .leading, spacing: 4) {
-            ZStack(alignment: .trailing) {
-                Rosette(mood: mood(payment)).frame(width: 260, height: 260).offset(x: 120)
-                AmountText(amount: payment.amount, size: 84).frame(maxWidth: .infinity, alignment: .leading)
+        return VStack(spacing: 14) {
+            VStack(spacing: 4) {
+                if payment.status != .success {
+                    if words.title != payment.verdict(t).text { Text(words.title).face(.strong) }
+                    Text(words.body).face(.body)
+                }
+                Text(t("Test payment. No real money moved.")).face(.small).foregroundStyle(page.muted)
             }
-            Text(payment.payee.name).face(.title)
-            Text(words.title).face(.strong)
-            Text(words.body).face(.body)
-            Text(t("Test payment. No real money moved.")).face(.small).padding(.bottom, 14)
-            Receipt(payment: payment)
+            .multilineTextAlignment(.center)
+            Receipt(payment: payment, showsPayee: true)
             if let problem { Trouble(message: problem).padding(.horizontal, -Metrics.gutter) }
-        }
-    }
-
-    private func mood(_ payment: Payment) -> Rosette.Mood {
-        if isChecking { return .sending }
-        return switch payment.status {
-        case .success: .open
-        case .created, .awaitingPin, .pending: .waiting
-        case .failed, .declined, .reversed: .faded
         }
     }
 

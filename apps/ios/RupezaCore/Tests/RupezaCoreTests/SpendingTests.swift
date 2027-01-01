@@ -146,4 +146,19 @@ final class SpendingTests: XCTestCase {
             history.contains { $0.payee.isShop && SpendingKind(of: $0.payee) == .other }, "Each shop has a kind")
         XCTAssertTrue(history.allSatisfy { ($0.payee.isShop) != (SpendingKind(of: $0.payee) == .people) })
     }
+
+    /// Activity's total: money in, failed payments and anything older are left out.
+    func testWhatWentOutSinceAMoment() async throws {
+        let (simulator, _) = try await signedIn()
+        let history = try await simulator.history()
+        let start = history[history.count / 2].createdAt
+        var expected = 0
+        for payment in history where payment.createdAt >= start {
+            if payment.direction == .sent, payment.status == .success { expected += payment.amount.value }
+        }
+        XCTAssertGreaterThan(expected, 0)
+        XCTAssertEqual(history.sent(since: start).value, expected)
+        XCTAssertEqual(history.sent(since: .distantFuture), .zero)
+        XCTAssertTrue(history.contains { $0.direction == .received || $0.status != .success })
+    }
 }

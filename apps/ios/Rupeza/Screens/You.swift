@@ -12,29 +12,25 @@ struct You: View {
     @AppStorage(Preference.theme) private var theme = "system"
     @AppStorage(Preference.sounds) private var sounds = true
     @AppStorage(Preference.vibration) private var vibration = true
+    @State private var sea = Sea(.you)
     @State private var isLinking = false
     @State private var isLeaving = false
     @State private var isClearing = false
     @State private var problem: Message?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 30) {
-                if let profile = session.profile { Code(profile: profile) }
-                if let problem { Trouble(message: problem).padding(.horizontal, -Metrics.gutter) }
-                accounts
-                look
-                promises
-                #if SIMULATION
-                    bench
-                #endif
-                MainButton(title: t("Sign out"), kind: .quiet) { isLeaving = true }
+        Lit(light: .you) {
+            TopBar(title: t("You"), exit: .back) { dismiss() }
+        } heart: {
+            if let profile = session.profile {
+                // A code can't wait for large words: it keeps its size.
+                ScanCode(code: PaymentCode(payee: profile.upiID, claimedName: profile.name), size: 176)
+                    .accessibilityLabel(t("Your payment code for {vpa}", ["vpa": profile.upiID]))
             }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.bottom, 30)
+        } rest: { _ in
+            settings
         }
-        .safeAreaInset(edge: .top, spacing: 0) { TopBar(title: t("You"), exit: .back) { dismiss() } }
-        .printed()
+        .afloat(on: sea)
         .toolbar(.hidden, for: .navigationBar)
         .modifier(SwipeBack())
         .sheet(isPresented: $isLinking) { LinkAccount() }
@@ -45,6 +41,34 @@ struct You: View {
             Text(t("You’ll verify your number and this phone again when you come back."))
         }
     }
+
+    private var settings: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 30) {
+                if let profile = session.profile { Owner(profile: profile) }
+                if let problem { Trouble(message: problem).padding(.horizontal, -Metrics.gutter) }
+                accounts
+                look
+                promises
+                #if SIMULATION
+                    bench
+                #endif
+                VStack(spacing: 4) {
+                    MainButton(title: t("Sign out"), kind: .quiet) { isLeaving = true }
+                    // Tells which build is on a phone.
+                    Text(t("Version {version}", ["version": Self.version])).face(.small).foregroundStyle(page.muted)
+                }
+            }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.top, 14)
+            .padding(.bottom, 30)
+        }
+        .scrollIndicators(.hidden)
+        .fadingAtTop()
+    }
+
+    private static let version =
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
 
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -167,19 +191,30 @@ struct You: View {
 
 /// Links one more account, with the same steps as the first.
 private struct LinkAccount: View {
+    @Environment(Session.self) private var session
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.words) private var t
     @State private var isWorking = false
-    @State private var notches = 0
+    @State private var found: BankStep.Found?
     @State private var problem: Message?
 
     var body: some View {
-        VStack(spacing: 0) {
+        let question = BankStep.question(found, t)
+        VStack(alignment: .leading, spacing: 0) {
             TopBar(exit: .close) { dismiss() }.padding(.top, 10)
-            Rosette(mood: isWorking ? .sending : .resting, notches: notches).frame(maxWidth: 130)
-            BankStep(isWorking: $isWorking, notches: $notches, problem: $problem) { dismiss() }
+            Group {
+                Text(question.title).face(.title).accessibilityAddTraits(.isHeader)
+                Text(question.body).face(.body).padding(.bottom, 10)
+            }
+            .padding(.horizontal, Metrics.gutter)
+            if isWorking { ProgressView().frame(maxWidth: .infinity).accessibilityLabel(t("Loading")) }
+            BankStep(isWorking: $isWorking, found: $found, problem: $problem) { _ in
+                dismiss()
+                Task { await session.load() }
+            }
             if let problem { Trouble(message: problem).padding(.bottom, 12) }
         }
-        .printed()
+        .plain()
         .presentationCornerRadius(32)
     }
 }
@@ -209,20 +244,16 @@ struct ScanCode: View {
     }
 }
 
-private struct Code: View {
+/// Whose code it is, under it.
+private struct Owner: View {
     @Environment(\.page) private var page
     @Environment(\.words) private var t
     let profile: Profile
 
     var body: some View {
         VStack(spacing: 4) {
-            ZStack {
-                Rosette(mood: .open).frame(maxWidth: 360)
-                ScanCode(code: PaymentCode(payee: profile.upiID, claimedName: profile.name))
-                    .accessibilityLabel(t("Your payment code for {vpa}", ["vpa": profile.upiID]))
-            }
             Text(profile.name).face(.title)
-            Text(profile.upiID).face(.body).foregroundStyle(page.muted).textSelection(.enabled)
+            Text(profile.upiID).face(.body).textSelection(.enabled)
             Text(t("This is a test code. Real UPI apps can’t pay it.")).face(.small).foregroundStyle(page.muted)
         }
         .multilineTextAlignment(.center)

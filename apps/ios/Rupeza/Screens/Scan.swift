@@ -237,7 +237,7 @@ private struct SampleCodes: View {
             .padding(Metrics.gutter)
             .padding(.top, 8)
         }
-        .printed()
+        .plain()
         .presentationDetents([.medium, .large])
         .presentationCornerRadius(32)
     }
@@ -298,7 +298,7 @@ struct Find: View {
                             onFound(payee)
                         } label: {
                             Line(title: payee.name, detail: payee.upiID) {
-                                Chip(payee: payee, amount: session.history?.first { $0.payee == payee }?.amount)
+                                Chip(payee: payee)
                             } trailing: {
                                 EmptyView()
                             }

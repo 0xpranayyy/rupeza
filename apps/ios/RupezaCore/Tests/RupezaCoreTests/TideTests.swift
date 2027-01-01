@@ -178,4 +178,13 @@ final class TideTests: XCTestCase {
         let bodies = [8.0, 13.5, 19, 23, 2].map { Spectrum.of(.day, dark: true, hour: $0).body }
         XCTAssertEqual(bodies, [0xFF825C, 0xFF8B2B, 0xFF6A4C, 0xE2558C, 0xE2558C])
     }
+
+    /// Every light has room above the page for its words, and leaves the page room for a list or a keypad.
+    func testEveryScreenHasRoomUnderItsLight() {
+        for light in [Light.step, .amount, .home, .activity, .you, .result(of: .success)] {
+            XCTAssertGreaterThan(light.heart, 0.23)
+            XCTAssertLessThan(light.end, 0.54)
+        }
+        XCTAssertGreaterThan(Light.welcome.heart, Light.arrival.heart)
+    }
 }

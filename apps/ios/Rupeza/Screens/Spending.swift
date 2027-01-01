@@ -489,7 +489,7 @@ struct KindScreen: View {
                 title: shop.payee.name,
                 detail: shop.payments == 1 ? t("1 payment") : t("{count} payments", ["count": "\(shop.payments)"])
             ) {
-                Chip(payee: shop.payee, amount: nil)
+                Chip(payee: shop.payee)
             } trailing: {
                 AmountText(amount: shop.amount, size: 17).fixedSize()
             }

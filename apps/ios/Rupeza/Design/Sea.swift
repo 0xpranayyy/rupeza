@@ -2,14 +2,17 @@ import Observation
 import RupezaCore
 import SwiftUI
 
-/// The one light behind a payment, from scanning to the receipt. Screens tell it where to go; it never jumps.
+/// The one light behind a flow, such as paying from the scanner to the receipt. Screens tell it where to go; it never jumps.
 @MainActor @Observable
 final class Sea {
-    private(set) var tide = Tide()
+    private(set) var tide: Tide
     /// Drawn at full speed only while something moves. At rest it breathes a few times a second, to spare the battery.
     private(set) var isLively = false
     @ObservationIgnored private let start = Date.now
     @ObservationIgnored private var calming: Task<Void, Never>?
+
+    /// A screen that is only arrived at starts already lit. One that someone is carried through starts dark.
+    init(_ light: Light = .none) { tide = Tide(light) }
 
     func time(_ date: Date = .now) -> Double { max(0, date.timeIntervalSince(start)) }
 
@@ -80,19 +83,9 @@ private struct SeaView: View {
 }
 
 extension Page {
-    /// Around the light, where it has faded into the page.
-    static func tide(dark: Bool) -> Page {
-        var page = paper(dark: dark)
-        page.ground = Color(hex: Spectrum.page(dark: dark))
-        page.ink = dark ? Color(hex: 0xF7F3EA) : Color(hex: 0x1B1611)
-        page.muted = dark ? Color(hex: 0xB4ADA2) : Color(hex: 0x5F574D)
-        page.rule = page.ink.opacity(dark ? 0.14 : 0.1)
-        return page
-    }
-
     /// In the bar at the top of the light.
     static func bar(dark: Bool) -> Page {
-        var page = tide(dark: dark)
+        var page = paper(dark: dark)
         page.ink = Color(hex: Spectrum.barInk(dark: dark))
         page.muted = page.ink
         return page
@@ -104,7 +97,6 @@ extension Page {
         let ink = Color(hex: Spectrum.ink)
         page.ink = ink
         page.muted = ink
-        page.verified = ink
         page.positive = ink
         page.negative = Color(hex: 0x8F1509)
         return page
@@ -116,7 +108,7 @@ private struct Afloat: ViewModifier {
     let sea: Sea
 
     func body(content: Content) -> some View {
-        let page = Page.tide(dark: scheme == .dark)
+        let page = Page.paper(dark: scheme == .dark)
         content
             .background { SeaView(sea: sea) }
             .environment(sea)
@@ -143,9 +135,11 @@ struct Lit<Bar: View, Heart: View, Rest: View>: View {
     let light: Light
     /// Off while the light is out: words are then in the page's own ink.
     var isLit = true
-    /// The room and whether it is a small phone.
+    /// Closed, the rest has the whole screen: while searching, for one.
+    var isOpen = true
     @ViewBuilder var bar: Bar
     @ViewBuilder var heart: Heart
+    /// Told whether this is a small phone.
     @ViewBuilder var rest: (_ isShort: Bool) -> Rest
 
     var body: some View {
@@ -154,13 +148,15 @@ struct Lit<Bar: View, Heart: View, Rest: View>: View {
             let whole = box.size.height + box.safeAreaInsets.top + box.safeAreaInsets.bottom
             let middle = whole * light.heart - box.safeAreaInsets.top
             VStack(spacing: 0) {
-                bar.inked(isLit ? .bar(dark: scheme == .dark) : .tide(dark: scheme == .dark))
+                bar.inked(isLit ? .bar(dark: scheme == .dark) : .paper(dark: scheme == .dark))
                 heart
-                    .inked(isLit ? .heart : .tide(dark: scheme == .dark))
+                    .inked(isLit ? .heart : .paper(dark: scheme == .dark))
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.horizontal, 24)
                     .frame(maxWidth: .infinity)
-                    .frame(height: max(150, 2 * (middle - TopBar.height)))
+                    .frame(height: isOpen ? max(150, 2 * (middle - TopBar.height)) : 0)
+                    .opacity(isOpen ? 1 : 0)
+                    .accessibilityHidden(!isOpen)
                 rest(whole < 740).frame(maxHeight: .infinity)
             }
         }

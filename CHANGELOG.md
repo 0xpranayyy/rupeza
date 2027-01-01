@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Sign-up, Home, Activity, payment details and You in the iPhone app are now in the Tide design, so the new look starts
+  on the first screen. It is version 0.4.0, shown at the bottom of You.
+- The balance sits in the heart of the light on Home. Your code to scan sits there on You.
+- Activity shows what you sent in the last 7 days, and gives the whole screen to the results while you search.
+- Sign-up ends by showing your new UPI ID and the account its money goes to.
 - Added a spending screen to the iPhone app. This month rises as a wave with last month dotted behind it; slide along it
   to compare any day. Home and Activity lead to it.
 - Shops are sorted into kinds such as groceries and eating out. Move a shop once and it stays moved.
@@ -17,7 +22,7 @@
   to come back.
 - Chose the Tide design. Rebuilt paying in the iPhone app in it: one light runs from scanning to the receipt, and a wave
   goes up as the money leaves. Orange is normal, green is paid, blue is checking with the bank and grey is not paid.
-  Words and an icon always say the same. Its other screens still have the old look.
+  Words and an icon always say the same.
 - The iPhone app now approves a payment with a swipe up, on a full screen with the verified name, UPI ID and account. A
   short swipe does nothing. With VoiceOver, Switch Control or reduced motion it is a plain button.
 - The iPhone app's English typeface is now Host Grotesk. Hindi stays in Anek Devanagari.

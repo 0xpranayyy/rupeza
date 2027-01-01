@@ -40,8 +40,8 @@ sends a message from their own chat app.
 ## 1 January 2027: the design is Tide, replacing Note
 
 One live light sits behind the screen, and a wave of it goes up as money leaves. It was chosen from three working
-prototypes. The iPhone app's payment flow has it first. The other screens, and the Android app, follow once it has been
-seen on a phone.
+prototypes. The iPhone app has it on every screen. That was done before it had been seen on a phone, because a half-changed app
+looked like an old one. The Android app follows once it has been.
 
 - **The light has a job.** Its colour is the state of the payment: orange normal, green paid, blue checking, grey not
   paid. Words and an icon repeat it, and a test holds all of them to a contrast of 4.5 to 1 or better.

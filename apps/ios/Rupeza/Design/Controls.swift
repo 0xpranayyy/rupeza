@@ -128,24 +128,23 @@ struct Keypad: View {
     }
 }
 
-/// A payment or a person, as a small note in the colour of its amount.
+/// A person by their letter, or a shop by what it sells.
 struct Chip: View {
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.page) private var page
     let payee: Payee
-    let amount: Paise?
+    var size: CGFloat = 44
 
     var body: some View {
-        let page = Page.on(amount.flatMap(Note.on), dark: scheme == .dark)
         Group {
             if let icon = Self.icons[payee.category ?? ""] {
-                Image(systemName: icon).font(.system(size: 18, weight: .medium))
+                Image(systemName: icon).font(.system(size: size * 0.38, weight: .medium))
             } else {
-                Text(String(payee.name.prefix(1))).font(.custom("HostGrotesk-SemiBold", fixedSize: 20))
+                Text(String(payee.name.prefix(1))).font(.custom("HostGrotesk-SemiBold", fixedSize: size * 0.42))
             }
         }
         .foregroundStyle(page.ink)
-        .frame(width: 56, height: 40)
-        .background(amount == nil ? page.rule : page.ground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .frame(width: size, height: size)
+        .background(page.rule, in: Circle())
         .accessibilityHidden(true)
     }
 

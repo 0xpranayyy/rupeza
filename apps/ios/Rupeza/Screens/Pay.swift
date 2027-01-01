@@ -513,12 +513,7 @@ private struct Result: View {
         let page = Page.heart
         if isSending { return (t("Sending"), nil, page.ink) }
         if isUnsent { return (t("Not sent"), "exclamationmark.triangle", page.negative) }
-        return switch latest.status {
-        case .success: (t("Paid"), "checkmark.circle.fill", page.positive)
-        case .failed, .declined: (t("Not paid"), "exclamationmark.triangle", page.negative)
-        case .reversed: (t("Returned"), "arrow.uturn.backward", page.ink)
-        case .created, .awaitingPin, .pending: (t("Checking"), "clock", page.ink)
-        }
+        return latest.verdict(t)
     }
 
     private var message: Message {
@@ -589,16 +584,7 @@ private struct Result: View {
     }
 
     private var answer: some View {
-        VStack(spacing: 2) {
-            HStack(spacing: 7) {
-                if let icon = word.icon { Image(systemName: icon) }
-                Text(word.text).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .face(.heading)
-            .foregroundStyle(word.color)
-            figure(84)
-        }
-        .accessibilityElement(children: .combine)
+        Verdict(word: word) { figure(84) }
     }
 
     private func figure(_ size: CGFloat) -> some View {
@@ -667,6 +653,39 @@ private struct Result: View {
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.vertical, 10)
+    }
+}
+
+extension Payment {
+    /// How it ended in a word, for the heart of the light. Always with an icon, never by colour alone.
+    func verdict(_ t: Phrasebook) -> (text: String, icon: String?, color: Color) {
+        let page = Page.heart
+        return switch status {
+        case .success where direction == .received: (t("Received"), "arrow.down.circle.fill", page.positive)
+        case .success: (t("Paid"), "checkmark.circle.fill", page.positive)
+        case .failed, .declined: (t("Not paid"), "exclamationmark.triangle", page.negative)
+        case .reversed: (t("Returned"), "arrow.uturn.backward", page.ink)
+        case .created, .awaitingPin, .pending: (t("Checking"), "clock", page.ink)
+        }
+    }
+}
+
+/// The verdict and the amount, in the heart of the light.
+struct Verdict<Amount: View>: View {
+    let word: (text: String, icon: String?, color: Color)
+    @ViewBuilder var amount: Amount
+
+    var body: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 7) {
+                if let icon = word.icon { Image(systemName: icon) }
+                Text(word.text).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .face(.heading)
+            .foregroundStyle(word.color)
+            amount
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
