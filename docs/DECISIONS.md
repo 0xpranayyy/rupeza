@@ -2,6 +2,20 @@
 
 Newest first. Each entry says what we chose and why, in a few lines.
 
+## 1 January 2027: a split is the app's own note, and asking is a message
+
+UPI requests between people ended on 1 October 2025, so a split moves no money and sends nothing by itself. The person
+sends a message from their own chat app.
+
+- **Shares always add up to the bill.** Others are asked for whole rupees and what doesn't divide stays with you. A test
+  makes about ten thousand changes and checks the sum after each.
+- **A share is settled only by the exact amount, from that UPI ID, after the split was made.** One payment settles one
+  share, and a payment that is taken back settles none. Anything else, such as cash, is marked by hand.
+- **Splits stay on this phone**, out of backups. They hold other people's names, so storing them on a server would need
+  a reason and a privacy review. The cost: a new phone starts without them.
+- **No access to contacts.** People paid before are offered, and anyone else is typed in.
+- **Recognising money that arrives needs the bank partner** to report incoming payments. That is a question for Juspay.
+
 ## 1 January 2027: the design is Tide, replacing Note
 
 One live light sits behind the screen, and a wave of it goes up as money leaves. It was chosen from three working

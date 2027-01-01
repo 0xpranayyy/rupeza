@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added splitting a bill to the iPhone app. Each person is a band as tall as their share; drag an edge to change it, or
+  tap to type an exact amount. Big groups, very large text and VoiceOver get a list with plus and minus instead.
+- You ask for the money with a message you send yourself, or a code to scan. In this test version the message says first
+  that it is a test and nobody owes anything.
+- A share turns green when the exact amount arrives from that person, or when you mark it as paid. Home lists money still
+  to come back.
 - Chose the Tide design. Rebuilt paying in the iPhone app in it: one light runs from scanning to the receipt, and a wave
   goes up as the money leaves. Orange is normal, green is paid, blue is checking with the bank and grey is not paid.
   Words and an icon always say the same. Its other screens still have the old look.

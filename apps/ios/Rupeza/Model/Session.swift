@@ -18,6 +18,9 @@ final class Session {
     /// Newest first. Nil until it has loaded, so nothing is claimed on a guess.
     private(set) var history: [Payment]?
     private(set) var allowance: Allowance?
+    /// Newest first. Kept on this phone only.
+    private(set) var splits: [Split] = []
+    private let book = SplitBook(store: FileStore(name: "splits.json"))
     /// Why the last load failed. What was loaded before it stays on screen.
     private(set) var problem: UPIError?
 
@@ -25,7 +28,7 @@ final class Session {
 
     #if SIMULATION
         init() {
-            simulator = Simulator(store: FileStore())
+            simulator = Simulator(store: FileStore(name: "simulation.json"))
             provider = simulator
         }
 
@@ -38,6 +41,7 @@ final class Session {
         func startOver() async {
             await pretendOffline(false)
             try? await simulator.reset()
+            try? book.clear()
             forget()
         }
     #else
@@ -73,6 +77,31 @@ final class Session {
         } catch {
             problem = UPIError(error)
         }
+        settleSplits()
+    }
+
+    // MARK: Splits
+
+    func split(of payment: Payment) -> Split? { splits.first { $0.id == payment.id } }
+
+    /// Throws when the phone couldn't save it, and then nothing has changed.
+    func save(_ split: Split) throws { try keep([split] + splits.filter { $0.id != split.id }) }
+
+    func remove(_ split: Split) throws { try keep(splits.filter { $0.id != split.id }) }
+
+    private func keep(_ new: [Split]) throws {
+        guard let profile else { return }
+        let new = new.sorted { $0.createdAt > $1.createdAt }
+        try book.save(new, of: profile.upiID)
+        splits = new
+    }
+
+    /// Finds shares that have arrived since. Worked out again each time, so failing to save it loses nothing.
+    private func settleSplits() {
+        guard let profile else { return }
+        let saved = book.splits(of: profile.upiID)
+        splits = Split.settle(saved, with: history ?? [])
+        if splits != saved { try? book.save(splits, of: profile.upiID) }
     }
 
     func signOut() async throws {
@@ -86,6 +115,7 @@ final class Session {
         people = []
         history = nil
         allowance = nil
+        splits = []
         problem = nil
     }
 
@@ -104,24 +134,23 @@ final class Session {
     }
 }
 
-#if SIMULATION
-    /// Made-up records only, kept out of backups and unreadable until the phone is first unlocked.
-    private struct FileStore: Store {
-        private var url: URL { URL.applicationSupportDirectory.appending(path: "simulation.json") }
+/// Kept on this phone: out of backups, and unreadable until it is first unlocked.
+private struct FileStore: Store {
+    let name: String
+    private var url: URL { URL.applicationSupportDirectory.appending(path: name) }
 
-        func read() -> Data? { try? Data(contentsOf: url) }
+    func read() -> Data? { try? Data(contentsOf: url) }
 
-        func write(_ data: Data) throws {
-            try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
-            try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            var file = url
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            try? file.setResourceValues(values)
-        }
-
-        func clear() throws {
-            if FileManager.default.fileExists(atPath: url.path()) { try FileManager.default.removeItem(at: url) }
-        }
+    func write(_ data: Data) throws {
+        try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
+        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        var file = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? file.setResourceValues(values)
     }
-#endif
+
+    func clear() throws {
+        if FileManager.default.fileExists(atPath: url.path()) { try FileManager.default.removeItem(at: url) }
+    }
+}

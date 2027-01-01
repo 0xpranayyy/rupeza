@@ -44,7 +44,9 @@ it('is written in Hindi, apart from names and addresses', () => {
 
 // The iPhone app in `apps/ios` takes its Hindi from here too.
 it('has no phrase that neither app uses', () => {
-  const folders = ['../src', '../../ios/Rupeza'].map((folder) => join(__dirname, folder));
+  const folders = ['../src', '../../ios/Rupeza', '../../ios/RupezaCore/Sources'].map((folder) =>
+    join(__dirname, folder),
+  );
   const code = [...folders.flatMap(sources), readFileSync(join(__dirname, '../App.tsx'), 'utf8')].join('\n');
   expect(Object.keys(hi).filter((phrase) => !code.includes(phrase))).toEqual([]);
 });

@@ -315,6 +315,25 @@ public actor Simulator: PaymentProvider {
         return try record(id).payment
     }
 
+    /// Pretends someone has paid you, so that money coming in can be tried too.
+    public func receive(_ amount: Paise, from upiID: String, note: String? = nil) async throws {
+        try await network()
+        try requireDevice()
+        guard let account = ledger.linked.first else { throw UPIError.accountNotFound }
+        var payment = Payment(
+            id: nextID(), direction: .received, payee: try resolve(upiID).payee, amount: amount,
+            note: PaymentCode.clean(note, limit: 80), accountID: account, at: now())
+        payment.become(.success, at: now())
+        payment.bankReference = nextReference()
+        let before = ledger
+        ledger.records.insert(Record(payment: payment), at: 0)
+        ledger.balances[account] = ledger.balances[account, default: .zero] + amount
+        do { try save() } catch {
+            ledger = before
+            throw error
+        }
+    }
+
     // MARK: Inside
 
     private func answer(_ record: inout Record) {

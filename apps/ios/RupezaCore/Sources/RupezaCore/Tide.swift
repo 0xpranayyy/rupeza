@@ -243,6 +243,15 @@ public struct Spectrum: Equatable, Sendable {
         }
     }
 
+    /// The same light on something small, from its pale heart outwards. Dark ink reads on all of it.
+    public static func wash(_ mood: Light.Mood?) -> [UInt32] {
+        switch mood {
+        case .paid: [0xF4FBD6, 0xB9E68A, 0x6CCB5F]
+        case nil: [0xEFE9DD, 0xDDD5C6, 0xCBC2B1]
+        default: [0xFFF3D2, 0xFFC46A, 0xFF8B2B]
+        }
+    }
+
     /// Six colours as red, green and blue from 0 to 1, in the order above.
     public var values: [Float] {
         [cap, band, side, body, heart, glow].flatMap { color in

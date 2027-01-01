@@ -193,6 +193,7 @@ struct PaymentDetail: View {
     let id: Payment.ID
     @Binding var paying: Pay.Start?
     @State private var isChecking = false
+    @State private var splitting: Split?
     @State private var problem: Message?
 
     var body: some View {
@@ -208,6 +209,7 @@ struct PaymentDetail: View {
                 Spacer()
             }
         }
+        .fullScreenCover(item: $splitting) { SplitScreen(split: $0) }
         .printed(on: isNote ? payment?.amount ?? .zero : .zero)
         .toolbar(.hidden, for: .navigationBar)
         .modifier(SwipeBack())
@@ -248,6 +250,11 @@ struct PaymentDetail: View {
                 ) {
                     paying = .payee(payment.payee)
                 }
+            }
+            if let split = session.split(of: payment) {
+                MainButton(title: t("See the split"), kind: .quiet) { splitting = split }
+            } else if Split.canSplit(payment) {
+                MainButton(title: t("Split with others"), kind: .quiet) { splitting = Split(of: payment) }
             }
             ShareLink(item: t.receipt(payment)) {
                 Text(t("Share receipt")).face(.strong).frame(maxWidth: .infinity, minHeight: 50)

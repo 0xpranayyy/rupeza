@@ -34,6 +34,7 @@ private struct HomeScreen: View {
     @Environment(\.words) private var t
     @Binding var path: [Place]
     @Binding var paying: Pay.Start?
+    @State private var splitting: Split?
 
     var body: some View {
         ScrollView {
@@ -45,6 +46,7 @@ private struct HomeScreen: View {
                         .fill(.quaternary).frame(height: 190)
                 }
                 people
+                comingBack
                 Recent(path: $path)
             }
             .padding(.horizontal, Metrics.gutter)
@@ -54,6 +56,7 @@ private struct HomeScreen: View {
         .refreshable { await session.load() }
         .safeAreaInset(edge: .top, spacing: 0) { top }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
+        .fullScreenCover(item: $splitting) { SplitScreen(split: $0) }
         .printed()
         .toolbar(.hidden, for: .navigationBar)
     }
@@ -67,6 +70,34 @@ private struct HomeScreen: View {
         .padding(.horizontal, Metrics.gutter)
         .frame(minHeight: 48)
         .modifier(OnGround())
+    }
+
+    /// Money others still owe, for as long as they do.
+    @ViewBuilder private var comingBack: some View {
+        let open = session.splits.filter { !$0.isSettled }
+        if !open.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(t("Coming back to you")).face(.heading).accessibilityAddTraits(.isHeader)
+                ForEach(open) { split in
+                    Button {
+                        Feedback.press()
+                        splitting = split
+                    } label: {
+                        Line(
+                            title: split.title,
+                            detail: t(
+                                "{back} of {asked} back",
+                                ["back": split.returned.formatted, "asked": split.asked.formatted])
+                        ) {
+                            Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold))
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .buttonStyle(Pressable(give: 0.985))
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
     }
 
     private var people: some View {

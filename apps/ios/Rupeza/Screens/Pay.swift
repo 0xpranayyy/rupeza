@@ -498,6 +498,7 @@ private struct Result: View {
     @State private var run: PaymentRun?
     /// The first wave has passed the words, so they can be in the ink for light.
     @State private var isLit = false
+    @State private var splitting: Split?
 
     private var stage: PaymentRun.Stage { run?.stage ?? .sending }
     private var latest: Payment { if case .known(let payment, _) = stage { payment } else { payment } }
@@ -566,6 +567,7 @@ private struct Result: View {
         .onChange(of: stage) { _, stage in
             if stage != .sending { sea.turn(to: light) }
         }
+        .fullScreenCover(item: $splitting) { SplitScreen(split: $0) }
         // Leaving halfway through would leave someone wondering. It lasts seconds.
         .interactiveDismissDisabled()
     }
@@ -654,6 +656,11 @@ private struct Result: View {
                                 }
                         }
                         .accessibilityLabel(t("Share receipt"))
+                    }
+                }
+                if Split.canSplit(latest) {
+                    MainButton(title: t("Split with others"), kind: .quiet) {
+                        splitting = session.split(of: latest) ?? Split(of: latest)
                     }
                 }
             }

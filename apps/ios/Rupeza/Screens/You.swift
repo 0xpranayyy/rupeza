@@ -184,6 +184,31 @@ private struct LinkAccount: View {
     }
 }
 
+/// A code to scan. Always dark on white, whatever the theme: that is what scanners read best.
+struct ScanCode: View {
+    let code: PaymentCode
+    var size: CGFloat = 148
+
+    var body: some View {
+        if let image = Self.draw(code.link) {
+            Image(decorative: image, scale: 1)
+                .interpolation(.none)
+                .resizable()
+                .frame(width: size, height: size)
+                .padding(12)
+                .background(.white, in: RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous))
+                .accessibilityHidden(false)
+        }
+    }
+
+    private static func draw(_ link: String) -> CGImage? {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(link.utf8)
+        filter.correctionLevel = "M"
+        return filter.outputImage.flatMap { CIContext().createCGImage($0, from: $0.extent) }
+    }
+}
+
 private struct Code: View {
     @Environment(\.page) private var page
     @Environment(\.words) private var t
@@ -193,17 +218,8 @@ private struct Code: View {
         VStack(spacing: 4) {
             ZStack {
                 Rosette(mood: .open).frame(maxWidth: 360)
-                if let code = Self.draw(PaymentCode(payee: profile.upiID, claimedName: profile.name).link) {
-                    // Always dark on white, whatever the theme: that is what scanners read best.
-                    Image(decorative: code, scale: 1)
-                        .interpolation(.none)
-                        .resizable()
-                        .frame(width: 148, height: 148)
-                        .padding(12)
-                        .background(.white, in: RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous))
-                        .accessibilityHidden(false)
-                        .accessibilityLabel(t("Your payment code for {vpa}", ["vpa": profile.upiID]))
-                }
+                ScanCode(code: PaymentCode(payee: profile.upiID, claimedName: profile.name))
+                    .accessibilityLabel(t("Your payment code for {vpa}", ["vpa": profile.upiID]))
             }
             Text(profile.name).face(.title)
             Text(profile.upiID).face(.body).foregroundStyle(page.muted).textSelection(.enabled)
@@ -211,12 +227,5 @@ private struct Code: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-    }
-
-    private static func draw(_ link: String) -> CGImage? {
-        let filter = CIFilter.qrCodeGenerator()
-        filter.message = Data(link.utf8)
-        filter.correctionLevel = "M"
-        return filter.outputImage.flatMap { CIContext().createCGImage($0, from: $0.extent) }
     }
 }
