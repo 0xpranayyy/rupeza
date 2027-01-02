@@ -69,6 +69,17 @@ the same every time. To see offline behaviour, turn on **You → Test bench → 
 Also covered: a duplicate check (same person and amount within two minutes), the ₹1,00,000 limit, paying
 yourself, and a wrong or expired sign-in code.
 
+## Website
+
+`apps/website` is plain HTML, CSS and JavaScript with no build step. Open it with any static server:
+
+```bash
+npx serve apps/website
+```
+
+Its moving light uses the colours and wave of the iPhone app. Before it goes live it needs a contact address, the
+hosting company's name on the privacy page, and a fresh look at every number and status.
+
 ## How it is built
 
 ```

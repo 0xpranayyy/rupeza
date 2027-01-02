@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rupeza</title>
+    <meta
+      name="claude:search"
+      content="Website of Rupeza, a UPI payments app in development. Shows how a payment is handled when the bank pays, declines or goes quiet, with a demo to try, what is built, and what a sponsor bank needs to know. Warm moving light on paper white."
+    />
+    <meta
+      name="description"
+      content="Rupeza is a UPI payments app in development. It tells you the truth about your money."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fbf9f4" />
+    <link rel="stylesheet" href="site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="index.html" aria-label="Rupeza, home"
+          ><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="12" aria-hidden="true">
+            <path d="M20 24H94M26 24V86M26 31H47A14.5 14.5 0 0 1 47 60H26M48 60L67 86" /></svg
+          >Rupeza</a
+        >
+        <nav aria-label="Main">
+          <a href="#why">Why Rupeza</a>
+          <a href="#inside">The app</a>
+          <a href="partners.html">For banks</a>
+          <a href="#status">Status</a>
+          <a class="button" href="#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="opening">
+        <div class="wrap intro">
+          <h1>The UPI app that never leaves you guessing.</h1>
+          <div>
+            <p>
+              Paid, not paid, or still checking. Rupeza always tells you the truth about your money. The payment system
+              is built, tested in simulation and ready for a sponsor bank.
+            </p>
+            <div class="actions">
+              <a class="button" href="partners.html">For banks</a>
+              <a class="button quiet" href="#payment">Watch a payment</a>
+            </div>
+          </div>
+        </div>
+        <div class="stage">
+          <canvas data-light="day" data-seed="1.2" aria-hidden="true"></canvas>
+          <div class="sheet who">
+            <small>Name at their bank</small>
+            <h3>Meghdoot Chai</h3>
+            <dl class="pairs">
+              <div>
+                <dt>UPI ID</dt>
+                <dd>meghdoot.chai@rupezatest</dd>
+              </div>
+              <div>
+                <dt>You’ve paid</dt>
+                <dd>6 times</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <canvas data-light="day" data-kind="tide" data-level="1.12" aria-hidden="true"></canvas>
+              <div class="heart" style="top: 43.5%">
+                <div class="word">Meghdoot Chai</div>
+                <div class="sum">₹250</div>
+              </div>
+              <div class="under" style="bottom: auto; top: 70%">
+                <strong>Swipe up to pay</strong>From Saffron Test Bank ••4821
+              </div>
+            </div>
+          </div>
+          <div class="sheet rec">
+            <small>Paid to Meghdoot Chai</small>
+            <div class="big">₹250</div>
+            <dl class="pairs">
+              <div>
+                <dt>When</dt>
+                <dd>Today, 4:12 pm</dd>
+              </div>
+              <div>
+                <dt>From</dt>
+                <dd>••4821</dd>
+              </div>
+              <div>
+                <dt>Written in ledger</dt>
+                <dd>Once</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <div class="wrap"><p class="note">iPhone design, still in development. Made-up names and amounts.</p></div>
+      </div>
+
+      <section class="wrap" id="why">
+        <div class="intro">
+          <h2>We’re building India’s best UPI app. Here’s why we’ll get there.</h2>
+          <p>Most of a payment app is easy. We started with the hard part: the moment something goes wrong.</p>
+        </div>
+        <div class="why">
+          <div>
+            <h3>It tells the truth</h3>
+            <p>If the bank is silent, we say so. Green only ever means the bank confirmed it.</p>
+          </div>
+          <div>
+            <h3>A double tap can’t pay twice</h3>
+            <p>Every payment has its own ID before it leaves. Repeat it, and you get the same payment back.</p>
+          </div>
+          <div>
+            <h3>It catches the mistake first</h3>
+            <p>A new payee or an extra zero gets a warning while you can still stop.</p>
+          </div>
+          <div>
+            <h3>Every rupee is accounted for</h3>
+            <p>Each day’s payments are matched with the bank’s own records, in a ledger nobody can edit.</p>
+          </div>
+          <div>
+            <h3>Paying comes first</h3>
+            <p>No loans, no gold, no ads beside the pay button. Scan, check the name, swipe.</p>
+          </div>
+          <div>
+            <h3>Hindi is not an afterthought</h3>
+            <p>Every screen and message, and amounts in words: एक हज़ार दो सौ पचास रुपये.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" id="answers">
+        <div class="intro">
+          <h2>Three answers. Never a guess.</h2>
+          <p>The light fills the screen, and words always say the same thing, so nobody has to rely on colour.</p>
+        </div>
+        <div class="answers">
+          <div>
+            <div class="lit">
+              <canvas
+                data-light="paid"
+                data-kind="tide"
+                data-level="1.2"
+                data-page="#c6e94f"
+                aria-hidden="true"
+              ></canvas
+              ><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"
+                /></svg
+              ><b>Paid</b>
+            </div>
+            <h3>Your bank said yes</h3>
+            <p>Only the bank’s answer turns the screen green. A tap on the phone never does.</p>
+          </div>
+          <div>
+            <div class="lit">
+              <canvas
+                data-light="checking"
+                data-kind="tide"
+                data-level="1.2"
+                data-page="#86b4ea"
+                aria-hidden="true"
+              ></canvas
+              ><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"
+                /></svg
+              ><b>Checking</b>
+            </div>
+            <h3>Your bank hasn’t answered</h3>
+            <p>We say so, and ask you not to pay again. Paying again now could charge you twice.</p>
+          </div>
+          <div>
+            <div class="lit">
+              <canvas
+                data-light="unpaid"
+                data-kind="tide"
+                data-level="1.2"
+                data-page="#a39d93"
+                aria-hidden="true"
+              ></canvas
+              ><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"
+                /></svg
+              ><b>Not paid</b>
+            </div>
+            <h3>Your bank said no</h3>
+            <p>You see why, whether any money moved, and what you can do next.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="payment">
+        <div class="dark">
+          <div>
+            <h2>Go on, break a payment.</h2>
+            <p class="soft">
+              Choose what goes wrong. The phone shows what you’d see. The list shows what gets written down.
+            </p>
+            <div class="choices" role="group" aria-label="What happens">
+              <button type="button" data-story="yes" aria-pressed="true">The bank says yes</button>
+              <button type="button" data-story="drop" aria-pressed="false">The network drops after the PIN</button>
+              <button type="button" data-story="no" aria-pressed="false">The bank says no</button>
+              <button type="button" data-story="twice" aria-pressed="false">You tap pay twice</button>
+            </div>
+          </div>
+          <div class="record">
+            <ol class="log" id="trial-log" aria-live="polite">
+              <li>
+                <span>Our server</span>
+                <div>Payment saved with its own ID, before anything is sent</div>
+              </li>
+              <li>
+                <span>Your bank</span>
+                <div>Its own PIN screen opens. Rupeza can’t see it</div>
+              </li>
+              <li>
+                <span>Your bank</span>
+                <div>Paid</div>
+              </li>
+              <li>
+                <span>Ledger</span>
+                <div>₹250 from you to Meghdoot Chai, written once</div>
+              </li>
+            </ol>
+            <p class="soft note">A demonstration, sped up. No real payment is made.</p>
+          </div>
+          <div class="phone">
+            <div class="screen">
+              <canvas id="trial-light" data-light="paid" data-kind="tide" aria-hidden="true"></canvas>
+              <div class="heart">
+                <div class="word" id="trial-word">Paid</div>
+                <div class="sum">₹250</div>
+              </div>
+              <div class="under" id="trial-body" style="bottom: auto; top: 68%">
+                <strong>Meghdoot Chai has your money</strong>
+                <p>The receipt has the bank’s reference number.</p>
+                <span class="soft">Test payment. No real money moved.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" id="inside">
+        <div class="intro">
+          <h2>Made for how India pays.</h2>
+          <p>A payment rarely ends at “paid”. Rupeza helps with what comes after, too.</p>
+        </div>
+        <div class="grid">
+          <article class="a">
+            <h3>Split a bill</h3>
+            <p>Each person is a band as tall as their share. Drag an edge to change it.</p>
+            <figure
+              class="bands"
+              style="grid-template-rows: 6fr 8fr 5fr"
+              aria-label="₹2,400 split three ways. You ₹750, Tara ₹1,000, Noor ₹650 paid back."
+            >
+              <div><canvas data-light="pale" data-seed="2.1"></canvas><span>You</span><span>₹750</span></div>
+              <div><canvas data-light="pale" data-seed="4.6"></canvas><span>Tara</span><span>₹1,000</span></div>
+              <div>
+                <canvas data-light="returned" data-seed="3.2"></canvas><span>Noor, paid back</span><span>₹650</span>
+              </div>
+            </figure>
+          </article>
+          <article class="b">
+            <h3>See where it went</h3>
+            <p>The month rises as you spend. Money sent to friends isn’t counted as spending.</p>
+            <figure class="wave">
+              <canvas data-light="day" data-seed="0.4" data-clip="wave" aria-hidden="true"></canvas>
+              <div class="sum"><b>₹8,420</b>spent so far this month</div>
+            </figure>
+          </article>
+          <article class="b">
+            <h3>A warning before, not after</h3>
+            <p>First time paying someone? Far more than usual? We say so while you can still stop.</p>
+            <figure class="warn">
+              <small class="soft">To Tara Kulkarni</small>
+              <div class="big">₹25,000</div>
+              <p>
+                <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"
+                  /></svg
+                ><span>The most you’ve sent them before is ₹2,500. Check for an extra zero.</span>
+              </p>
+            </figure>
+          </article>
+          <article class="a">
+            <h3>English and Hindi</h3>
+            <p>Every screen, message and receipt, with amounts in words. More languages can follow.</p>
+            <figure class="lit hindi" lang="hi">
+              <canvas
+                data-light="night"
+                data-kind="tide"
+                data-level="1.25"
+                data-page="#ff9fa4"
+                aria-hidden="true"
+              ></canvas>
+              <b>₹1,250</b><span>एक हज़ार दो सौ पचास रुपये</span>
+            </figure>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap" id="banks">
+        <div class="intro">
+          <h2>Ask us the hard questions.</h2>
+          <p>We built the answers before asking for a meeting. The brief for banks has the detail.</p>
+        </div>
+        <div class="figures">
+          <div><b>253</b><span>automated tests passing on 2 January 2027</span></div>
+          <div><b>0</b><span>screens in Rupeza that ask for a UPI PIN</span></div>
+          <div><b>3</b><span>status checks at most per payment, 90 seconds apart</span></div>
+          <div><b>2</b><span>people needed to correct the ledger</span></div>
+        </div>
+        <dl class="asks">
+          <div>
+            <dt>Could someone be charged twice?</dt>
+            <dd>
+              Every payment gets an ID before it is sent. A repeat with the same ID returns the same payment. If the
+              bank ever does charge twice, the daily match finds it.
+            </dd>
+          </div>
+          <div>
+            <dt>What if you don’t hear from us?</dt>
+            <dd>
+              The payment stays open. We never call silence a failure and never pay again on our own. After three
+              checks, a person looks at it.
+            </dd>
+          </div>
+          <div>
+            <dt>Whose record wins?</dt>
+            <dd>
+              Yours. Each Indian day is compared with the bank’s records. Differences are flagged for a person, never
+              fixed automatically.
+            </dd>
+          </div>
+          <div>
+            <dt>Could someone rewrite history?</dt>
+            <dd>
+              The database refuses to change or delete a ledger entry. Corrections are new entries with a reason and two
+              names.
+            </dd>
+          </div>
+          <div>
+            <dt>Where will the data live?</dt>
+            <dd>
+              In India only, backups and logs included. There is no live system yet, so there is no customer data today.
+            </dd>
+          </div>
+        </dl>
+        <p class="more"><a class="button" href="partners.html">Read the brief for banks</a></p>
+      </section>
+
+      <section class="wrap" id="status">
+        <div class="intro">
+          <h2>Built. Tested. Ready for a sandbox.</h2>
+          <p>What’s done, what’s moving and what comes before the first real payment. Updated 2 January 2027.</p>
+        </div>
+        <div class="stand">
+          <div>
+            <h3>Built and tested in simulation</h3>
+            <ul>
+              <li>Payments, from scan to receipt</li>
+              <li>Ledger and daily matching</li>
+              <li>Daily limits and double-payment checks</li>
+              <li>An Android test app, in English and Hindi</li>
+            </ul>
+          </div>
+          <div class="now">
+            <h3>Happening now</h3>
+            <ul>
+              <li>Finishing the iPhone app</li>
+              <li>Preparing to register the company</li>
+              <li>Looking for a sponsor bank</li>
+              <li>Preparing for Juspay’s UPI sandbox</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Before any real payment</h3>
+            <ul>
+              <li>Sponsor bank agreement</li>
+              <li>NPCI approval and certification</li>
+              <li>Independent security and data storage audits</li>
+              <li>A small, closed pilot</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="questions">
+          <div>
+            <h3>Can I use it today?</h3>
+            <p>No. It only makes pretend payments. We’ll say here when that changes.</p>
+          </div>
+          <div>
+            <h3>Will Rupeza hold my money?</h3>
+            <p>No. With UPI, money goes straight from your bank account to theirs.</p>
+          </div>
+          <div>
+            <h3>Will you ever ask for my PIN?</h3>
+            <p>
+              No. You’ll only type it in the secure screen your bank and UPI provide. You never need a PIN to receive
+              money.
+            </p>
+          </div>
+          <div>
+            <h3>Is there an app I can download?</h3>
+            <p>Not yet. If you see Rupeza in an app store, it isn’t ours.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact" id="contact">
+        <canvas data-light="day" data-kind="tide" data-level="1.18" data-page="#fbf9f4" aria-hidden="true"></canvas>
+        <div>
+          <h2>Bring Rupeza to India with us.</h2>
+          <p>
+            If you work at a bank or a UPI partner, give us an hour. We’ll show you the system and break it in front of
+            you.
+          </p>
+          <p><strong>The contact address will be added before this site goes live.</strong></p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div>
+          <a class="brand" href="index.html" aria-label="Rupeza, home"
+            ><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="12" aria-hidden="true">
+              <path d="M20 24H94M26 24V86M26 31H47A14.5 14.5 0 0 1 47 60H26M48 60L67 86" /></svg
+            >Rupeza</a
+          >
+          <p>
+            Rupeza is in development and can’t move real money. It isn’t approved by, or connected with, NPCI, RBI or
+            any bank. Names, amounts and screens on this site are examples.
+          </p>
+        </div>
+        <nav aria-label="Footer">
+          <a href="partners.html">For banks</a>
+          <a href="index.html#status">Status</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="light.js"></script>
+    <script src="trial.js"></script>
+  </body>
+</html>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rupeza for banks</title>
+    <meta
+      name="claude:search"
+      content="A brief for sponsor banks and UPI partners from Rupeza, a payments app in development: the payment path, controls and their tests, how rules are met, and what is not ready. Plain tables on paper white, made to print."
+    />
+    <meta
+      name="description"
+      content="A brief for sponsor banks and UPI partners: what Rupeza has built, how it is tested and what is missing."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fbf9f4" />
+    <link rel="stylesheet" href="site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="index.html" aria-label="Rupeza, home"
+          ><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="12" aria-hidden="true">
+            <path d="M20 24H94M26 24V86M26 31H47A14.5 14.5 0 0 1 47 60H26M48 60L67 86" /></svg
+          >Rupeza</a
+        >
+        <nav aria-label="Main">
+          <a href="index.html#why">Why Rupeza</a>
+          <a href="index.html#inside">The app</a>
+          <a href="partners.html">For banks</a>
+          <a href="index.html#status">Status</a>
+          <a class="button" href="index.html#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap paper" id="main">
+      <h1>A brief for banks</h1>
+      <p class="lead">
+        We built first, and came to you second. Rupeza’s payment system runs end to end against a simulated bank, with
+        253 automated tests behind the apps and server. The next step is a real sandbox, with you.
+      </p>
+      <p class="soft note">As of 2 January 2027. Written by the people building it, not by a lawyer or an auditor.</p>
+
+      <h2>What we’re asking for</h2>
+      <ol class="path">
+        <li><b>A conversation</b><span>What you need from an app before sponsoring it.</span></li>
+        <li><b>Your rules</b><span>Limits, call frequency, disputes and who owes the customer what.</span></li>
+        <li><b>A sandbox</b><span>Test credentials, so we can replace the simulator with your system.</span></li>
+        <li><b>A way in</b><span>The steps and order for NPCI approval with you as sponsor.</span></li>
+      </ol>
+
+      <h2>How a payment travels</h2>
+      <p>The phone asks. The bank decides. Our server writes down what the bank said.</p>
+      <ol class="path">
+        <li><b>Phone</b><span>Shows the name at the payee’s bank. Sends the amount in whole paise.</span></li>
+        <li><b>Rupeza’s server</b><span>Checks the person, amount and limits. Saves the payment with its ID.</span></li>
+        <li><b>Your PIN screen</b><span>Opens only after that record exists. Rupeza never sees the PIN.</span></li>
+        <li><b>Your answer</b><span>The only thing that can mark a payment as paid.</span></li>
+      </ol>
+
+      <h2>Controls, and how we know they work</h2>
+      <p>
+        “Tested” means automated tests cover it, against a simulated bank. “Built” means it’s in place without a test of
+        its own.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Control</th>
+            <th scope="col">What it does</th>
+            <th scope="col">State</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">No double payment</th>
+            <td>
+              One ID per payment. The same ID with different details is refused. Only one approval goes through, even
+              from two phones.
+            </td>
+            <td class="state yes">Tested</td>
+          </tr>
+          <tr>
+            <th scope="row">Silence is not failure</th>
+            <td>A timeout stays open. Three checks at most, 90 seconds apart, then a person is told.</td>
+            <td class="state yes">Tested</td>
+          </tr>
+          <tr>
+            <th scope="row">Locked ledger</th>
+            <td>
+              Entries can be added, never changed or deleted, even directly in the database. A status and its ledger
+              entry are saved together or not at all.
+            </td>
+            <td class="state yes">Tested</td>
+          </tr>
+          <tr>
+            <th scope="row">Daily matching</th>
+            <td>
+              Compares each Indian day with the bank’s records. Finds double charges, wrong amounts and payments only
+              one side knows about.
+            </td>
+            <td class="state yes">Tested</td>
+          </tr>
+          <tr>
+            <th scope="row">Limits</th>
+            <td>
+              ₹1,00,000 and 20 payments in 24 hours, checked again at approval. 50 balance checks. 25 account searches.
+            </td>
+            <td class="state yes">Tested</td>
+          </tr>
+          <tr>
+            <th scope="row">Messages from the bank</th>
+            <td>
+              Signed, time-limited and handled once. A message only makes us ask the bank; it can’t mark a payment as
+              paid.
+            </td>
+            <td class="state yes">Tested</td>
+          </tr>
+          <tr>
+            <th scope="row">Sessions</th>
+            <td>15-minute access. Renewal keys work once, and reuse ends the session.</td>
+            <td class="state yes">Tested</td>
+          </tr>
+          <tr>
+            <th scope="row">Private logs</th>
+            <td>No phone numbers, UPI IDs, tokens or request contents.</td>
+            <td class="state yes">Built</td>
+          </tr>
+          <tr>
+            <th scope="row">No pretend fallback</th>
+            <td>A live version without a live bank connection stops. It can’t quietly use the simulator.</td>
+            <td class="state yes">Tested</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Rules we’re building to</h2>
+      <p>
+        We read RBI’s directions ourselves. NPCI’s rules we have seen only in part, so we’d ask you to confirm them.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Rule</th>
+            <th scope="col">Our answer</th>
+            <th scope="col">State</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Two factors for each payment</th>
+            <td>Phone and SIM binding plus UPI PIN, both run by your approved component.</td>
+            <td class="state">Needs a bank</td>
+          </tr>
+          <tr>
+            <th scope="row">Payment data stays in India</th>
+            <td>Servers, backups, logs and every supplier in India.</td>
+            <td class="state">Planned</td>
+          </tr>
+          <tr>
+            <th scope="row">Balances aren’t kept</th>
+            <td>Shown when asked for, then gone.</td>
+            <td class="state yes">Built</td>
+          </tr>
+          <tr>
+            <th scope="row">No payment requests between people</th>
+            <td>Not offered. People share a message or a code instead.</td>
+            <td class="state yes">Built</td>
+          </tr>
+          <tr>
+            <th scope="row">Complaints and refunds</th>
+            <td>
+              Each payment shows its reference and a way to get help. The process behind it has to be agreed with you.
+            </td>
+            <td class="state">Needs a bank</td>
+          </tr>
+          <tr>
+            <th scope="row">Data protection law</th>
+            <td>Consent, export, deletion and a breach plan.</td>
+            <td class="state">Not started</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>What’s still to come</h2>
+      <div class="plain">
+        <p><strong>A registered company.</strong> We’re preparing to register one.</p>
+        <p>
+          <strong>A real connection.</strong> The place where Juspay’s UPI software fits is ready, built from its public
+          documents. It has never run with real credentials.
+        </p>
+        <p><strong>An outside audit.</strong> No independent security test or data storage audit has been done.</p>
+        <p>
+          <strong>Protection for a live app.</strong> Blocking screenshots, and detecting screen sharing and changed
+          phones, are still to be built.
+        </p>
+        <p><strong>A support team</strong> and a screen for staff to handle differences.</p>
+        <p><strong>Customers.</strong> Nobody has paid with Rupeza, so we have no usage to show you.</p>
+      </div>
+      <p class="more"><a class="button" href="index.html#contact">Contact us</a></p>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div>
+          <a class="brand" href="index.html" aria-label="Rupeza, home"
+            ><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="12" aria-hidden="true">
+              <path d="M20 24H94M26 24V86M26 31H47A14.5 14.5 0 0 1 47 60H26M48 60L67 86" /></svg
+            >Rupeza</a
+          >
+          <p>
+            Rupeza is in development and can’t move real money. It isn’t approved by, or connected with, NPCI, RBI or
+            any bank. Names, amounts and screens on this site are examples.
+          </p>
+        </div>
+        <nav aria-label="Footer">
+          <a href="partners.html">For banks</a>
+          <a href="index.html#status">Status</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

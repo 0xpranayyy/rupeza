@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a website in `apps/website`: what Rupeza does with each answer from the bank, a demonstration to try, a brief for
+  sponsor banks, where things stand and a privacy page. It is not published. It says plainly that Rupeza is in
+  development, can't move real money and isn't approved by anyone yet. It has no cookies, tracking or forms.
 - Removed the old React Native iPhone project, `apps/mobile/ios`. The only iPhone app is now `apps/ios/Rupeza.xcodeproj`.
   The Android app in `apps/mobile` is unchanged.
 - Sign-up, Home, Activity, payment details and You in the iPhone app are now in the Tide design, so the new look starts
