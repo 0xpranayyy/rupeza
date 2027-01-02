@@ -550,4 +550,20 @@ export const hi = {
   'People, not spending': 'लोग, ख़र्च नहीं',
   'Nothing left here': 'यहाँ अब कुछ नहीं',
   'You moved everything to another place.': 'आपने सब कुछ दूसरी जगह रख दिया।',
+
+  // Razorpay's sandbox, in the iPhone app
+  'You choose how it ends on Razorpay’s dashboard': 'नतीजा आप Razorpay के डैशबोर्ड पर चुनेंगे',
+  'Use Razorpay’s sandbox': 'Razorpay का सैंडबॉक्स इस्तेमाल करें',
+  'Test payments go to Razorpay. Choose how each one ends on its dashboard. No real money moves.':
+    'टेस्ट पेमेंट Razorpay को जाते हैं। हर पेमेंट का नतीजा उसके डैशबोर्ड पर चुनें। असली पैसा नहीं जाता।',
+  'Needs the Rupeza server running on your Mac.': 'इसके लिए आपके Mac पर Rupeza का सर्वर चलना चाहिए।',
+  'Mac’s name': 'Mac का नाम',
+  'Check the name': 'नाम जाँचें',
+  'Use localhost in the simulator, or your Mac’s name ending in .local on an iPhone.':
+    'सिम्युलेटर में localhost लिखें, या iPhone पर अपने Mac का .local वाला नाम।',
+  'The server isn’t using the sandbox': 'सर्वर सैंडबॉक्स इस्तेमाल नहीं कर रहा',
+  'Set RUPEZA_MODE=sandbox in its settings, then start it again.':
+    'उसकी सेटिंग में RUPEZA_MODE=sandbox लिखें, फिर उसे दोबारा चलाएँ।',
+  'Can’t reach the server': 'सर्वर तक नहीं पहुँच पाए',
+  'Start it on your Mac, and keep both on the same Wi-Fi.': 'उसे अपने Mac पर चलाएँ और दोनों को एक ही Wi-Fi पर रखें।',
 } as const satisfies Record<string, string>;

@@ -31,7 +31,9 @@ const PIN_WAIT = 5 * 60_000;
  * NPCI's reported limits on asking about one payment. Seen in news reports only, so the sponsor bank
  * must confirm them: docs/COMPLIANCE.md. Answers the bank sends by itself do not count.
  */
-export const STATUS_CHECKS = { max: 3, gap: 90_000 } as const;
+export const STATUS_CHECKS = { max: 3, gap: 90_000 };
+/** A sandbox isn't under NPCI's limits, and someone is moving the payment by hand on its dashboard. */
+export const SANDBOX_CHECKS: typeof STATUS_CHECKS = { max: 400, gap: 4_000 };
 
 export interface PaymentRow {
   id: string;
@@ -71,6 +73,7 @@ export class PaymentService {
     private readonly now: () => number,
     private readonly gatewayTimeout: number,
     private readonly ledger: Ledger,
+    private readonly checks = STATUS_CHECKS,
   ) {}
 
   /** Creates an intent. Nothing is sent to the gateway until `authorize`. */
@@ -121,7 +124,7 @@ export class PaymentService {
 
     // PENDING is written before the gateway hears anything, so a crash here leaves a
     // payment for the reconciler and never one that looks unsent. Only one caller wins.
-    if (!this.start(payment, 'PENDING', now + STATUS_CHECKS.gap)) return this.row(id)!;
+    if (!this.start(payment, 'PENDING', now + this.checks.gap)) return this.row(id)!;
 
     const reply = await this.ask((signal) =>
       this.gateway.submit({ id, payeeVpa: payment.payee_vpa, amount: payment.amount }, signal),
@@ -252,12 +255,12 @@ export class PaymentService {
         `UPDATE payments SET checks = checks + 1, next_check_at = CASE WHEN checks + 1 < ? THEN ? END
          WHERE id = ? AND status = 'PENDING' AND checks < ? AND next_check_at <= ?`,
       )
-      .run(STATUS_CHECKS.max, now + STATUS_CHECKS.gap, id, STATUS_CHECKS.max, now);
+      .run(this.checks.max, now + this.checks.gap, id, this.checks.max, now);
     if (allowed.changes !== 1) return this.row(id)!;
     const reply = await this.ask((signal) => this.gateway.status(id, signal));
     const updated = reply ? this.apply(id, reply, source) : this.row(id)!;
     // Out of checks and still open: from here it waits for the bank's own message, and a person looks at it.
-    if (updated.status === 'PENDING' && updated.checks >= STATUS_CHECKS.max) this.flag(id);
+    if (updated.status === 'PENDING' && updated.checks >= this.checks.max) this.flag(id);
     return this.row(id)!;
   }
 

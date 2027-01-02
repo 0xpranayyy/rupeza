@@ -9,7 +9,7 @@ import type { PspGateway } from './gateway';
 import { Ledger } from './ledger';
 import { DailyMatching } from './matching';
 import { paymentInEvent, verifyRazorpayWebhook } from './razorpay';
-import { PaymentService, type PaymentRow } from './payments';
+import { PaymentService, SANDBOX_CHECKS, STATUS_CHECKS, type PaymentRow } from './payments';
 import { verifyWebhook } from './webhook';
 
 export interface AppOptions {
@@ -46,7 +46,14 @@ export function buildApp(options: AppOptions) {
   const now = options.now ?? Date.now;
   const auth = new AuthService(options.db, now);
   const ledger = new Ledger(options.db, now);
-  const payments = new PaymentService(options.db, options.gateway, now, options.gatewayTimeout ?? 8_000, ledger);
+  const payments = new PaymentService(
+    options.db,
+    options.gateway,
+    now,
+    options.gatewayTimeout ?? 8_000,
+    ledger,
+    options.mode === 'sandbox' ? SANDBOX_CHECKS : STATUS_CHECKS,
+  );
   const matching = new DailyMatching(options.db, options.gateway, payments, ledger, now);
 
   const app = Fastify({

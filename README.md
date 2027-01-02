@@ -123,6 +123,9 @@ code** on the scanner. Payment rules live in `apps/ios/RupezaCore`; `swift test`
 check Swift against answers written by `packages/core`, so after changing a rule there, run
 `npm test -w @rupeza/core -- -u` and then make the same change in Swift.
 
+It can also send its payments through Razorpay's sandbox, by way of the server on your Mac:
+[docs/razorpay.md](docs/razorpay.md#pay-from-the-iphone-app).
+
 It does not have these yet: app lock, help, reporting a problem, editing your name, more than one UPI ID, and removing
 an account.
 

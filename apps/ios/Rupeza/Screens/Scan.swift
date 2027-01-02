@@ -215,6 +215,7 @@ private struct Viewfinder: UIViewRepresentable {
 }
 
 private struct SampleCodes: View {
+    @Environment(Session.self) private var session
     @Environment(\.page) private var page
     @Environment(\.words) private var t
     let onPick: (String) -> Void
@@ -223,12 +224,14 @@ private struct SampleCodes: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 Text(t("Test codes")).face(.title).accessibilityAddTraits(.isHeader)
-                Text(t("Each one leads to a different result.")).face(.body).padding(.bottom, 10)
+                if !session.usesSandbox {
+                    Text(t("Each one leads to a different result.")).face(.body).padding(.bottom, 10)
+                }
                 ForEach(Samples.codes) { code in
                     Button {
                         onPick(code.data)
                     } label: {
-                        Line(title: t(code.title), detail: t(code.outcome)) { Image(systemName: "arrow.right") }
+                        Line(title: t(code.title), detail: session.usesSandbox ? t("You choose how it ends on Razorpay’s dashboard") : t(code.outcome)) { Image(systemName: "arrow.right") }
                     }
                     .buttonStyle(Pressable())
                     Divider()

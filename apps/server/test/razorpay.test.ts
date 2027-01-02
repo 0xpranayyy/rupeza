@@ -239,6 +239,17 @@ describe('Razorpay sandbox', () => {
     expect(built.payments.find(id)!.status).toBe('PENDING');
   });
 
+  it('keeps asking without an event, while someone moves the payout by hand', async () => {
+    const { id } = await pay();
+    for (let n = 0; n < 10; n++) {
+      time += 15_000;
+      await built.payments.reconcile();
+    }
+    razorpay.only.status = 'processed';
+    time += 4_000;
+    expect((await post(`/v1/payments/${id}/refresh`)).status).toBe('SUCCESS');
+  });
+
   it('refuses forged events, handles repeats once and accepts events about other things', async () => {
     const { id } = await pay();
     razorpay.only.status = 'processed';

@@ -625,7 +625,7 @@ private struct Progress: View {
         case nil:
             Button(t("They paid me back")) { mark(part, paid: true) }
             #if SIMULATION
-                if let upiID = part.upiID {
+                if let upiID = part.upiID, !session.usesSandbox {
                     Button(t("Pretend they pay you now")) {
                         Task {
                             do {

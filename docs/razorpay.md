@@ -49,13 +49,29 @@ dashboard, click the payment, choose **Change Status**, pick **Processed** or **
 | No answer, or a new state   | Checking, never failed         |
 | More than your test balance | Not paid: insufficient balance |
 
-## Run the whole server with it
+## Pay from the iPhone app
 
-Set `RUPEZA_MODE=sandbox` and a `WEBHOOK_SECRET` in the same file, then run `npm run server`.
+1. In `apps/server/.env`, set `RUPEZA_MODE=sandbox` and a `WEBHOOK_SECRET`. `openssl rand -hex 32` makes one.
+2. Run `npm run server` and leave it running.
+3. In the app, sign in, open **You** and turn on **Use Razorpay's sandbox** under **Test bench**. In the iPhone simulator,
+   leave the Mac's name as `localhost`.
+4. Pay someone. It says "Checking with your bank" until you change its status on Razorpay's dashboard. Then tap to check
+   again. The server also asks by itself every 15 seconds.
+
+On a real iPhone, type your Mac's local hostname, which ends in `.local` and is under **System Settings → General →
+Sharing**. Both must be on the same Wi-Fi, and the server needs `HOST=0.0.0.0` in `.env`. Anyone on that Wi-Fi can then
+reach it and send test payments, so do this at home and not on public Wi-Fi.
+
+The app accepts only `localhost` and `.local` names, and refuses a server that isn't in sandbox mode. Accounts, balances
+and names stay made up. The sandbox has its own history, apart from the simulator's. To test a payment that comes back,
+choose **Reversed** while it is still processing: one that was already paid and then comes back is only noticed through a
+webhook.
+
+## Webhooks
 
 To get Razorpay's messages, the server needs a public HTTPS address. Add `https://<address>/v1/webhooks/razorpay` under
 webhooks in test mode, with the secret from `RAZORPAY_WEBHOOK_SECRET`, and choose the `payout.*` events. Without one, the
-server asks Razorpay three times, 90 seconds apart, and then flags the payment for a person.
+server asks Razorpay every 15 seconds or so for over an hour, and then flags the payment for a person.
 
 Test mode doesn't look names up at a real bank. `success@razorpay` answers "Razorpay Customer", and Rupeza's own made-up
 IDs come back as invalid, though payouts to them still work. Names in Rupeza therefore stay made up.

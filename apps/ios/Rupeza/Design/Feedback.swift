@@ -85,4 +85,6 @@ enum Preference {
     static let theme = "theme"
     static let sounds = "sounds"
     static let vibration = "vibration"
+    static let sandbox = "sandbox"
+    static let sandboxServer = "sandboxServer"
 }

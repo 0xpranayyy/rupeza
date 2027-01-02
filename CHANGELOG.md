@@ -4,7 +4,10 @@
 
 - The server can send test payments through Razorpay's sandbox, with no real money. You choose each result on Razorpay's
   dashboard: paid, came back or still checking. Live keys are refused. Steps are in `docs/razorpay.md`. In a real
-  test account, one payment was paid and one came back, and both showed correctly in Rupeza. The apps don't use it yet.
+  test account, one payment was paid and one came back, and both showed correctly in Rupeza. The Android app
+  doesn't use it yet.
+- The iPhone app can pay through that sandbox, by way of the server on your Mac. Turn it on in **You**, under Test bench.
+  A payment whose answer is lost stays "checking" and is never called unsent. Not yet run in Xcode.
 - Fixed two faults the real sandbox showed: a payment could be called failed when its ID had already been used, and daily
   matching couldn't read Razorpay's statement, which lists payouts without their details.
 - Added a brand kit in `brand`: logos, eight adverts in English and Hindi, social covers, business card, poster, an
