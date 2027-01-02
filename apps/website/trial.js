@@ -1,35 +1,14 @@
 /* The trial: what the phone shows and what is written down, for four ways a payment can go. */
 {
-  const phone = document.querySelector('#trial-light');
-  const word = document.querySelector('#trial-word');
-  const body = document.querySelector('#trial-body');
+  const place = document.querySelector('#trial-phone');
   const log = document.querySelector('#trial-log');
   const buttons = [...document.querySelectorAll('.choices button')];
 
-  const sending = {
-    light: 'moving',
-    word: 'Sending',
-    title: 'Sending to Meghdoot Chai',
-    text: 'This usually takes a few seconds.',
-  };
-  const paid = {
-    light: 'paid',
-    word: 'Paid',
-    title: 'Meghdoot Chai has your money',
-    text: 'The receipt has the bank’s reference number.',
-  };
-  const checking = {
-    light: 'checking',
-    word: 'Checking',
-    title: 'Checking with your bank',
-    text: 'Your bank hasn’t answered yet. Don’t pay again.',
-  };
-  const notPaid = {
-    light: 'unpaid',
-    word: 'Not paid',
-    title: 'Your bank said no',
-    text: 'Nothing was taken. You can try another account.',
-  };
+  // What the phone shows, and the light behind it
+  const sending = ['sending', 'moving'];
+  const paid = ['paid', 'paid'];
+  const checking = ['checking', 'checking'];
+  const notPaid = ['unpaid', 'unpaid'];
 
   const saved = { who: 'Our server', what: 'Payment saved with its own ID, before anything is sent' };
   const pin = { who: 'Your bank', what: 'Its own PIN screen opens. Rupeza can’t see it' };
@@ -68,10 +47,7 @@
     row.append(from, text);
     log.append(row);
     if (!show) return;
-    window.Light.change(phone, show.light);
-    word.textContent = show.word;
-    body.querySelector('strong').textContent = show.title;
-    body.querySelector('p').textContent = show.text;
+    window.trialShows(...show);
   };
   const play = (name) => {
     waiting.forEach(clearTimeout);
@@ -84,7 +60,7 @@
     button.addEventListener('click', () => {
       play(button.dataset.story);
       // On a narrow page the phone is below the buttons, so bring what changes into sight.
-      if (matchMedia('(max-width: 900px)').matches) phone.scrollIntoView({ block: 'center' });
+      if (matchMedia('(max-width: 900px)').matches) place.scrollIntoView({ block: 'center' });
     }),
   );
 }

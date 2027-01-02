@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Rupeza</title>
+    <title>Rupeza: the UPI app that never leaves you guessing</title>
     <meta
       name="claude:search"
       content="Website of Rupeza, a UPI payments app in development. Shows how a payment is handled when the bank pays, declines or goes quiet, with a demo to try, what is built, and what a sponsor bank needs to know. Warm moving light on paper white."
@@ -12,7 +12,13 @@
       content="Rupeza is a UPI payments app in development. It tells you the truth about your money."
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fbf9f4" />
+    <meta name="theme-color" content="#0b0a09" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <script src="light.js" defer></script>
+    <script src="phone.js" defer></script>
+    <script src="play.js" defer></script>
+    <script src="trial.js" defer></script>
     <link rel="stylesheet" href="site.css" />
   </head>
   <body>
@@ -35,7 +41,7 @@
     </header>
     <main id="main">
       <div class="hero">
-        <canvas data-light="day" data-kind="rise" aria-hidden="true"></canvas>
+        <canvas class="light" data-light="day" data-kind="rise" data-level="1" aria-hidden="true"></canvas>
         <div class="wrap">
           <h1>The UPI app that never leaves you guessing.</h1>
           <p>Paid, not paid or still checking. Rupeza always tells you the truth about your money.</p>
@@ -44,186 +50,192 @@
             <a class="button quiet" href="#play">Play with it</a>
           </div>
         </div>
-        <div class="scene" aria-label="Three Rupeza screens: checking, ready to pay, and paid">
-          <div class="trio">
-            <div class="phone left">
-              <div class="screen">
-                <canvas data-light="checking" data-kind="tide" aria-hidden="true"></canvas>
-                <div class="heart">
-                  <div class="word">Checking</div>
-                  <div class="sum">₹250</div>
-                </div>
-                <div class="under"><strong>Checking with your bank</strong>Don’t pay again yet.</div>
-              </div>
-            </div>
-            <div class="phone right">
-              <div class="screen">
-                <canvas data-light="paid" data-kind="tide" aria-hidden="true"></canvas>
-                <div class="heart">
-                  <div class="word">Paid</div>
-                  <div class="sum">₹250</div>
-                </div>
-                <div class="under"><strong>Meghdoot Chai has it</strong>Your bank confirmed it.</div>
-              </div>
-            </div>
-            <div class="phone mid">
-              <div class="screen">
-                <canvas data-light="day" data-kind="tide" aria-hidden="true"></canvas>
-                <div class="heart">
-                  <div class="word">To Meghdoot Chai</div>
-                  <div class="sum">₹250</div>
-                </div>
-                <div class="under"><strong>Swipe up to pay</strong>Saffron Test Bank ••4821</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <canvas
+          id="hero-phones"
+          role="img"
+          aria-label="Three phones running Rupeza: one checking with the bank, one ready to pay ₹250 to Meghdoot Chai, and one showing it paid"
+        ></canvas>
+        <noscript
+          ><img
+            class="flat"
+            src="screens/swipe.webp"
+            alt="Rupeza, ready to pay ₹250 to Meghdoot Chai"
+            width="390"
+            height="844"
+        /></noscript>
       </div>
 
       <section class="claim" id="why">
         <div class="wrap">
-          <h2>We’re building India’s best UPI app. Not by adding more. By never hiding what happened to your money.</h2>
+          <h2 id="claim">
+            We’re building India’s best UPI app. Not by adding more. By never hiding what happened to your money.
+          </h2>
           <p>The payment system is built, tested in simulation and ready for a sponsor bank.</p>
         </div>
       </section>
 
       <section class="story" id="payment">
         <div class="pin">
-          <canvas id="story-light" data-light="day" data-kind="aura" data-level="0.44" aria-hidden="true"></canvas>
+          <canvas
+            class="light"
+            id="story-light"
+            data-light="day"
+            data-kind="aura"
+            data-level="0.46"
+            aria-hidden="true"
+          ></canvas>
           <div class="wrap">
-            <ol class="steps">
-              <li data-light="day">
-                <h2>Check who you’re paying.</h2>
-                <p>The name comes from their bank, not from the code you scanned.</p>
-              </li>
-              <li data-light="moving">
-                <h2>Swipe. It’s on its way.</h2>
-                <p>The payment gets its own ID before it leaves, so it can never go twice.</p>
-              </li>
-              <li data-light="checking">
-                <h2>Bank gone quiet? We tell you.</h2>
-                <p>No endless spinner. Rupeza says it’s checking, and asks you not to pay again.</p>
-              </li>
-              <li data-light="paid">
-                <h2>Green. The bank said yes.</h2>
-                <p>Nothing else can turn this screen green. Not a tap, not a guess.</p>
-              </li>
-              <li data-light="paid">
-                <h2>Written down. Once.</h2>
-                <p>Every rupee goes in a ledger nobody can edit, and is matched with the bank each day.</p>
-              </li>
-            </ol>
-            <div class="scene">
-              <div class="phone" id="story-phone">
-                <div class="screen">
-                  <canvas id="story-screen" data-light="day" data-kind="tide" aria-hidden="true"></canvas>
-                  <div class="heart">
-                    <div class="word" id="story-word">To Meghdoot Chai</div>
-                    <div class="sum">₹250</div>
-                  </div>
-                  <div class="under" id="story-under">
-                    <strong>Swipe up to pay</strong><span>Saffron Test Bank ••4821</span>
-                  </div>
+            <div class="telling">
+              <ol class="steps">
+                <li data-light="day" data-screen="swipe">
+                  <h2>Check who you’re paying.</h2>
+                  <p>The name comes from their bank, not from the code you scanned.</p>
+                </li>
+                <li data-light="moving" data-screen="sending">
+                  <h2>Swipe. It’s on its way.</h2>
+                  <p>The payment gets its own ID before it leaves, so it can never go twice.</p>
+                </li>
+                <li data-light="checking" data-screen="checking">
+                  <h2>Bank gone quiet? We tell you.</h2>
+                  <p>No endless spinner. Rupeza says it’s checking, and asks you not to pay again.</p>
+                </li>
+                <li data-light="paid" data-screen="paid">
+                  <h2>Green. The bank said yes.</h2>
+                  <p>Nothing else can turn this screen green. Not a tap, not a guess.</p>
+                </li>
+                <li data-light="paid" data-screen="paid">
+                  <h2>Written down. Once.</h2>
+                  <p>Every rupee goes in a ledger nobody can edit, and is matched with the bank each day.</p>
+                </li>
+              </ol>
+              <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="stand-in">
+              <canvas id="story-phone" role="img" aria-label="A phone going through the payment, step by step"></canvas>
+              <noscript
+                ><img class="flat" src="screens/paid.webp" alt="Rupeza showing ₹250 paid" width="390" height="844"
+              /></noscript>
+              <dl class="slip pairs">
+                <div>
+                  <dt>To</dt>
+                  <dd>Meghdoot Chai</dd>
                 </div>
-                <dl class="slip pairs">
-                  <div>
-                    <dt>To</dt>
-                    <dd>Meghdoot Chai</dd>
-                  </div>
-                  <div>
-                    <dt>Amount</dt>
-                    <dd>₹250.00</dd>
-                  </div>
-                  <div>
-                    <dt>Written</dt>
-                    <dd>Once</dd>
-                  </div>
-                  <div>
-                    <dt>Matched with bank</dt>
-                    <dd>Every day</dd>
-                  </div>
-                </dl>
-              </div>
+                <div>
+                  <dt>Amount</dt>
+                  <dd>₹250.00</dd>
+                </div>
+                <div>
+                  <dt>Written</dt>
+                  <dd>Once</dd>
+                </div>
+                <div>
+                  <dt>Matched with bank</dt>
+                  <dd>Every day</dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="wrap" id="play">
-        <div class="intro">
-          <h2>Don’t take our word for it. Play.</h2>
-          <p>Every tile works. Tap, drag and slide. Made-up names and amounts.</p>
-        </div>
-        <div class="grid">
-          <article class="a lit tap">
-            <canvas data-light="pale" data-seed="2.4" id="tap-light" aria-hidden="true"></canvas>
-            <h3>Tap pay as often as you like</h3>
-            <button type="button" id="tap"><span>Pay</span><b>₹250</b></button>
-            <p id="tap-says" aria-live="polite">Go on. Then tap it again.</p>
-          </article>
-          <article class="b">
-            <h3>See where the month went</h3>
-            <p>Slide along the wave. Money sent to friends isn’t counted.</p>
-            <figure class="wave">
-              <canvas id="wave" data-light="day" data-seed="0.4" data-clip="wave" aria-hidden="true"></canvas>
-              <div class="sum"><b id="wave-sum">₹8,420</b><span id="wave-day">spent by the 24th</span></div>
-              <i id="wave-line" aria-hidden="true"></i>
-              <input type="range" id="wave-range" min="1" max="24" value="18" aria-label="Day of the month" />
-            </figure>
-          </article>
-          <article class="b">
-            <h3>Caught before it’s sent</h3>
-            <p>An extra zero is the easiest mistake to make. Try making it.</p>
-            <figure class="warn">
-              <small class="soft">To Tara Kulkarni</small>
-              <div class="big" id="zero-sum">₹2,500</div>
-              <button type="button" class="button quiet" id="zero">Add a zero</button>
-              <p
-                id="zero-says"
-                aria-live="polite"
-                data-calm="Same as last time. Looks right."
-                data-alarm="The most you’ve sent them before is ₹2,500. Check for an extra zero."
-              >
-                Same as last time. Looks right.
-              </p>
-            </figure>
-          </article>
-          <article class="a">
-            <h3>Split a bill</h3>
-            <p>₹2,400 for dinner. Drag the edges.</p>
-            <figure class="bands" id="bands">
-              <div>
-                <canvas data-light="pale" data-seed="2.1" aria-hidden="true"></canvas><span>You</span><span>₹750</span>
-              </div>
-              <button type="button" role="slider" aria-label="Between you and Tara"></button>
-              <div>
-                <canvas data-light="pale" data-seed="4.6" aria-hidden="true"></canvas><span>Tara</span
-                ><span>₹1,000</span>
-              </div>
-              <button type="button" role="slider" aria-label="Between Tara and Noor"></button>
-              <div>
-                <canvas data-light="returned" data-seed="3.2" aria-hidden="true"></canvas><span>Noor</span
-                ><span>₹650</span>
-              </div>
-            </figure>
-          </article>
-          <article class="lit c hindi">
-            <canvas
-              data-light="night"
-              data-kind="tide"
-              data-level="1.2"
-              data-page="#ff9fa4"
-              aria-hidden="true"
-            ></canvas>
-            <b>₹1,250</b>
-            <span id="tongue">एक हज़ार दो सौ पचास रुपये</span>
-            <button type="button" class="button" id="switch" lang="en">Read it in English</button>
-          </article>
+      <section class="play" id="play">
+        <div class="wrap">
+          <div class="intro">
+            <h2>Don’t take our word for it. Play.</h2>
+            <p>Every tile works. Tap, drag and slide. Made-up names and amounts.</p>
+          </div>
+          <div class="grid">
+            <article class="a lit tap">
+              <canvas
+                class="light"
+                data-light="day"
+                data-kind="aura"
+                data-level="0.0001"
+                data-middle="0.52"
+                data-spread="1.15"
+                data-page="#171411"
+                id="tap-light"
+                aria-hidden="true"
+              ></canvas>
+              <h3>Tap pay as often as you like</h3>
+              <button type="button" id="tap"><span>Pay</span><b>₹250</b></button>
+              <p id="tap-says" aria-live="polite">Go on. Then tap it again.</p>
+            </article>
+            <article class="b">
+              <h3>See where the month went</h3>
+              <p>Slide along the line. Money sent to friends isn’t counted.</p>
+              <figure class="wave">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="heat" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#ffc93a" />
+                      <stop offset="0.45" stop-color="#ff8b2b" />
+                      <stop offset="1" stop-color="#ff8b2b" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path class="ahead" d="M0 97C12.5 97 12.5 88 25 88S37.5 64 50 64S62.5 54 75 54S87.5 18 100 18" />
+                  <g id="wave-so-far">
+                    <path
+                      fill="url(#heat)"
+                      d="M0 97C12.5 97 12.5 88 25 88S37.5 64 50 64S62.5 54 75 54S87.5 18 100 18V100H0Z"
+                    />
+                    <path class="line" d="M0 97C12.5 97 12.5 88 25 88S37.5 64 50 64S62.5 54 75 54S87.5 18 100 18" />
+                  </g>
+                </svg>
+                <div class="sum"><b id="wave-sum">₹8,420</b><span id="wave-day">spent by the 24th</span></div>
+                <i id="wave-line" aria-hidden="true"></i>
+                <input type="range" id="wave-range" min="1" max="24" value="18" aria-label="Day of the month" />
+              </figure>
+            </article>
+            <article class="b">
+              <h3>Caught before it’s sent</h3>
+              <p>An extra zero is the easiest mistake to make. Try making it.</p>
+              <figure class="warn">
+                <small class="soft">To Tara Kulkarni</small>
+                <div class="big" id="zero-sum">₹2,500</div>
+                <div class="row">
+                  <button type="button" class="button" id="zero">Add a zero</button>
+                  <p
+                    id="zero-says"
+                    aria-live="polite"
+                    data-calm="Same as last time. Looks right."
+                    data-alarm="The most you’ve sent them before is ₹2,500. Check for an extra zero."
+                  >
+                    Same as last time. Looks right.
+                  </p>
+                </div>
+              </figure>
+            </article>
+            <article class="a">
+              <h3>Split a bill</h3>
+              <p>₹2,400 for dinner. Drag the edges.</p>
+              <figure class="bands" id="bands">
+                <div class="you"><span>You</span><span>₹750</span></div>
+                <button type="button" role="slider" aria-label="Between you and Tara"></button>
+                <div><span>Tara</span><span>₹1,000</span></div>
+                <button type="button" role="slider" aria-label="Between Tara and Noor"></button>
+                <div><span>Noor</span><span>₹650</span></div>
+              </figure>
+            </article>
+            <article class="lit c hindi">
+              <canvas
+                class="light"
+                data-light="night"
+                data-kind="tide"
+                data-level="1.28"
+                data-page="#171411"
+                aria-hidden="true"
+              ></canvas>
+              <b>₹1,250</b>
+              <span id="tongue" lang="hi">एक हज़ार दो सौ पचास रुपये</span>
+              <button type="button" class="button" id="switch" lang="en">Read it in English</button>
+            </article>
+          </div>
         </div>
       </section>
 
-      <section id="trial">
-        <div class="dark">
+      <section class="trial" id="trial">
+        <div class="wrap">
           <div>
             <h2>Go on, break a payment.</h2>
             <p class="soft">
@@ -235,8 +247,6 @@
               <button type="button" data-story="no" aria-pressed="false">The bank says no</button>
               <button type="button" data-story="twice" aria-pressed="false">You tap pay twice</button>
             </div>
-          </div>
-          <div class="record">
             <ol class="log" id="trial-log" aria-live="polite">
               <li>
                 <span>Our server</span>
@@ -257,19 +267,20 @@
             </ol>
             <p class="soft note">A demonstration, sped up. No real payment is made.</p>
           </div>
-          <div class="phone">
-            <div class="screen">
-              <canvas id="trial-light" data-light="paid" data-kind="tide" aria-hidden="true"></canvas>
-              <div class="heart">
-                <div class="word" id="trial-word">Paid</div>
-                <div class="sum">₹250</div>
-              </div>
-              <div class="under" id="trial-body" style="bottom: auto; top: 68%">
-                <strong>Meghdoot Chai has your money</strong>
-                <p>The receipt has the bank’s reference number.</p>
-                <span class="soft">Test payment. No real money moved.</span>
-              </div>
-            </div>
+          <div class="stand-in">
+            <canvas
+              class="light"
+              id="trial-light"
+              data-light="paid"
+              data-kind="aura"
+              data-level="0.0001"
+              data-spread="1.2"
+              aria-hidden="true"
+            ></canvas>
+            <canvas id="trial-phone" role="img" aria-label="A phone showing what you would see"></canvas>
+            <noscript
+              ><img class="flat" src="screens/paid.webp" alt="Rupeza showing ₹250 paid" width="390" height="844"
+            /></noscript>
           </div>
         </div>
       </section>
@@ -385,7 +396,7 @@
       </section>
 
       <section class="contact" id="contact">
-        <canvas data-light="day" data-kind="rise" aria-hidden="true"></canvas>
+        <canvas class="light" data-light="day" data-kind="rise" aria-hidden="true"></canvas>
         <div>
           <h2>Bring Rupeza to India with us.</h2>
           <p>
@@ -417,8 +428,5 @@
         </nav>
       </div>
     </footer>
-    <script src="light.js"></script>
-    <script src="trial.js"></script>
-    <script src="play.js"></script>
   </body>
 </html>

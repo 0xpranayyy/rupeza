@@ -77,8 +77,12 @@ yourself, and a wrong or expired sign-in code.
 npx serve apps/website
 ```
 
-Its moving light uses the colours and wave of the iPhone app. Before it goes live it needs a contact address, the
-hosting company's name on the privacy page, and a fresh look at every number and status.
+Its moving light uses the colours and wave of the iPhone app. `phone.js` draws the phones in WebGL, without a library;
+the pictures in `screens` are drawn from the app's measurements and aren't iPhone screenshots. After changing Hindi text,
+run `design/website/fonts.sh`, because the Hindi font holds only the letters in use.
+
+It is hosted on Cloudflare Pages by uploading the folder. It still needs a contact address, and a fresh look at every
+number and status whenever it is updated.
 
 ## Brand kit
 

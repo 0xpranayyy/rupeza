@@ -7,7 +7,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[2]
-FONT = ROOT / 'apps/website/fonts/host-grotesk-latin-wght-normal.woff2'
+FONT = ROOT / 'brand/fonts/host-grotesk-latin-wght-normal.woff2'
 OUT = ROOT / 'brand/logo'
 MARK = 'M20 24H94M26 24V86M26 31H47A14.5 14.5 0 0 1 47 60H26M48 60L67 86'
 COLORS = {'ink': '#14110F', 'paper': '#FBF9F4'}

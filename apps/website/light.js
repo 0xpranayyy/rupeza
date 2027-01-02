@@ -5,10 +5,11 @@
  *   data-light   day, night, moving, paid, checking, unpaid, and
  *                pale, returned, paleblue, palegrey for words anywhere on them
  *   data-kind    drift (default), tide with a pale heart to read on, rise from below, or aura around something
- *   data-level   how far down a tide reaches, 1 by default
+ *   data-level   how far down a tide or up a rise reaches, 1 by default, or how far right an aura stands
+ *   data-middle  how far down an aura stands, 0.5 by default
+ *   data-spread  above 1 pulls an aura in
  *   data-page    the colour a tide fades into
  *   data-detail  most pixels along the longer side, 620 by default
- *   data-clip    "wave" cuts the light to the shape of a month's spending
  */
 {
   const LIGHTS = {
@@ -26,7 +27,7 @@
     unpaid: ['#2A2826', '#55514C', '#8E887E', '#A39D93', '#E6E1D8', '#B9B3A8'],
   };
   const LIT = `precision highp float;
-uniform vec2 size; uniform float time, progress, level, drift, seed; uniform vec3 a[6], b[6], page;
+uniform vec2 size; uniform float time, progress, level, drift, seed, middle, spread; uniform vec3 a[6], b[6], page;
 float s(float x, float y, float v) { return smoothstep(x, y, v); }
 vec3 tide(vec2 at, vec3 c0, vec3 c1, vec3 c2, vec3 c3, vec3 c4, vec3 c5) {
   float x = at.x, y = at.y / level, breath = sin(time * .7) * .012, top = y + .03 * x * x;
@@ -44,19 +45,18 @@ vec3 flow(vec2 at, vec3 c0, vec3 c1, vec3 c2, vec3 c3, vec3 c4, vec3 c5) {
   vec3 k = mix(c1, c2, s(.05, .38, n)); k = mix(k, c3, s(.3, .68, n)); k = mix(k, c5, .75 * s(.72, 1., n));
   k = mix(k, c4, .62 * s(.62, 1., m) * s(.5, .95, n)); return mix(k, c0, .5 * s(.72, 1., m) * s(.4, .0, n));
 }
-// Light coming up from below, for the top of a dark page.
+// Light coming up from below, like a sun just under the edge of the page. The level says how high.
 vec3 rise(vec2 at, vec3 c0, vec3 c1, vec3 c2, vec3 c3, vec3 c4, vec3 c5) {
-  float x = at.x, y = (1. - at.y) + .16 * x * x + sin(time * .5 + x * 2.) * .012;
-  vec3 k = mix(c4, c5, s(.0, .2, y)); k = mix(k, c3, s(.12, .32, y)); k = mix(k, c2, s(.27, .44, y));
-  k = mix(k, c1, s(.38, .54, y)); k = mix(k, c0, s(.48, .64, y)); return mix(k, page, s(.56, .76, y));
+  float x = at.x, y = ((1. - at.y) + .2 * x * x + sin(time * .5 + x * 2.) * .008) / level;
+  vec3 k = mix(c4, c5, s(.0, .2, y)); k = mix(k, c3, s(.1, .34, y)); k = mix(k, c2, s(.26, .47, y));
+  k = mix(k, c1, s(.38, .57, y)); k = mix(k, c0, s(.47, .66, y)); return mix(k, page, s(.53, .8, y));
 }
 // Light around something standing in front of it. The level says how far to the right.
 vec3 aura(vec2 at, vec3 c0, vec3 c1, vec3 c2, vec3 c3, vec3 c4, vec3 c5) {
-  vec2 d = vec2((at.x - level) * .5 * size.x / size.y * 1.1, (at.y - .5) * .82);
-  if (size.x < size.y) d = vec2(at.x * .85 * size.x / size.y, (at.y - .64) * 1.3);
-  float turn = atan(d.y, d.x), r = length(d) + .022 * sin(turn * 3. + time * .6) + .016 * sin(turn * 5. - time * .4);
-  vec3 k = mix(c4, c5, s(.16, .3, r)); k = mix(k, c3, s(.26, .38, r)); k = mix(k, c2, s(.34, .48, r));
-  k = mix(k, c1, s(.42, .58, r)); k = mix(k, c0, s(.5, .7, r)); return mix(k, page, s(.58, .9, r));
+  vec2 d = vec2((at.x - level) * .5 * size.x / size.y, (at.y - middle) * .8) * spread;
+  float turn = atan(d.y, d.x), r = length(d) + .018 * sin(turn * 2. + time * .5) + .012 * sin(turn * 3. - time * .35);
+  vec3 k = mix(c5, c3, s(.06, .3, r)); k = mix(k, c2, s(.24, .42, r));
+  k = mix(k, c1, s(.34, .52, r)); k = mix(k, c0, s(.43, .64, r)); return mix(k, page, s(.5, .8, r));
 }
 vec3 look(vec2 at, float second) {
   if (drift > 2.5) return second < .5 ? aura(at, a[0], a[1], a[2], a[3], a[4], a[5]) : aura(at, b[0], b[1], b[2], b[3], b[4], b[5]);
@@ -74,12 +74,9 @@ void main() {
     float crest = s(0., .12, progress) * s(1., .82, progress), p0 = past / .045, p1 = (past - .055) / .035, p2 = (past - .135) / .05;
     k = mix(k, b[3], .85 * crest * exp(-p0 * p0)); k = mix(k, b[4], .95 * crest * exp(-p1 * p1)); k = mix(k, b[5], .8 * crest * exp(-p2 * p2));
   }
-  k += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 42.;
+  k += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 200.;
   gl_FragColor = vec4(k, 1.);
 }`;
-
-  /** How high the month's spending stands at five even steps. play.js reads it too. */
-  window.MONTH = [0.03, 0.12, 0.36, 0.46, 0.82];
 
   window.Light = (() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -111,7 +108,7 @@ void main() {
       gl.enableVertexAttribArray(p);
       gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
       at = Object.fromEntries(
-        ['size', 'time', 'progress', 'level', 'drift', 'seed', 'a', 'b', 'page'].map((n) => [
+        ['size', 'time', 'progress', 'level', 'drift', 'seed', 'middle', 'spread', 'a', 'b', 'page'].map((n) => [
           n,
           gl.getUniformLocation(program, n),
         ]),
@@ -119,32 +116,11 @@ void main() {
       return true;
     };
 
-    /** This month so far, as a line from left to right. */
-    const clipToWave = (pen, w, h) => {
-      const days = window.MONTH;
-      const x = (i) => (i / (days.length - 1)) * w;
-      const y = (i) => h * (1 - days[i]);
-      pen.globalCompositeOperation = 'destination-in';
-      pen.beginPath();
-      pen.moveTo(0, h);
-      pen.lineTo(0, y(0));
-      for (let i = 1; i < days.length; i++) {
-        const middle = (x(i - 1) + x(i)) / 2;
-        pen.bezierCurveTo(middle, y(i - 1), middle, y(i), x(i), y(i));
-      }
-      pen.lineTo(w, h);
-      pen.fill();
-      pen.globalCompositeOperation = 'source-over';
-    };
-
     const draw = (canvas, state, now) => {
       const { width, height } = canvas.getBoundingClientRect();
       if (!width || !height) return;
-      // The light is soft, so it needs few pixels. A cut edge needs them all.
-      const clip = canvas.dataset.clip;
-      const scale = clip
-        ? Math.min(devicePixelRatio, 2)
-        : Math.min(1, (+canvas.dataset.detail || 620) / Math.max(width, height));
+      // The light is soft, so it needs few pixels.
+      const scale = Math.min(1, (+canvas.dataset.detail || 620) / Math.max(width, height));
       const w = Math.round(width * scale);
       const h = Math.round(height * scale);
       if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
@@ -166,13 +142,14 @@ void main() {
         gl.uniform1f(at.level, +canvas.dataset.level || 1);
         gl.uniform1f(at.drift, { tide: 0, rise: 2, aura: 3 }[canvas.dataset.kind] ?? 1);
         gl.uniform1f(at.seed, +canvas.dataset.seed || 0);
+        gl.uniform1f(at.middle, +canvas.dataset.middle || 0.5);
+        gl.uniform1f(at.spread, +canvas.dataset.spread || 1);
         gl.uniform3fv(at.a, flat(state.from));
         gl.uniform3fv(at.b, flat(state.to));
         gl.uniform3fv(at.page, rgb(canvas.dataset.page || '#0b0a09'));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         pen.drawImage(shared, 0, shared.height - h, w, h, 0, 0, w, h);
       }
-      if (clip) clipToWave(pen, w, h);
     };
 
     const paint = (now, force) => {

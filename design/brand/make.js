@@ -26,7 +26,7 @@ const ROOT = path.join(__dirname, '../..');
     await page.evaluate((name) => {
       document.body.innerHTML = `<canvas data-light="${name}" data-seed="1.2" data-detail="2400" style="width:2400px;height:1350px"></canvas>`;
     }, light);
-    await page.addScriptTag({ url: `${home}/apps/website/light.js` }).catch(() => {});
+    await page.addScriptTag({ url: `${home}/brand/light.js` }).catch(() => {});
     await page.waitForTimeout(500);
     await page
       .locator('canvas')
