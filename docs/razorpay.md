@@ -22,7 +22,8 @@ money. Rupeza doesn't do that, so it isn't used here.
 ## Set up
 
 1. [Sign up for RazorpayX](https://x.razorpay.com/auth/signup). Razorpay asks for KYC documents to activate live
-   payouts. Its documentation lists none for test mode, but that hasn't been tried.
+   payouts. Its documentation lists none for test mode, though
+   sign-up may ask for a GSTIN.
 2. Click the profile icon and switch to **test mode**. Stay in it.
 3. Click **Add test balance** and enter any amount. It isn't real money.
 4. Open **My Account & Settings → Developer Controls → Generate Key** and download the key.
@@ -55,6 +56,9 @@ Set `RUPEZA_MODE=sandbox` and a `WEBHOOK_SECRET` in the same file, then run `npm
 To get Razorpay's messages, the server needs a public HTTPS address. Add `https://<address>/v1/webhooks/razorpay` under
 webhooks in test mode, with the secret from `RAZORPAY_WEBHOOK_SECRET`, and choose the `payout.*` events. Without one, the
 server asks Razorpay three times, 90 seconds apart, and then flags the payment for a person.
+
+Test mode doesn't look names up at a real bank. `success@razorpay` answers "Razorpay Customer", and Rupeza's own made-up
+IDs come back as invalid, though payouts to them still work. Names in Rupeza therefore stay made up.
 
 Daily matching waits while any payout from that day is still open on the dashboard.
 

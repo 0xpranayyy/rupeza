@@ -21,7 +21,7 @@ interface Payout {
   at: number;
 }
 
-/** Razorpay as its documentation describes it. It has not been compared with the real sandbox. */
+/** Razorpay as its documentation describes it, corrected where the real sandbox behaved differently. */
 class FakeRazorpay {
   payouts = new Map<string, Payout>();
   calls: { method: string; path: string; headers: Record<string, string>; body?: Record<string, unknown> }[] = [];
@@ -42,7 +42,7 @@ class FakeRazorpay {
     if (trouble) this.trouble = undefined;
     if (trouble && !trouble.afterwards) return this.fail(trouble.status);
     const answer = this.answer(init.method!, path, url.searchParams, headers, body);
-    return trouble ? this.fail(trouble.status) : Response.json(answer);
+    return trouble || !answer ? this.fail(trouble ? trouble.status : 400) : Response.json(answer);
   }) as unknown as typeof fetch;
 
   get only() {
@@ -66,7 +66,9 @@ class FakeRazorpay {
     if (path === '/fund_accounts') return { id: 'fa_1' };
     if (path === '/payouts' && method === 'POST') {
       const key = headers['X-Payout-Idempotency']!;
-      const made = this.payouts.get(key) ?? {
+      const known = this.payouts.get(key);
+      if (known && known.amount !== body.amount) return null;
+      const made = known ?? {
         id: `pout_${this.payouts.size + 1}`,
         amount: body.amount as number,
         status: 'processing',
@@ -82,10 +84,14 @@ class FakeRazorpay {
     if (path === '/payouts')
       return { items: [...this.payouts.values()].filter((made) => made.reference_id === query.get('reference_id')) };
     const lines = [...this.payouts.values()].map((made) => ({
-      debit: made.amount,
+      // As the real sandbox does: the fee is in the debit, and the source is empty while the payout is open.
+      debit: made.amount + 236,
       credit: 0,
       created_at: Math.floor(made.at / 1000),
-      source: { entity: 'payout', id: made.id, amount: made.amount, status: made.status, notes: made.notes },
+      source:
+        made.status === 'processing'
+          ? null
+          : { entity: 'payout', id: made.id, amount: made.amount, status: made.status, notes: made.notes },
     }));
     const skip = Number(query.get('skip'));
     return { items: [...lines, ...this.extra].slice(skip, skip + Number(query.get('count'))) };
@@ -214,6 +220,13 @@ describe('Razorpay sandbox', () => {
       razorpay.trouble = { path: '/payouts', status };
       expect((await pay()).status).toBe('PENDING');
     }
+  });
+
+  it('never calls a payment failed because its ID was already used', async () => {
+    const { id } = await pay();
+    const again = await gateway.submit({ id, payeeVpa: PAYEE, amount: paise(40_00) }, AbortSignal.timeout(1_000));
+    expect(again.status).toBe('PENDING');
+    expect(razorpay.payouts.size).toBe(1);
   });
 
   it('asks Razorpay instead of believing an event', async () => {

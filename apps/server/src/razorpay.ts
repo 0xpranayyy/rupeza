@@ -26,7 +26,8 @@ const withId = z.object({ id: z.string().min(1) });
 const transaction = z.object({
   debit: z.number().int(),
   created_at: z.number().int(),
-  source: z.looseObject({ entity: z.string() }),
+  // Empty until the payout it belongs to is closed.
+  source: z.looseObject({ entity: z.string() }).nullable(),
 });
 const debitedPayout = z.object({
   id: z.string().startsWith('pout_'),
@@ -87,19 +88,18 @@ export class RazorpaySandboxGateway implements PspGateway {
       );
       return this.reply(payout.parse(sent), amount);
     } catch (error) {
-      // Refused means no payout was made. Everything else, a timeout above all, might have gone through.
-      if (error instanceof Refused) return { status: 'FAILED', reason: 'DECLINED_BY_BANK' };
-      throw error;
+      // Without an answer, a timeout above all, the payment might have gone through.
+      if (!(error instanceof Refused)) throw error;
+      // Razorpay also refuses an ID it has already used, and then the first payout still stands.
+      const existing = await this.find(id, signal);
+      return existing ? this.reply(existing) : { status: 'FAILED', reason: 'DECLINED_BY_BANK' };
     }
   }
 
   async status(paymentId: string, signal: AbortSignal): Promise<GatewayReply> {
-    const query = new URLSearchParams({ account_number: this.keys.accountNumber, reference_id: paymentId });
-    const { items } = listOf(payout).parse(await this.call('GET', `/payouts?${query}`, signal));
+    const found = await this.find(paymentId, signal);
     // Not there yet is not the same as failed.
-    if (!items.length) return { status: 'PENDING' };
-    if (items.length > 1) throw new Error('More than one payout has this payment ID.');
-    return this.reply(items[0]!);
+    return found ? this.reply(found) : { status: 'PENDING' };
   }
 
   /** Only Rupeza's made-up payees. Test mode can't look up a real name at a bank. */
@@ -123,9 +123,10 @@ export class RazorpaySandboxGateway implements PspGateway {
       for (const { debit, created_at, source } of items) {
         const at = created_at * 1000;
         // Money coming in is either test balance or the other half of a reversal, which its debit already shows.
-        if (debit === 0 || source.entity !== 'payout' || at < from || at >= to) continue;
-        const sent = debitedPayout.parse(source);
-        if (sent.status !== 'processed' && sent.status !== 'reversed')
+        if (debit === 0 || at < from || at >= to || (source && source.entity !== 'payout')) continue;
+        // `amount`, because the debit also includes Razorpay's fee.
+        const sent = source && debitedPayout.parse(source);
+        if (!sent || (sent.status !== 'processed' && sent.status !== 'reversed'))
           throw new Error('A payout from this day is still open, so the day cannot be matched yet.');
         // A payout made by hand on the dashboard has no payment of ours, and should show up as a difference.
         const line = { paymentId: sent.notes.payment ?? sent.id, amount: paise(sent.amount), reference: sent.id, at };
@@ -134,6 +135,13 @@ export class RazorpaySandboxGateway implements PspGateway {
       }
       if (items.length < PAGE) return records;
     }
+  }
+
+  private async find(paymentId: string, signal: AbortSignal) {
+    const query = new URLSearchParams({ account_number: this.keys.accountNumber, reference_id: paymentId });
+    const { items } = listOf(payout).parse(await this.call('GET', `/payouts?${query}`, signal));
+    if (items.length > 1) throw new Error('More than one payout has this payment ID.');
+    return items[0];
   }
 
   private reply({ id, amount, status, status_details }: z.infer<typeof payout>, expected = amount): GatewayReply {

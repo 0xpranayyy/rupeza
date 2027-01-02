@@ -53,8 +53,8 @@ let { status } = await post(`/v1/payments/${id}/authorize`, undefined, { authori
 console.log(`${formatPaise(paise(rupees * 100))} to ${PAYEE}: ${status}. Reference ${id}`);
 
 if (status === 'PENDING')
-  console.log('Open the payout in RazorpayX test mode and move it to processed or reversed. Waiting up to 10 minutes.');
-for (const end = Date.now() + 10 * 60_000; status === 'PENDING' && Date.now() < end;) {
+  console.log('Open the payout in RazorpayX test mode and move it to processed or reversed. Waiting up to 30 minutes.');
+for (const end = Date.now() + 30 * 60_000; status === 'PENDING' && Date.now() < end;) {
   await wait(5_000);
   // What a webhook does when the server has a public address: it makes us ask Razorpay.
   await payments.handleWebhook(randomUUID(), id).catch(() => console.log('Razorpay did not answer. Trying again.'));
