@@ -2,14 +2,20 @@ import { buildApp } from './app';
 import { loadConfig } from './config';
 import { openDb } from './db';
 import { SimulatedGateway } from './gateway';
+import { RazorpaySandboxGateway } from './razorpay';
 
 const RECONCILE_EVERY = 15_000;
+/** A sandbox payment takes three requests to Razorpay. */
+const SANDBOX_TIMEOUT = 12_000;
 
 const config = loadConfig(process.env);
 const db = openDb(config.DATABASE_PATH);
 const { app, payments, matching } = buildApp({
   db,
-  gateway: new SimulatedGateway(),
+  gateway: config.razorpay ? new RazorpaySandboxGateway(config.razorpay) : new SimulatedGateway(),
+  gatewayTimeout: config.razorpay ? SANDBOX_TIMEOUT : undefined,
+  mode: config.RUPEZA_MODE,
+  razorpayWebhookSecret: config.razorpay?.webhookSecret,
   webhookSecret: config.WEBHOOK_SECRET,
   logger: true,
 });

@@ -8,6 +8,7 @@ import { ApiError } from './errors';
 import type { PspGateway } from './gateway';
 import { Ledger } from './ledger';
 import { DailyMatching } from './matching';
+import { paymentInEvent, verifyRazorpayWebhook } from './razorpay';
 import { PaymentService, type PaymentRow } from './payments';
 import { verifyWebhook } from './webhook';
 
@@ -15,6 +16,9 @@ export interface AppOptions {
   db: Db;
   gateway: PspGateway;
   webhookSecret: string;
+  /** Set only when Razorpay's sandbox stands in for the bank. */
+  razorpayWebhookSecret?: string;
+  mode?: 'simulation' | 'sandbox';
   now?: () => number;
   gatewayTimeout?: number;
   logger?: boolean;
@@ -109,7 +113,7 @@ export function buildApp(options: AppOptions) {
     simulated: true as const,
   });
 
-  app.get('/health', async () => ({ ok: true, mode: 'simulation' }));
+  app.get('/health', async () => ({ ok: true, mode: options.mode ?? 'simulation' }));
 
   app.post('/v1/auth/code', { config: { rateLimit: { max: 10, timeWindow: 60_000 } } }, async (request) =>
     auth.requestCode(requestCode.parse(request.body).phone),
@@ -184,6 +188,25 @@ export function buildApp(options: AppOptions) {
       const event = webhookBody.parse(json);
       return { result: await payments.handleWebhook(event.eventId, event.paymentId) };
     });
+
+    const razorpaySecret = options.razorpayWebhookSecret;
+    if (razorpaySecret)
+      scope.post('/v1/webhooks/razorpay', async (request) => {
+        const raw = typeof request.body === 'string' ? request.body : '';
+        const { 'x-razorpay-signature': signature, 'x-razorpay-event-id': eventId } = request.headers;
+        if (typeof signature !== 'string' || !verifyRazorpayWebhook(razorpaySecret, signature, raw))
+          throw new ApiError(401, 'BAD_SIGNATURE', 'Signature did not verify.');
+        if (typeof eventId !== 'string' || !eventId || eventId.length > 100)
+          throw new ApiError(400, 'INVALID_REQUEST', 'The event has no ID.');
+        let paymentId: string | null;
+        try {
+          paymentId = paymentInEvent(JSON.parse(raw));
+        } catch {
+          throw new ApiError(400, 'INVALID_REQUEST', 'Body is not JSON.');
+        }
+        // Accepted either way: Razorpay switches off a webhook that keeps being refused.
+        return { result: paymentId ? await payments.handleWebhook(eventId, paymentId) : 'ignored' };
+      });
   });
 
   return { app, payments, ledger, matching };

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The server can send test payments through Razorpay's sandbox, with no real money. You choose each result on Razorpay's
+  dashboard: paid, came back or still checking. Live keys are refused. Steps are in `docs/razorpay.md`. It is tested
+  against a stand-in written from Razorpay's documentation, and not yet with a real test account. The apps don't use it
+  yet.
 - Added a brand kit in `brand`: logos, eight adverts in English and Hindi, social covers, business card, poster, an
   11-second film in two shapes, backgrounds and a guide. `design/brand` makes them.
 - Added a website in `apps/website`: the app's screens on 3D phones drawn live, a payment told by scrolling, tiles to

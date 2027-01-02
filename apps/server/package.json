@@ -4,8 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
-    "start": "tsx src/main.ts",
+    "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
+    "start": "tsx --env-file-if-exists=.env src/main.ts",
+    "sandbox": "tsx --env-file-if-exists=.env src/sandbox.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

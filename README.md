@@ -35,6 +35,8 @@ WEBHOOK_SECRET=$(openssl rand -hex 32) npm run server
 
 It listens on `127.0.0.1:8787`. The other settings are in `apps/server/.env.example`.
 
+To run payments through Razorpay's sandbox instead of the simulator, follow [docs/razorpay.md](docs/razorpay.md).
+
 ## Test people
 
 The code is always `246810`. These numbers cannot exist in India, where mobile numbers start with 6 to 9.

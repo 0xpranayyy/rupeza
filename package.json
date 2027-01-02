@@ -14,6 +14,7 @@
     "start": "npm run start -w @rupeza/mobile",
     "web": "npm run web -w @rupeza/mobile",
     "server": "npm run dev -w @rupeza/server",
+    "sandbox": "npm run sandbox -w @rupeza/server --",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
