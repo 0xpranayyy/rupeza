@@ -3,10 +3,10 @@
 ## Unreleased
 
 - The server can send test payments through Razorpay's sandbox, with no real money. You choose each result on Razorpay's
-  dashboard: paid, came back or still checking. Live keys are refused. Steps are in `docs/razorpay.md`. It has sent test
-  payments in a real test account, which stay pending as they should. The apps don't use it yet.
+  dashboard: paid, came back or still checking. Live keys are refused. Steps are in `docs/razorpay.md`. In a real
+  test account, one payment was paid and one came back, and both showed correctly in Rupeza. The apps don't use it yet.
 - Fixed two faults the real sandbox showed: a payment could be called failed when its ID had already been used, and daily
-  matching couldn't read a statement with an open payment in it.
+  matching couldn't read Razorpay's statement, which lists payouts without their details.
 - Added a brand kit in `brand`: logos, eight adverts in English and Hindi, social covers, business card, poster, an
   11-second film in two shapes, backgrounds and a guide. `design/brand` makes them.
 - Added a website in `apps/website`: the app's screens on 3D phones drawn live, a payment told by scrolling, tiles to

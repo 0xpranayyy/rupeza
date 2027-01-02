@@ -37,8 +37,8 @@ money. Rupeza doesn't do that, so it isn't used here.
 npm run sandbox -- 30
 ```
 
-This sends ₹30 to a made-up tea stall through the whole server. Then open the payout on the RazorpayX dashboard and move
-it to its next state. The command shows what Rupeza makes of it.
+This sends ₹30 to a made-up tea stall through the whole server. Then open **Payouts** on the RazorpayX
+dashboard, click the payment, choose **Change Status**, pick **Processed** or **Reversed** and click **Update**. The command shows what Rupeza makes of it.
 
 | On Razorpay                 | In Rupeza                      |
 | --------------------------- | ------------------------------ |

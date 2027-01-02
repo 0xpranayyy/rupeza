@@ -24,9 +24,11 @@ const payout = z.object({
 });
 const withId = z.object({ id: z.string().min(1) });
 const transaction = z.object({
+  id: z.string().startsWith('txn_'),
   debit: z.number().int(),
-  created_at: z.number().int(),
-  // Empty until the payout it belongs to is closed.
+  // A number in the list, and text when one line is fetched.
+  created_at: z.coerce.number().int(),
+  // The list leaves this empty for payouts. Fetching the line fills it in.
   source: z.looseObject({ entity: z.string() }).nullable(),
 });
 const debitedPayout = z.object({
@@ -120,13 +122,16 @@ export class RazorpaySandboxGateway implements PspGateway {
         skip: String(skip),
       });
       const { items } = listOf(transaction).parse(await this.call('GET', `/transactions?${query}`, signal));
-      for (const { debit, created_at, source } of items) {
+      for (const { id, debit, created_at, source: listed } of items) {
         const at = created_at * 1000;
         // Money coming in is either test balance or the other half of a reversal, which its debit already shows.
-        if (debit === 0 || at < from || at >= to || (source && source.entity !== 'payout')) continue;
+        if (debit === 0 || at < from || at >= to) continue;
+        const source = listed ?? transaction.parse(await this.call('GET', `/transactions/${id}`, signal)).source;
+        if (!source) throw new Error('The statement has a line without details, so the day cannot be matched yet.');
+        if (source.entity !== 'payout') continue;
         // `amount`, because the debit also includes Razorpay's fee.
-        const sent = source && debitedPayout.parse(source);
-        if (!sent || (sent.status !== 'processed' && sent.status !== 'reversed'))
+        const sent = debitedPayout.parse(source);
+        if (sent.status !== 'processed' && sent.status !== 'reversed')
           throw new Error('A payout from this day is still open, so the day cannot be matched yet.');
         // A payout made by hand on the dashboard has no payment of ours, and should show up as a difference.
         const line = { paymentId: sent.notes.payment ?? sent.id, amount: paise(sent.amount), reference: sent.id, at };

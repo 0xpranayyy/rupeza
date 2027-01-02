@@ -83,16 +83,20 @@ class FakeRazorpay {
     }
     if (path === '/payouts')
       return { items: [...this.payouts.values()].filter((made) => made.reference_id === query.get('reference_id')) };
+    // As the real sandbox does: the fee is in the debit, and only a line fetched by itself has its source.
     const lines = [...this.payouts.values()].map((made) => ({
-      // As the real sandbox does: the fee is in the debit, and the source is empty while the payout is open.
+      id: made.id.replace('pout', 'txn'),
       debit: made.amount + 236,
       credit: 0,
       created_at: Math.floor(made.at / 1000),
-      source:
-        made.status === 'processing'
-          ? null
-          : { entity: 'payout', id: made.id, amount: made.amount, status: made.status, notes: made.notes },
+      source: null,
     }));
+    if (path.startsWith('/transactions/')) {
+      const line = lines.find(({ id }) => path.endsWith(id))!;
+      const made = [...this.payouts.values()].find(({ id }) => id === line.id.replace('txn', 'pout'))!;
+      const { id, amount, status, notes } = made;
+      return { ...line, created_at: String(line.created_at), source: { entity: 'payout', id, amount, status, notes } };
+    }
     const skip = Number(query.get('skip'));
     return { items: [...lines, ...this.extra].slice(skip, skip + Number(query.get('count'))) };
   }
@@ -250,7 +254,9 @@ describe('Razorpay sandbox', () => {
   it('matches the day with the account statement', async () => {
     const { id } = await pay();
     await move(id, 'processed');
-    razorpay.extra = [{ debit: 0, credit: 5, created_at: time / 1000, source: { entity: 'bank_transfer' } }];
+    razorpay.extra = [
+      { id: 'txn_in', debit: 0, credit: 5, created_at: time / 1000, source: { entity: 'bank_transfer' } },
+    ];
     time += 2 * DAY;
     expect((await built.matching.catchUp())[0]).toMatchObject({ result: 'matched', bankRecords: 1 });
   });
@@ -264,8 +270,19 @@ describe('Razorpay sandbox', () => {
     expect((await built.matching.catchUp())[0]).toMatchObject({ result: 'matched', bankRecords: 2 });
   });
 
+  it('does not match a day when a line of the statement has no details', async () => {
+    const { id } = await pay();
+    await move(id, 'processed');
+    razorpay.trouble = { path: '/transactions/txn_1', status: 500 };
+    time += 2 * DAY;
+    expect((await built.matching.catchUp())[0]!.result).toBe('failed');
+    time += DAY;
+    expect((await built.matching.catchUp())[0]).toMatchObject({ result: 'matched', bankRecords: 1 });
+  });
+
   it('reads every page of the statement, and shows payouts nobody made in Rupeza', async () => {
     const line = (n: number) => ({
+      id: `txn_x${n}`,
       debit: 100,
       created_at: time / 1000,
       source: { entity: 'payout', id: `pout_x${n}`, amount: 100, status: 'processed', notes: [] },
