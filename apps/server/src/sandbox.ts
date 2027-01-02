@@ -1,3 +1,4 @@
+/* eslint-disable no-console -- a command someone runs by hand, so printing is its job */
 import { randomBytes, randomUUID } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { formatPaise, paise, TEST_CODE } from '@rupeza/core';
