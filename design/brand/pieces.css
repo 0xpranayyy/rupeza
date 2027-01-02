@@ -1,0 +1,282 @@
+body {
+  background: #999;
+}
+.piece {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-bottom: 40px;
+  font-size: 40px;
+  line-height: 1.3;
+}
+.piece > canvas,
+.stack canvas,
+.disc canvas,
+.taps canvas,
+.sun canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.piece h2 {
+  font-size: 132px;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+.piece b {
+  font-weight: 300;
+  letter-spacing: -0.05em;
+}
+.piece footer {
+  position: absolute;
+  inset: auto 64px 56px;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+}
+.piece footer img {
+  height: 58px;
+}
+.piece footer small {
+  font-size: 25px;
+}
+.piece:has([data-sign='paper']) {
+  color: #fbf9f4;
+}
+.say {
+  text-wrap: balance;
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  bottom: 170px;
+  font-size: 60px;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.in {
+  position: absolute;
+  inset-inline: 90px;
+  translate: 0 -50%;
+  text-align: center;
+  color: #14110f;
+}
+.in .huge {
+  font-size: 300px;
+}
+.hi h2 {
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  font-size: 140px;
+}
+.low {
+  position: absolute;
+  inset-inline: 64px;
+  top: 70%;
+  text-align: center;
+  font-size: 44px;
+  line-height: 1.32;
+}
+.stack {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6px;
+  height: 740px;
+}
+.stack div {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  padding-left: 64px;
+  color: #14110f;
+}
+.stack b {
+  font-size: 156px;
+  line-height: 1;
+}
+.piece:has(.stack) {
+  background: #fbf9f4;
+}
+.zero {
+  position: absolute;
+  left: 52px;
+  top: 70px;
+  display: grid;
+  font-weight: 300;
+  font-size: 262px;
+  letter-spacing: -0.06em;
+  line-height: 1.08;
+  white-space: nowrap;
+}
+.zero i {
+  font-style: normal;
+  margin-left: 0.05em;
+  color: #d23f1c;
+}
+.zero span:first-child {
+  color: #b5aea2;
+}
+.dim {
+  background: #14110f;
+}
+.dim h2 {
+  padding: 70px 64px 0;
+  font-size: 118px;
+}
+.dim .sub {
+  padding: 34px 64px 0;
+  max-width: 940px;
+  font-size: 38px;
+  color: #cfc8bc;
+}
+.disc {
+  position: absolute;
+  isolation: isolate;
+  left: 64px;
+  right: 64px;
+  bottom: 156px;
+  height: 300px;
+  border-radius: 40px;
+  overflow: hidden;
+  display: grid;
+  place-content: center;
+  padding-bottom: 8px;
+  color: #14110f;
+}
+.disc b {
+  font-size: 92px;
+}
+.taps {
+  padding: 130px 64px 0;
+  display: grid;
+  gap: 24px;
+}
+.taps div {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 56px;
+  height: 440px;
+  padding: 50px 60px;
+  color: #14110f;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.taps b {
+  font-size: 210px;
+  line-height: 1;
+}
+.taps small {
+  font-size: 42px;
+}
+.taps .ghost {
+  height: 320px;
+  color: #b9b1a6;
+  border: 3px dashed #5d564f;
+}
+.taps .ghost b {
+  font-size: 110px;
+}
+.say.light {
+  font-size: 150px;
+  line-height: 0.98;
+  bottom: 210px;
+  font-weight: 300;
+  letter-spacing: -0.05em;
+}
+.board {
+  position: absolute;
+  left: 64px;
+  top: 64px;
+  bottom: 170px;
+  width: 66%;
+  background: #fbf9f4;
+  border-radius: 40px;
+  padding: 56px 64px;
+  display: flex;
+  align-items: center;
+}
+.board h2 {
+  font-size: 156px;
+}
+[data-file='social/link-preview'] .board {
+  width: 74%;
+  inset: 48px auto 130px 48px;
+  padding: 40px 48px;
+}
+[data-file='social/link-preview'] h2 {
+  font-size: 92px;
+}
+[data-file='social/link-preview'] footer {
+  inset: auto 48px 40px;
+}
+.cover {
+  position: absolute;
+  right: 70px;
+  bottom: 44px;
+  font-size: 92px;
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  background: #fbf9f4;
+  border-radius: 28px;
+  padding: 26px 38px 32px;
+}
+.face {
+  position: absolute;
+  width: 48%;
+  left: 26%;
+  top: 26%;
+}
+.middle {
+  position: absolute;
+  height: 46%;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+.card {
+  position: absolute;
+  inset: 64px;
+  display: flex;
+  flex-direction: column;
+  font-size: 32px;
+}
+.card b {
+  font-size: 76px;
+  line-height: 1.1;
+}
+.card .end {
+  margin-top: auto;
+  color: #665f57;
+}
+.corner {
+  position: absolute;
+  right: 64px;
+  bottom: 64px;
+  height: 56px;
+}
+.piece .poster {
+  font-size: 236px;
+  padding: 110px 96px 0;
+}
+.sun {
+  position: absolute;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 50%;
+  width: 1500px;
+  height: 1500px;
+  left: 580px;
+  top: 1010px;
+}
+.piece:has(.sun) footer {
+  right: auto;
+  left: 96px;
+  bottom: 90px;
+  flex-direction: column;
+  align-items: flex-start;
+}

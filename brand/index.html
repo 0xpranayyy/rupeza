@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rupeza brand kit</title>
+    <meta
+      name="claude:search"
+      content="Brand guide for Rupeza, a payments app in development: logo and its rules, colours and what each means, type, voice, ready adverts, social covers, a short film and a plan for what to say when. Warm moving light on paper white."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="site.css" />
+    <style>
+      .hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: min(84vh, 760px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: max(28px, 4vw) var(--gutter);
+        background: #ee7a3a;
+      }
+      .hero > canvas,
+      .tone canvas {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      .hero img {
+        width: 190px;
+      }
+      .hero > div {
+        background: var(--paper);
+        border-radius: var(--round);
+        padding: clamp(24px, 4vw, 52px);
+        max-width: 900px;
+      }
+      .hero p {
+        margin-top: 18px;
+        max-width: 52ch;
+      }
+      .logos,
+      .tones,
+      .words {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .logos div {
+        aspect-ratio: 16 / 10;
+        display: grid;
+        place-content: center;
+        border-radius: var(--round);
+        background: var(--sand);
+      }
+      .logos div:nth-child(2) {
+        background: var(--ink);
+      }
+      .logos img {
+        height: clamp(48px, 7vw, 92px);
+        max-width: 74cqw;
+      }
+      .logos img.mark {
+        height: clamp(80px, 11vw, 150px);
+      }
+      .rules {
+        columns: 2;
+        column-gap: 48px;
+        margin-top: 30px;
+      }
+      .rules li {
+        border-top: 1px solid var(--line);
+        padding: 13px 0;
+        break-inside: avoid;
+      }
+      .tone {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border-radius: var(--round);
+        aspect-ratio: 4 / 3;
+        display: flex;
+        align-items: flex-end;
+        padding: 14px;
+      }
+      .tone div {
+        background: var(--paper);
+        border-radius: 16px;
+        padding: 14px 18px;
+        width: 100%;
+      }
+      .tone b {
+        display: block;
+        font-size: 20px;
+      }
+      .plain-colors {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin-top: 14px;
+        border-radius: var(--round);
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      .plain-colors div {
+        padding: 90px 18px 16px;
+        font-size: 15px;
+      }
+      .letters {
+        font-size: clamp(64px, 13vw, 190px);
+        font-weight: 300;
+        letter-spacing: -0.055em;
+        line-height: 1;
+        overflow-wrap: anywhere;
+      }
+      .letters[lang] {
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+      }
+      .words > div {
+        border-top: 1px solid var(--ink);
+        padding-top: 18px;
+      }
+      .words li {
+        padding: 9px 0;
+      }
+      .wall {
+        columns: 3;
+        column-gap: 14px;
+      }
+      .wall img {
+        width: 100%;
+        display: block;
+        margin-bottom: 14px;
+        border-radius: 14px;
+        break-inside: avoid;
+        border: 1px solid var(--line);
+      }
+      .films {
+        display: grid;
+        grid-template-columns: 9fr 16fr;
+        gap: 14px;
+        align-items: start;
+      }
+      .films video {
+        width: 100%;
+        border-radius: var(--round);
+        display: block;
+        background: #0b0a09;
+      }
+      .files td:first-child {
+        font-weight: 550;
+      }
+      @media (max-width: 760px) {
+        .logos,
+        .tones,
+        .words,
+        .intro {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .rules {
+          columns: 1;
+        }
+        .wall {
+          columns: 2;
+        }
+        .plain-colors {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .films {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <canvas data-light="day" data-seed="1.2" aria-hidden="true"></canvas>
+      <img src="logo/rupeza-logo-ink.svg" alt="Rupeza" />
+      <div>
+        <h1>One light. One truth.</h1>
+        <p>
+          Everything Rupeza makes comes from one idea: the light shows where your money is, and it never lies. This kit
+          keeps every advert, post and screen on that idea.
+        </p>
+      </div>
+    </div>
+
+    <main>
+      <section class="wrap">
+        <div class="intro">
+          <h2>The logo</h2>
+          <p>The top stroke of the R runs on, the way letters share a headline in Hindi.</p>
+        </div>
+        <div class="logos">
+          <div><img src="logo/rupeza-logo-ink.svg" alt="Rupeza logo in ink" /></div>
+          <div><img src="logo/rupeza-logo-paper.svg" alt="Rupeza logo in paper white" /></div>
+          <div><img class="mark" src="logo/rupeza-mark-ink.svg" alt="Rupeza mark" /></div>
+        </div>
+        <ul class="rules">
+          <li>Use it in ink or paper only. Never colour it.</li>
+          <li>Leave clear space on every side, at least half the height of the R.</li>
+          <li>At least 90 pixels wide with the name, 20 for the R alone.</li>
+          <li>On moving light, put it on the calmest, palest part.</li>
+          <li>Never tilt it, outline it or add a shadow.</li>
+          <li>Never place it beside UPI, NPCI or bank logos without written permission.</li>
+        </ul>
+      </section>
+
+      <section class="wrap">
+        <div class="intro">
+          <h2>Colour always means something</h2>
+          <p>
+            Orange is Rupeza. Green, blue and grey are answers from a bank, so never use them just because they look
+            nice.
+          </p>
+        </div>
+        <div class="tones">
+          <div class="tone">
+            <canvas data-light="day" data-seed="2"></canvas>
+            <div><b>Marigold: Rupeza</b>#FF8B2B, #C9381A, #FFC93A</div>
+          </div>
+          <div class="tone">
+            <canvas data-light="night" data-seed="3"></canvas>
+            <div><b>Plum: Rupeza at night</b>#E2558C, #5E2170, #FF9FA4</div>
+          </div>
+          <div class="tone">
+            <canvas data-light="moving" data-seed="4"></canvas>
+            <div><b>Rose: money is moving</b>#EE4F70, #C92A52, #FFD65C</div>
+          </div>
+          <div class="tone">
+            <canvas data-light="paid" data-seed="5"></canvas>
+            <div><b>Green: paid</b>#6CCB5F, #0B7650, #C6E94F</div>
+          </div>
+          <div class="tone">
+            <canvas data-light="checking" data-seed="6"></canvas>
+            <div><b>Blue: checking</b>#86B4EA, #2F56A3, #B7D3F5</div>
+          </div>
+          <div class="tone">
+            <canvas data-light="unpaid" data-seed="7"></canvas>
+            <div><b>Grey: not paid</b>#A39D93, #55514C, #B9B3A8</div>
+          </div>
+        </div>
+        <div class="plain-colors">
+          <div style="background: #fbf9f4">Paper<br />#FBF9F4</div>
+          <div style="background: #efebe2">Sand<br />#EFEBE2</div>
+          <div style="background: #ded8cc">Line<br />#DED8CC</div>
+          <div style="background: #665f57; color: #fff">Soft text<br />#665F57</div>
+          <div style="background: #14110f; color: #fff">Ink<br />#14110F</div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="intro">
+          <h2>Big, light and calm</h2>
+          <p>
+            Host Grotesk for English, Anek Devanagari for Hindi. Both are free to use. Light for big words, regular for
+            reading, semibold at most.
+          </p>
+        </div>
+        <p class="letters">₹1,23,456</p>
+        <p class="letters" lang="hi">पैसा पहुँचा</p>
+      </section>
+
+      <section class="wrap">
+        <div class="intro">
+          <h2>How we sound</h2>
+          <p>
+            Sure of ourselves because we can show it. Short words. One thought at a time. Never clever about someone’s
+            money.
+          </p>
+        </div>
+        <div class="words">
+          <div>
+            <h3>Say</h3>
+            <ul>
+              <li>The UPI app that never leaves you guessing.</li>
+              <li>Tap twice. Pay once.</li>
+              <li>Silence isn’t a no.</li>
+              <li>Green means your bank said yes.</li>
+              <li>We’re building India’s best UPI app.</li>
+              <li lang="hi">पैसा गया या नहीं? Rupeza सच बताता है।</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Don’t say</h3>
+            <ul>
+              <li>India’s best, safest or fastest UPI app</li>
+              <li>100% safe, or never fails</li>
+              <li>RBI approved or NPCI approved</li>
+              <li>Any user number, rating or quote we can’t prove</li>
+              <li>Cashback, hurry, last chance</li>
+              <li>That another app is bad</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Always add, for now</h3>
+            <ul>
+              <li>“In development. Not open to the public yet.”</li>
+              <li>Made-up names and amounts, marked as an example</li>
+              <li>No “download now” until there is something to download</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="intro">
+          <h2>A film, ready to post</h2>
+          <p>11 seconds, tall for Reels and Shorts, square for feeds. Every sound comes from the app.</p>
+        </div>
+        <div class="films">
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            src="film/rupeza-film-story.mp4#t=4.6"
+            aria-label="Rupeza film, tall"
+          ></video>
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            src="film/rupeza-film-square.mp4#t=7.2"
+            aria-label="Rupeza film, square"
+          ></video>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="intro">
+          <h2>Adverts and covers</h2>
+          <p>One thought each. A huge line, one light, nothing else.</p>
+        </div>
+        <div class="wall">
+          <img
+            src="ads/square-extra-zero.jpg"
+            alt="₹2,500 becomes ₹25,000. One extra zero. Rupeza asks before it goes."
+          />
+          <img src="ads/portrait-silence.jpg" alt="Silence isn’t a no." />
+          <img src="social/x-cover.jpg" alt="Money in motion, on plum light" />
+          <img src="ads/story-double-tap.jpg" alt="Tap twice. Pay once." />
+          <img src="ads/square-three-answers.jpg" alt="Paid. Still checking. Not paid. We’ll always tell you which." />
+          <img src="social/link-preview.jpg" alt="The UPI app that never leaves you guessing." />
+          <img src="social/profile-picture.jpg" alt="Profile picture" />
+          <img src="print/business-card-front.jpg" alt="Business card front" />
+          <img src="print/business-card-back.jpg" alt="Business card back" />
+          <img src="ads/portrait-hindi.jpg" alt="पैसा गया या नहीं?" />
+          <img src="ads/square-for-banks.jpg" alt="What happens when you don’t answer? An advert for banks." />
+          <img src="ads/billboard.jpg" alt="Billboard: The UPI app that never leaves you guessing." />
+          <img src="print/poster.jpg" alt="Poster: Always know where your money is." />
+          <img src="social/linkedin-cover.jpg" alt="Money in motion, on marigold light" />
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="intro">
+          <h2>What to say, and when</h2>
+          <p>A brand grows by repeating one promise, then keeping it.</p>
+        </div>
+        <div class="stand">
+          <div class="now">
+            <h3>Now: win a bank</h3>
+            <ul>
+              <li>Talk to sponsor banks and UPI partners</li>
+              <li>Use the bank advert, the website and its brief</li>
+              <li>Post how the hard parts work, one at a time</li>
+              <li>Measure: meetings, and a sandbox</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Pilot: earn trust</h3>
+            <ul>
+              <li>A small group the bank has agreed to</li>
+              <li>Use “Silence isn’t a no” and “Tap twice. Pay once.”</li>
+              <li>Publish how many payments worked</li>
+              <li>Measure: people who pay again next week</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Launch: be known for one thing</h3>
+            <ul>
+              <li>Start with one city or one group</li>
+              <li>Lead with “never leaves you guessing”, in their language</li>
+              <li>Real stories, with permission</li>
+              <li>Measure: cost per person who stays</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" style="padding-bottom: 96px">
+        <h2 style="margin-bottom: 30px">What’s in the kit</h2>
+        <table class="files">
+          <tbody>
+            <tr>
+              <td>logo</td>
+              <td>Logo, name and R. Ink and paper. SVG for design and print, PNG with a clear background.</td>
+            </tr>
+            <tr>
+              <td>ads</td>
+              <td>3 square, 2 portrait, 2 story, 1 billboard</td>
+            </tr>
+            <tr>
+              <td>social</td>
+              <td>Profile picture, LinkedIn cover, X cover, link preview</td>
+            </tr>
+            <tr>
+              <td>print</td>
+              <td>Business card and poster. These are screen colours, so ask the printer for a proof.</td>
+            </tr>
+            <tr>
+              <td>film</td>
+              <td>Tall and square, 11 seconds, with sound</td>
+            </tr>
+            <tr>
+              <td>backgrounds</td>
+              <td>All six lights, 2400 by 1350, for slides and posts</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">
+          The name and logo haven’t been checked against registered trademarks yet. A lawyer should do that before money
+          is spent on advertising. Names and amounts are made up.
+        </p>
+      </section>
+    </main>
+    <script src="light.js"></script>
+  </body>
+</html>

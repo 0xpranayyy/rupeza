@@ -80,6 +80,14 @@ npx serve apps/website
 Its moving light uses the colours and wave of the iPhone app. Before it goes live it needs a contact address, the
 hosting company's name on the privacy page, and a fresh look at every number and status.
 
+## Brand kit
+
+`brand` has the finished files and a guide, `brand/index.html`. To make them again:
+
+```bash
+python3 design/brand/logo.py && node design/brand/make.js && node design/brand/film.js
+```
+
 ## How it is built
 
 ```

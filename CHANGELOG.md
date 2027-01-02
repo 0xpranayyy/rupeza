@@ -2,8 +2,10 @@
 
 ## Unreleased
 
-- Added a website in `apps/website`: what Rupeza does with each answer from the bank, a demonstration to try, a brief for
-  sponsor banks, where things stand and a privacy page. It is not published. It says plainly that Rupeza is in
+- Added a brand kit in `brand`: logos, eight adverts in English and Hindi, social covers, business card, poster, an
+  11-second film in two shapes, backgrounds and a guide. `design/brand` makes them.
+- Added a website in `apps/website`: a payment told by scrolling, tiles to play with, a demonstration to break, a brief
+  for sponsor banks, where things stand and a privacy page. It is not published. It says plainly that Rupeza is in
   development, can't move real money and isn't approved by anyone yet. It has no cookies, tracking or forms.
 - Removed the old React Native iPhone project, `apps/mobile/ios`. The only iPhone app is now `apps/ios/Rupeza.xcodeproj`.
   The Android app in `apps/mobile` is unchanged.
