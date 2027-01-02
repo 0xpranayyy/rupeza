@@ -51,6 +51,9 @@ dashboard, click the payment, choose **Change Status**, pick **Processed** or **
 
 ## Pay from the iPhone app
 
+On a Mac, `bash start.sh` does the first two steps: it asks for your test key once, starts the server and opens Xcode.
+By hand:
+
 1. In `apps/server/.env`, set `RUPEZA_MODE=sandbox` and a `WEBHOOK_SECRET`. `openssl rand -hex 32` makes one.
 2. Run `npm run server` and leave it running.
 3. In the app, sign in, open **You** and turn on **Use Razorpay's sandbox** under **Test bench**. In the iPhone simulator,

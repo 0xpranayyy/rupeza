@@ -8,6 +8,7 @@
   doesn't use it yet.
 - The iPhone app can pay through that sandbox, by way of the server on your Mac. Turn it on in **You**, under Test bench.
   A payment whose answer is lost stays "checking" and is never called unsent. Not yet run in Xcode.
+- `bash start.sh` sets up the sandbox on a Mac in one go: it asks for the test key, starts the server and opens Xcode.
 - Fixed two faults the real sandbox showed: a payment could be called failed when its ID had already been used, and daily
   matching couldn't read Razorpay's statement, which lists payouts without their details.
 - Added a brand kit in `brand`: logos, eight adverts in English and Hindi, social covers, business card, poster, an
