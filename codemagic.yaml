@@ -49,37 +49,12 @@ workflows:
     artifacts:
       - apps/mobile/android/app/build/outputs/apk/debug/*.apk
 
-  ios:
-    # Mac minutes are limited, so this runs when main changes or when started by hand.
-    name: iOS simulator build
-    instance_type: mac_mini_m2
-    max_build_duration: 60
-    environment: *environment
-    triggering: *on_main
-    cache:
-      cache_paths:
-        - $HOME/.npm
-        - $HOME/Library/Caches/CocoaPods
-    scripts:
-      - *install
-      - name: Install pods
-        working_directory: apps/mobile/ios
-        script: pod install
-      - name: Build for the simulator
-        working_directory: apps/mobile/ios
-        script: |
-          set -o pipefail
-          xcodebuild -workspace Rupeza.xcworkspace -scheme Rupeza -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tee /tmp/xcodebuild.log | xcbeautify
-    artifacts:
-      - /tmp/xcodebuild.log
-
   native-ios:
-    # The SwiftUI app in apps/ios. Started by hand, for the same reason as above.
+    # The SwiftUI app in apps/ios. Mac minutes are limited, so this runs when main changes or when started by hand.
     name: Native iPhone app
     instance_type: mac_mini_m2
     max_build_duration: 30
+    triggering: *on_main
     environment:
       xcode: latest
     scripts:

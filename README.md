@@ -16,16 +16,16 @@ You need Node 22.13 or later. For phones you also need Android Studio (JDK 17) o
 npm install
 ```
 
-| To run                    | Command                                                     |
-| ------------------------- | ----------------------------------------------------------- |
-| Android                   | `npm run android -w @rupeza/mobile`                         |
-| iOS                       | `cd apps/mobile/ios && pod install && cd .. && npm run ios` |
-| Browser preview, quickest | `npm run web`                                               |
-| Every check               | `npm run check`                                             |
+| To run                    | Command                                     |
+| ------------------------- | ------------------------------------------- |
+| Android                   | `npm run android -w @rupeza/mobile`         |
+| iPhone                    | See [Native iPhone app](#native-iphone-app) |
+| Browser preview, quickest | `npm run web`                               |
+| Every check               | `npm run check`                             |
 
-This is a bare React Native project with committed `android/` and `ios/` folders. Expo supplies the build tooling
-and the camera, haptics and secure storage modules. Expo Go is not used. Because the native folders are committed,
-edit them directly: running `expo prebuild` again would overwrite changes such as the unsigned release build.
+`apps/mobile` is the Android app: a bare React Native project with a committed `android/` folder. Expo supplies the
+build tooling and the camera, haptics and secure storage modules. Expo Go is not used. Because the native folder is
+committed, edit it directly: running `expo prebuild` again would overwrite changes such as the unsigned release build.
 
 The app does not need the backend while simulating. To run the backend by itself:
 
@@ -88,7 +88,7 @@ packages/core    Shared rules: money, UPI IDs, QR parsing, payment states, provi
 
 ### Native iPhone app
 
-`apps/ios` is a separate iPhone app in SwiftUI, for iOS 17 and later. It needs a Mac with Xcode 16 or later:
+`apps/ios` is the iPhone app, in SwiftUI, for iOS 17 and later. It needs a Mac with Xcode 16 or later:
 
 1. Open `apps/ios/Rupeza.xcodeproj`.
 2. Choose an iPhone simulator and press Run. To run it on your own iPhone, first choose your team under Signing.

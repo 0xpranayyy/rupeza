@@ -2,7 +2,7 @@ import { defineConfig } from 'eslint/config';
 import expo from 'eslint-config-expo/flat.js';
 
 export default defineConfig([
-  { ignores: ['**/dist/**', '**/node_modules/**', 'apps/mobile/android/**', 'apps/mobile/ios/**'] },
+  { ignores: ['**/dist/**', '**/node_modules/**', 'apps/mobile/android/**'] },
   expo,
   {
     settings: { 'import/resolver': { typescript: { project: ['apps/*/tsconfig.json', 'packages/*/tsconfig.json'] } } },

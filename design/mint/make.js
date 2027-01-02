@@ -50,20 +50,12 @@ const icon = (size, share) =>
 const plain = (color) => (size, share) => mark(size * share, color);
 
 const RES = 'android/app/src/main/res';
-const IOS = 'ios/Rupeza/Images.xcassets';
 const files = [
   ['assets/icon.png', 1024, icon, 0.9, GROUND],
-  [`${IOS}/AppIcon.appiconset/App-Icon-1024x1024@1x.png`, 1024, icon, 0.9, GROUND],
   ['assets/icon-foreground.png', 1024, icon, 0.64],
   ['assets/icon-monochrome.png', 1024, plain(PAPER), 0.46],
   ['assets/splash.png', 512, plain(PAPER), 1],
   ['assets/favicon.png', 64, plain(PAPER), 0.8, GROUND, 14],
-  ...['image.png', 'image@2x.png', 'image@3x.png'].map((name, i) => [
-    `${IOS}/SplashScreenLogo.imageset/${name}`,
-    120 * (i + 1),
-    plain(PAPER),
-    1,
-  ]),
   ...Object.entries({ mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }).flatMap(([dpi, scale]) => [
     // Android draws the splash logo at 288dp and masks it to a circle, so it stays well inside.
     [`${RES}/drawable-${dpi}/splashscreen_logo.png`, 288 * scale, plain(PAPER), 120 / 288],

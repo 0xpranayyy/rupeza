@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed the old React Native iPhone project, `apps/mobile/ios`. The only iPhone app is now `apps/ios/Rupeza.xcodeproj`.
+  The Android app in `apps/mobile` is unchanged.
 - Sign-up, Home, Activity, payment details and You in the iPhone app are now in the Tide design, so the new look starts
   on the first screen. It is version 0.4.0, shown at the bottom of You.
 - The balance sits in the heart of the light on Home. Your code to scan sits there on You.

@@ -7,11 +7,7 @@
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
     "scheme": "rupeza",
-    "ios": {
-      "bundleIdentifier": "app.rupeza.sandbox",
-      "supportsTablet": false,
-      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
-    },
+    "platforms": ["android", "web"],
     "android": {
       "package": "app.rupeza.sandbox",
       "allowBackup": false,

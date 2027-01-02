@@ -16,9 +16,6 @@ coverage/
 *.mobileprovision
 *.sqlite
 *.sqlite-*
-apps/mobile/ios/Pods/
-apps/mobile/ios/build/
-apps/mobile/ios/.xcode.env.local
 xcuserdata/
 apps/mobile/android/.gradle/
 apps/mobile/android/.kotlin/

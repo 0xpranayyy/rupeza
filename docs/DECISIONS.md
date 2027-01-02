@@ -52,6 +52,11 @@ looked like an old one. The Android app follows once it has been.
 - **Approving is a swipe up** on a full screen, in place of a slider on a sheet. In the real app the bank's own PIN screen
   follows it, which must be settled with Juspay.
 
+## 2 January 2027: one iPhone app, the SwiftUI one
+
+The owner asked for the old iPhone project to go, after it kept being opened by mistake. `apps/mobile` stays: it is the
+Android app, and the Hindi and the Juspay connection point live there. It stays in git history if it is ever needed.
+
 ## 1 January 2027: a native iPhone app in SwiftUI, beside the React Native one
 
 Asked for by the owner. SwiftUI gives the iPhone its own rolling digits, springs, sheets and accessibility, which is most
